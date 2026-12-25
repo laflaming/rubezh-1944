@@ -1,0 +1,493 @@
+import { sceneryCache } from "./scenery";
+import { bake, silhouettes } from "./orbit";
+import { foliage } from "./leaves";
+import * as T from "three";
+import { landscape as scene, orbit, camera, focus, zoom } from "./view";
+import { floorHeight, height, type Block } from "./map";
+let seed = 23;
+const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const leaf = new T.PlaneGeometry(),
+  canopy = foliage();
+const cube = new T.BoxGeometry(),
+  rock = new T.DodecahedronGeometry(0.55),
+  pole = new T.CylinderGeometry(0.38, 0.55, 1, 7);
+const material = new T.MeshStandardMaterial({
+  roughness: 0.94,
+  flatShading: true,
+});
+type Portion = { start: number; end: number; bounds: T.Box3; cut: boolean };
+type Piece = { matrix: T.Matrix4; color: T.Color };
+function batch() {
+  return {
+    parts: new Map<T.BufferGeometry, Piece[]>(),
+    groups: new Map(
+      [cube, pole, leaf, rock].map(
+        (g) => [g as T.BufferGeometry, [] as Portion[]] as const,
+      ),
+    ),
+  };
+}
+let current = batch();
+const transform = new T.Object3D();
+const cached = sceneryCache((b) => {
+  current = batch();
+  buildBlock(b);
+  return current;
+});
+const meshes = new Map<T.BufferGeometry, T.InstancedMesh>();
+let scenery: ReturnType<typeof batch> | undefined;
+
+function part(
+  g: T.BufferGeometry,
+  c: number,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  d: number,
+  rx = 0,
+  ry = 0,
+  rz = 0,
+) {
+  transform.position.set(x, y, z);
+  transform.rotation.set(rx, ry, rz);
+  transform.scale.set(w, h, d);
+  transform.updateMatrix();
+  if (!current.parts.has(g)) current.parts.set(g, []);
+  current.parts
+    .get(g)!
+    .push({ matrix: transform.matrix.clone(), color: new T.Color(c) });
+}
+const box = part.bind(null, cube);
+const props = new T.Group();
+scene.add(props);
+function buildBlock({ x, z, w, d, kind, hp }: Block) {
+  const batches = current.parts,
+    groups = current.groups,
+    houses = groups.get(cube)!;
+  seed = 17123 + (x + 60) * 541 + (z + 60) * 173;
+  let y = height(x, z);
+  if (hp <= 0) {
+    if (kind === "tree") part(pole, 0x4a3522, x, y + 0.27, z, 0.55, 0.85, 0.54);
+    if (kind === "house")
+      for (let i = 0; i < 16; i++)
+        box(
+          0x766653,
+          x + (rand() - 0.5) * w,
+          y + 0.15,
+          z + (rand() - 0.5) * d,
+          1.4,
+          0.58,
+          0.42,
+          rand(),
+          rand() * 3,
+        );
+    for (let i = 0; i < (kind === "house" ? 85 : 16); i++)
+      part(
+        rock,
+        0x726856,
+        x + (rand() - 0.5) * w,
+        y + 0.15,
+        z + (rand() - 0.5) * d,
+        0.7,
+        0.65 * rand(),
+        0.65,
+        rand(),
+        rand(),
+      );
+    return;
+  }
+  if (kind === "fence") {
+    for (let i = 0; i <= w; i += 1.5)
+      box(
+        0x61503c,
+        x - w / 2 + i,
+        height(x - w / 2 + i, z) + 0.58,
+        z,
+        0.13,
+        1.25,
+        0.14,
+      );
+    for (let h of [0.36, 0.91]) box(0x886e4c, x, y + h, z, w, 0.15, 0.08);
+  } else if (kind == "house") {
+    y = floorHeight({ x, z, w, d, kind, hp }) - 0.115;
+    box(0x5d5547, x, y - 0.49, z, w, 1.17, d);
+    for (let j = 0; j < 12; j++)
+      box(
+        j % 3 === 0 ? 0x846d50 : 0x917959,
+        x,
+        y + 0.108,
+        z - d / 2 + ((j + 0.5) * d) / 12,
+        w,
+        0.014,
+        d / 12 - 0.025,
+      );
+    for (const k of [-1, 1]) {
+      for (const offset of [-0.32, 0, 0.32])
+        box(
+          0xb8a789,
+          x + offset * w,
+          y + 0.4,
+          z + (k * d) / 2,
+          1.08,
+          0.13,
+          0.33,
+        );
+      box(0x554435, x + k * (w / 2 - 0.2), y + 0.135, z, 0.47, 0.04, 1.18);
+    }
+    for (const k of [-1, 1]) {
+      box(0x948468, x + (k * w) / 2, y + 0.17, z, 0.18, 0.38, d);
+      box(0x948468, x, y + 0.17, z + (k * d) / 2, w, 0.38, 0.18);
+    }
+    const house = {
+      start: batches.get(cube)!.length,
+      end: 0,
+      cut: false,
+      bounds: new T.Box3(
+        new T.Vector3(x - w / 2 - 1.6, y - 0.5, z - d / 2 - 1.6),
+        new T.Vector3(
+          x + w / 2 + 1.6,
+          y + (hp <= 130 ? 4.1 : 6),
+          z + d / 2 + 1.6,
+        ),
+      ),
+    };
+    houses.push(house);
+    const roof = rand() > 0.45 ? 0x844933 : 0x4c5050;
+    box(rand() > 0.4 ? 0xc4b495 : 0x998872, x, y + 1.74, z, w, 4.6, d);
+    for (let s of [-1, 1]) {
+      if (hp > 130) {
+        box(roof, x, y + 4.96, z + s * 1.57, w + 0.65, 0.22, 4.05, s * 0.53);
+        for (let j = 0; j < 10; j++)
+          box(
+            0x392d29,
+            x,
+            y + 5.99 - j * 0.203,
+            z + s * (0.07 + j * 0.345),
+            w + 0.72,
+            0.042,
+            0.065,
+          );
+      }
+      for (let j = -1; j <= 1; j++)
+        for (let k = 0; k < 2; k++) {
+          const a = x + j * w * 0.32,
+            b = y + 1.03 + 1.93 * k,
+            f = z + s * (d / 2 + 0.05);
+          box(0x282929, a, b, f, 0.88, 1.28, 0.12);
+          box(0xb2a68b, a, b - 0.67, f, 1.19, 0.11, 0.36);
+          box(0x827761, a, b, f, 0.07, 1.32, 0.17);
+          for (let t of [-1, 1])
+            box(0x455246, a + t * 0.68, b, f, 0.35, 1.31, 0.1);
+        }
+      let edge = x + s * (w / 2 + 0.035);
+      box(0x4d382c, edge, y + 1.01, z, 0.12, 2.19, 1.22);
+      box(0x73624e, edge + s * 0.23, y + 0.04, z, 0.64, 0.3, 1.69);
+      box(0x5e4536, edge + s * 0.16, y + 2.22, z, 0.49, 0.14, 1.65);
+      for (let n of [-1, 1]) {
+        box(0x312f27, edge, y + 2.98, z + n * 1.5, 0.11, 1.15, 0.87);
+        box(0xbba68a, edge + s * 0.04, y + 2.98, z + n * 1.5, 0.13, 1.15, 0.07);
+        box(0xbba68a, edge + s * 0.04, y + 2.98, z + n * 1.5, 0.13, 0.07, 0.87);
+        box(0x938777, edge + s * 0.04, y + 2.37, z + n * 1.5, 0.27, 0.1, 1.1);
+      }
+      if (hp > 130)
+        for (let j = 0; j < 7; j++)
+          box(
+            0xb5a384,
+            x + s * (w / 2 - 0.1),
+            y + 4 + j * 0.29,
+            z,
+            0.2,
+            0.32,
+            6 - j * 0.86,
+          );
+    }
+    if (hp <= 130) {
+      box(0x3f342b, x, y + 4.06, z, w, 0.1, d);
+      house.end = batches.get(cube)!.length;
+      return;
+    }
+    box(0x836652, x + 1.9, y + 5.8, z - 0.55, 0.74, 2, 0.78);
+    box(0x493b31, x + 1.9, y + 6.82, z - 0.55, 0.88, 0.21, 0.88);
+    house.end = batches.get(cube)!.length;
+  } else if (kind == "wall") {
+    let n = Math.ceil(Math.max(w, d));
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < (hp <= 60 ? 2 : 4); j++) {
+        let u = i + 0.5 - n / 2 + (j % 2) * 0.18;
+        let a = x + (w > d ? u : 0),
+          b = z + (d > w ? u : 0);
+        box(
+          [0x968a73, 0x796f61, 0xa59b87][Math.floor(rand() * 3)],
+          a,
+          height(a, b) + j * 0.28 - 0.025,
+          b,
+          w > d ? 0.99 : 0.64,
+          0.29,
+          d > w ? 0.99 : 0.64,
+          0,
+          rand() * 0.08,
+        );
+      }
+  } else {
+    let h = 5 + rand() * 3;
+    const crowns = [leaf, rock, pole].map((g) => {
+      const item = {
+        start: batches.get(g)?.length ?? 0,
+        end: 0,
+        cut: false,
+        bounds: new T.Box3(
+          new T.Vector3(x - 4.1, y + 0.4, z - 4.1),
+          new T.Vector3(x + 4.1, y + h + 3.5, z + 4.1),
+        ),
+      };
+      groups.get(g)!.push(item);
+      return () => {
+        item.end = batches.get(g)!.length;
+      };
+    });
+    part(pole, 0x574330, x, y + h * 0.4, z, 0.56, h * 0.95, 0.56, 0.08);
+    for (let i = 0; i < 42; i++) {
+      let a = i * 2.4,
+        r = Math.sqrt(rand()) * 2.35,
+        k = rand() * 2.6 - r * 0.76;
+      let l = x + r * Math.sin(a),
+        t = z + r * Math.cos(a);
+      if (i < 12) part(rock, 0x374024, l, y + h + k, t, 1.8, 1.7, 1.8, a, k);
+      if (i < 8)
+        part(
+          pole,
+          0x544432,
+          x + r * 0.4 * Math.sin(a),
+          y + h - 1.9,
+          z + r * 0.4 * Math.cos(a),
+          0.18,
+          2.7,
+          0.18,
+          0.65,
+          a,
+        );
+      part(
+        leaf,
+        [0x839341, 0x75843c, 0x949852, 0x758731, 0x859143][i % 5],
+        l,
+        y + h + k,
+        t,
+        3.2 + rand(),
+        3.7 + rand(),
+        1,
+        -0.6 + rand() * 0.9,
+        a,
+      );
+    }
+    for (const finish of crowns) finish();
+    part(pole, 0x574330, x, y + 0.2, z, 0.55, 0.6, 0.55);
+  }
+}
+function buildScenery() {
+  for (let i = -7; i <= 7; i++)
+    box(0x795d44, 0, 0.035, i * 0.48, 6.9, 0.13, 0.465);
+  for (let s of [-1, 1]) {
+    box(0x514538, 3.46 * s, 0.78, 0, 0.14, 0.16, 7);
+    for (let i = -3; i <= 3; i += 2)
+      box(0x65513c, s * 3.46, 0.1, i, 0.24, 1.85, 0.24);
+  }
+
+  seed = 714;
+  for (let i = 0; i < 2400; i++) {
+    let x = rand() * 86 - 43,
+      z = rand() * 80 - 40;
+    if (Math.abs(x) < 3 || Math.abs(z) < 3) continue;
+    let h = rand() * 0.32;
+    part(
+      rock,
+      i % 2 ? 0x827c3d : 0x65672e,
+      x,
+      height(x, z),
+      z,
+      0.12 + rand() * 0.33,
+      h,
+      0.24,
+    );
+  }
+}
+export function rebuild(blocks: Block[]) {
+  bake(blocks);
+  const { parts: batches, groups } = batch();
+  function append(data: ReturnType<typeof batch>) {
+    for (const [geometry, parts] of data.parts) {
+      if (!batches.has(geometry)) batches.set(geometry, []);
+      const dest = batches.get(geometry)!;
+      for (const p of data.groups.get(geometry)!)
+        groups.get(geometry)!.push({
+          ...p,
+          start: p.start + dest.length,
+          end: p.end + dest.length,
+        });
+      dest.push(...parts);
+    }
+  }
+  for (const b of blocks) append(cached(b));
+  if (!scenery) {
+    current = batch();
+    buildScenery();
+    scenery = current;
+  }
+  append(scenery);
+  for (const [geometry, m] of meshes) m.visible = batches.has(geometry);
+  const updates: (() => boolean)[] = [];
+  scene.userData.cutaway = () => {
+    let changed = false;
+    for (const update of updates) if (update()) changed = true;
+    return changed;
+  };
+  for (let [geometry, objects] of batches) {
+    const old = meshes.get(geometry);
+    const m =
+      old && old.instanceMatrix.count >= objects.length
+        ? old
+        : new T.InstancedMesh(
+            geometry,
+            geometry === leaf ? canopy : material,
+            Math.ceil(objects.length * 1.2),
+          );
+    if (m !== old) {
+      if (old) {
+        props.remove(old);
+        old.dispose();
+      }
+      m.castShadow = true;
+      m.receiveShadow = true;
+      meshes.set(geometry, m);
+      props.add(m);
+    }
+    m.count = objects.length;
+    objects.forEach((o, i) => {
+      m.setMatrixAt(i, o.matrix);
+      m.setColorAt(i, o.color);
+    });
+    m.instanceMatrix.needsUpdate = true;
+    m.instanceColor!.needsUpdate = true;
+    // All village props fit inside the same map bounds, including cutaway restores.
+    m.boundingSphere ??= new T.Sphere(new T.Vector3(), 90);
+    const portions = groups.get(geometry);
+    if (portions?.length) {
+      const ray = new T.Ray(),
+        hit = new T.Vector3(),
+        hidden = new T.Matrix4().makeTranslation(0, -100, 0);
+      updates.push(() => {
+        ray.origin.copy(focus);
+        ray.origin.y = height(focus.x, focus.z) + 0.9;
+        ray.direction.subVectors(camera.position, ray.origin).normalize();
+        let changed = false;
+        for (const house of portions) {
+          const cut =
+            zoom < 26 &&
+            (house.bounds.containsPoint(ray.origin) ||
+              (!!ray.intersectBox(house.bounds, hit) &&
+                ray.origin.distanceTo(hit) < zoom));
+          if (cut === house.cut) continue;
+          house.cut = cut;
+          changed = true;
+          for (let i = house.start; i < house.end; i++)
+            m.setMatrixAt(i, cut ? hidden : objects[i].matrix);
+        }
+        if (changed) m.instanceMatrix.needsUpdate = true;
+        return changed;
+      });
+    }
+  }
+}
+export function terrain(blocks: Block[]) {
+  let c = document.createElement("canvas");
+  c.width = c.height = 2048;
+  let ctx = c.getContext("2d")!;
+  ctx.fillStyle = "#86834b";
+  ctx.fillRect(0, 0, 2048, 2048);
+  ctx.translate(1024, 1024);
+  ctx.scale(16, 16);
+  for (let i = 0; i < 7000; i++) {
+    ctx.fillStyle = i % 2 ? "#32371512" : "#c0ac6319";
+    ctx.beginPath();
+    ctx.arc(rand() * 128 - 64, rand() * 128 - 64, rand() * 2.3, 0, 7);
+    ctx.fill();
+  }
+  for (let s of [-1, 1]) {
+    ctx.fillStyle = "#ae884e";
+    ctx.fillRect(12 * s, 20 * s, 30 * s, 19 * s);
+    for (let i = 0; i < 52; i++) {
+      ctx.fillStyle = "#71583066";
+      ctx.fillRect(s * (12 + i * 0.57), 20 * s, 0.18, 19 * s);
+    }
+  }
+  for (let i = -10; i <= 10; i++) {
+    ctx.lineWidth = i == 0 ? 4.9 : 0.22;
+    ctx.strokeStyle =
+      i == 0 ? "#bc9f72" : Math.abs(i) == 5 ? "#77543799" : "#b09770aa";
+    ctx.beginPath();
+    for (let z = -65; z <= 65; z++)
+      ctx.lineTo(i * 0.24 + 1.32 * Math.sin(z * 0.18) + rand() * 0.19, z);
+    ctx.stroke();
+    for (let s of [-1, 1]) {
+      ctx.beginPath();
+      for (let x = -50; x < 50; x++)
+        ctx.lineTo(
+          x,
+          s * (4.6 + Math.sin(x * 0.21)) + i * 0.168 + rand() * 0.2,
+        );
+      ctx.stroke();
+    }
+  }
+  for (let o of blocks) {
+    let g = ctx.createRadialGradient(
+      o.x,
+      o.z,
+      0,
+      o.x,
+      o.z,
+      Math.max(o.w, o.d) * 0.6 + 1.8,
+    );
+    g.addColorStop(0, "#1f2317bb");
+    g.addColorStop(1, "#34362200");
+    ctx.fillStyle = g;
+    ctx.fillRect(o.x - 8, o.z - 8, 16, 16);
+  }
+  for (let i = 0; i < 95; i++) {
+    ctx.fillStyle = i % 2 ? "#d3dec414" : "#39565e25";
+    ctx.fillRect(-64, rand() * 5.7 - 2.85, 128, 0.14);
+  }
+  let pixels = ctx.getImageData(0, 0, 2048, 2048),
+    data = pixels.data;
+  for (let i = 0; i < data.length; i += 4) {
+    let z = Math.abs(Math.floor(i / 8192) / 16 - 64),
+      x = Math.abs((i % 8192) / 64 - 64),
+      v = (rand() - 0.5) * 42;
+    if (z < 2.72 + rand() * 0.27 && Math.abs(x - 23) > 3) {
+      data[i] = 68 + v * 0.36;
+      data[i + 1] = 97 + v * 0.36;
+      data[i + 2] = 95 + v * 0.36;
+    } else for (let j = 0; j < 3; j++) data[i + j] += v;
+  }
+  ctx.putImageData(pixels, 0, 0);
+  const map = new T.CanvasTexture(c);
+  map.colorSpace = T.SRGBColorSpace;
+  map.anisotropy = 4;
+  const g = new T.PlaneGeometry(128, 128, 160, 160);
+  g.rotateX(-Math.PI / 2);
+  let p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setY(i, height(p.getX(i), p.getZ(i)));
+  g.computeVertexNormals();
+  let m = new T.Mesh(g, new T.MeshStandardMaterial({ map }));
+  const coarse = new T.PlaneGeometry(128, 128, 48, 48);
+  coarse.rotateX(-Math.PI / 2);
+  const q = coarse.attributes.position;
+  for (let i = 0; i < q.count; i++) q.setY(i, height(q.getX(i), q.getZ(i)));
+  orbit.add(
+    silhouettes,
+    new T.Mesh(coarse, new T.MeshBasicMaterial({ map, color: 0xeadfc9 })),
+  );
+  m.receiveShadow = true;
+  scene.add(m);
+  rebuild(blocks);
+}

@@ -1,0 +1,165 @@
+import { height } from "./map";
+import { size, explored } from "./fog";
+import * as T from "three";
+export const scene = new T.Scene(),
+  camera = new T.PerspectiveCamera(41, 1, 0.3, 230),
+  renderer = new T.WebGLRenderer({ antialias: false });
+document.body.append(renderer.domElement);
+scene.background = new T.Color(0xd7d6c0);
+scene.fog = new T.FogExp2(0xe4dac4, 0.006);
+const sun = new T.DirectionalLight(0xffe3b6, 2.55);
+sun.position.set(-32, 47, -18);
+sun.castShadow = true;
+Object.assign(sun.shadow.camera, {
+  left: -48,
+  right: 48,
+  top: 48,
+  bottom: -48,
+  far: 140,
+});
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.normalBias = 0.045;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.autoUpdate = false;
+renderer.shadowMap.needsUpdate = true;
+renderer.shadowMap.type = T.PCFShadowMap;
+const sky = new T.HemisphereLight(0xe6eeff, 0xa49071, 1.66);
+export const landscape = new T.Scene();
+landscape.background = scene.background;
+landscape.fog = scene.fog;
+scene.background = null;
+const fill = sun.clone();
+fill.castShadow = false;
+scene.add(fill, sky);
+landscape.add(sun, new T.HemisphereLight(0xe6eeff, 0xa49071, 1.66));
+export const focus = new T.Vector3(0, 0, 5);
+export let yaw = 0.27,
+  zoom = 46;
+export function adjust(angle = 0, factor = 1) {
+  yaw += angle;
+  zoom = T.MathUtils.clamp(zoom * factor, 10, 80);
+  focus.clampScalar(-35, 35);
+  camera.position
+    .set(Math.sin(yaw) * 0.73, 0.69, Math.cos(yaw) * 0.73)
+    .multiplyScalar(zoom)
+    .add(focus);
+  camera.lookAt(focus);
+  camera.updateMatrixWorld();
+}
+export let detail = 1;
+export function resize(scale = 1, level = 1) {
+  detail = level;
+  const side = [512, 1024, 1536, 2048][level];
+  if (sun.shadow.mapSize.x !== side) {
+    sun.shadow.map?.dispose();
+    sun.shadow.map = null;
+    sun.shadow.mapSize.set(side, side);
+    renderer.shadowMap.needsUpdate = true;
+    last = "";
+  }
+  renderer.setPixelRatio(scale);
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  adjust();
+}
+const ray = new T.Raycaster(),
+  plane = new T.Plane(new T.Vector3(0, 1, 0), 0);
+export function ground(x: number, y: number) {
+  ray.setFromCamera(
+    new T.Vector2((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2),
+    camera,
+  );
+  const hit = ray.ray.intersectPlane(plane, new T.Vector3())!;
+  for (let i = 0; i < 5; i++)
+    ray.ray.at(
+      (height(hit.x, hit.z) - ray.ray.origin.y) / ray.ray.direction.y,
+      hit,
+    );
+  return hit;
+}
+
+const cache = new T.WebGLRenderTarget(1, 1);
+cache.depthTexture = new T.DepthTexture(1, 1);
+let last = "",
+  motionUntil = 0,
+  previous = "";
+const preview = new T.WebGLRenderTarget(1, 1);
+preview.depthTexture = new T.DepthTexture(1, 1);
+export const orbit = new T.Scene();
+orbit.background = landscape.background;
+orbit.fog = landscape.fog;
+export const fogMap = new T.DataTexture(explored, size, size, T.RedFormat);
+fogMap.magFilter = fogMap.minFilter = T.LinearFilter;
+const inverse = new T.Matrix4();
+const backdrop = new T.Mesh(
+  new T.PlaneGeometry(2, 2),
+  new T.ShaderMaterial({
+    uniforms: {
+      vision: { value: fogMap },
+      inverseVP: { value: inverse },
+      img: { value: cache.texture },
+      depth: { value: cache.depthTexture },
+    },
+    vertexShader:
+      "varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}",
+    fragmentShader: `uniform mat4 inverseVP;uniform sampler2D img,depth,vision;varying vec2 v;void main(){
+gl_FragDepth=texture2D(depth,v).r;
+vec4 world=inverseVP*vec4(v*2.-1.,gl_FragDepth*2.-1.,1.);
+vec2 pos=world.xz/world.w;
+float visibility=texture2D(vision,(pos+48.5)/96.).r;
+if(max(abs(pos.x),abs(pos.y))>35.5)visibility*=.56;
+gl_FragColor=texture2D(img,v);
+gl_FragColor.rgb=mix(vec3(.009,.019,.026),gl_FragColor.rgb,visibility);
+#include <colorspace_fragment>
+}`,
+  }),
+);
+backdrop.frustumCulled = false;
+backdrop.renderOrder = -100;
+scene.add(backdrop);
+export function invalidate() {
+  last = "";
+  renderer.shadowMap.needsUpdate = true;
+}
+export function movingCamera() {
+  return (
+    performance.now() < motionUntil ||
+    previous !== [focus.x, focus.z, yaw, zoom].join()
+  );
+}
+export function draw() {
+  let { width, height } = renderer.domElement;
+  const pose = [focus.x, focus.z, yaw, zoom].join();
+  const now = performance.now();
+  if (previous && pose !== previous) motionUntil = now + 220;
+  previous = pose;
+  const moving = now < motionUntil;
+  let key = [width, height, pose, moving].join();
+  if (last != key) {
+    const target = moving ? preview : cache;
+    const ratio = moving
+      ? Math.min(1, [360, 440, 580, 720][detail] / width)
+      : 1;
+    target.setSize(Math.round(width * ratio), Math.round(height * ratio));
+    if (!moving && landscape.userData.cutaway?.())
+      renderer.shadowMap.needsUpdate = true;
+    const pending = renderer.shadowMap.needsUpdate;
+    if (moving) renderer.shadowMap.needsUpdate = false;
+    renderer.setRenderTarget(target);
+    renderer.render(moving ? orbit : landscape, camera);
+    renderer.setRenderTarget(null);
+    if (moving) renderer.shadowMap.needsUpdate = pending;
+    backdrop.material.uniforms.img.value = target.texture;
+    backdrop.material.uniforms.depth.value = target.depthTexture;
+    inverse.multiplyMatrices(
+      camera.matrixWorld,
+      camera.projectionMatrixInverse,
+    );
+    last = key;
+  }
+  const refresh = renderer.shadowMap.needsUpdate;
+  renderer.shadowMap.needsUpdate = false;
+  renderer.render(scene, camera);
+  renderer.shadowMap.needsUpdate = refresh;
+}

@@ -1,0 +1,73 @@
+import { Battle } from "./combat";
+export type ViewState = {
+  x: number;
+  z: number;
+  yaw: number;
+  zoom: number;
+  selected: number[];
+  fog: Uint8Array;
+};
+export function snapshot(g: Battle, view: ViewState) {
+  const { random, ...state } = g;
+  return { schema: 1, state, view, at: Date.now() };
+}
+export type Save = ReturnType<typeof snapshot>;
+export function restore(data: Save) {
+  if (
+    data.schema !== 1 ||
+    !Array.isArray(data.state?.squads) ||
+    !data.state.blocks?.length ||
+    data.view.fog.length !== 96 * 96 ||
+    data.state.winner !== -1
+  )
+    throw new Error("Несовместимое сохранение");
+  const g = new Battle(data.state.blocks);
+  Object.assign(g, data.state);
+  for (const s of g.squads) {
+    s.axis ??= s.men[s.gunner]?.angle ?? (s.team ? 0 : Math.PI);
+    s.morale ??= 1;
+    s.strength ??= s.men.filter((m) => m.hp > 0).length;
+    s.byRush ??= false;
+    s.bounding ??= false;
+    s.leg ??= 0;
+    s.wave ??= 0;
+    s.stance ??= 0;
+    s.entry ??= 1;
+    s.inside ??= false;
+    for (const m of s.men) {
+      m.covering ??= false;
+      m.fireteam ??= s.men.indexOf(m) % 2;
+      m.pose ??= 0;
+      m.alert ??= 0;
+      m.fatigue ??= 0;
+    }
+  }
+  return g;
+}
+let db: Promise<IDBDatabase> | undefined;
+function database() {
+  return (db ??= new Promise<IDBDatabase>((resolve, reject) => {
+    const req = indexedDB.open("pereprava", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("matches");
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+    req.onblocked = () => reject(new Error("Хранилище занято"));
+  }));
+}
+export async function storeMatch(slot: string, value: Save) {
+  const conn = await database();
+  await new Promise<void>((ok, fail) => {
+    const tx = conn.transaction("matches", "readwrite");
+    tx.oncomplete = () => ok();
+    tx.onabort = () => fail(tx.error);
+    tx.objectStore("matches").put(value, slot);
+  });
+}
+export async function readMatch(slot: string) {
+  const conn = await database();
+  return new Promise<Save | undefined>((ok, fail) => {
+    const req = conn.transaction("matches").objectStore("matches").get(slot);
+    req.onsuccess = () => ok(req.result);
+    req.onerror = () => fail(req.error);
+  });
+}

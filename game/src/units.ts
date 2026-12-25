@@ -1,0 +1,214 @@
+import { pack } from "./support";
+import { resetBounds, rotateTeams } from "./cohesion";
+import { leave } from "./garrison";
+import { posture } from "./posture";
+import { type Vehicle, drive } from "./armor";
+import { type Point, pt, dist, slot, path, free, type Block } from "./map";
+import { hullRadius } from "./weapons";
+export function recruit(
+  team: number,
+  x: number,
+  z: number,
+  id: number,
+  mg = false,
+) {
+  return {
+    team,
+    carrier: undefined as number | undefined,
+    boarding: undefined as number | undefined,
+    deadline: 0,
+    vehicle: undefined as Vehicle | undefined,
+    id,
+    goal: pt(x, z),
+    target: -1,
+    stress: 0,
+    stance: 0,
+    house: undefined as number | undefined,
+    inside: false,
+    entry: 1,
+    xp: 0,
+    morale: 1,
+    mg,
+    axis: team ? 0 : Math.PI,
+    gunner: 0,
+    setup: 0,
+    belt: 24,
+    burst: 0,
+    strength: mg ? 3 : 5,
+    byRush: false,
+    bounding: false,
+    wave: 0,
+    leg: 0,
+    patrol: 0,
+    holdUntil: 0,
+    nextHold: 0,
+    men: Array.from({ length: mg ? 3 : 5 }, (_, i) => ({
+      x: x + (team ? -1 : 1) * ((i % 3) - 1) * 1.35,
+      z: z + (team ? -1 : 1) * (i >= 3 ? 1.32 : 0),
+      hp: 100,
+      arrivedAt: -1,
+      covering: false,
+      fireteam: i % 2,
+      port: undefined as
+        { index: number; sign: number; floor: number } | undefined,
+      alert: 0,
+      pose: 0,
+      fatigue: 0,
+      angle: team ? 0 : Math.PI,
+      phase: i * 1.7,
+      walk: 0,
+      route: [] as Point[],
+      detour: undefined as Point | undefined,
+      cool: i * 0.17,
+      ammo: team ? 5 : 8,
+      hit: 0,
+      reload: 0,
+      kick: 0,
+    })),
+  };
+}
+export type Squad = ReturnType<typeof recruit>;
+export type Man = Squad["men"][number];
+export const alive = (s: Squad) =>
+  s.carrier != null ? [] : s.men.filter((m) => m.hp > 0);
+export function center(s: Squad) {
+  let a = alive(s);
+  return a.length
+    ? a.reduce(
+        (p, m) => pt(p.x + m.x / a.length, p.z + m.z / a.length),
+        pt(0, 0),
+      )
+    : s.goal;
+}
+export function order(s: Squad, p: Point, blocks: Block[], bounds = false) {
+  if (s.carrier != null) return;
+  if (s.mg) {
+    pack(s);
+    const c = center(s);
+    if (dist(c, p) > 0.25) s.axis = Math.atan2(p.x - c.x, p.z - c.z);
+  }
+  leave(s, blocks, p);
+  resetBounds(s);
+  s.bounding = bounds && !s.vehicle && alive(s).length > 1;
+  s.boarding = undefined;
+  s.goal = p;
+  s.target = -1;
+  if (s.vehicle) {
+    s.vehicle.aim = undefined;
+    s.vehicle.reverse = s.vehicle.repair = false;
+    s.men[0].route = path(s.men[0], p, blocks, hullRadius(s.vehicle.kind));
+    return;
+  }
+  let wall = blocks.find(
+    (b) => b.hp > 0 && b.kind == "wall" && dist(p, b) < 3.8,
+  );
+  let from = center(s);
+  const reserved: Point[] = [];
+  alive(s).forEach((m, i) => {
+    let dest = pt(
+      p.x + (s.team ? -1 : 1) * ((i % 3) - 1) * 1.3,
+      p.z +
+        (s.team ? -1 : 1) * Math.floor(i / 3) * (s.stance === 2 ? 2.45 : 1.45),
+    );
+    if (wall) {
+      let t = i - (s.mg ? 1 : 2);
+      dest =
+        wall.w > wall.d
+          ? pt(wall.x + t, wall.z + (from.z > wall.z ? 1 : -1))
+          : pt(wall.x + (from.x > wall.x ? 1 : -1), wall.z + t);
+    }
+    dest = slot(dest, blocks, reserved);
+    reserved.push(dest);
+    m.route = path(m, dest, blocks);
+  });
+}
+export function march(squads: Squad[], blocks: Block[], dt: number) {
+  for (const s of squads)
+    if (s.vehicle && alive(s).length) drive(s, blocks, squads, dt);
+  for (const s of squads) if (s.bounding) rotateTeams(s, dt);
+  const hulls = squads.filter((s) => s.vehicle).map((s) => s.men[0]);
+  let all = squads.filter((s) => !s.vehicle).flatMap(alive);
+  for (let s of squads)
+    for (let m of alive(s)) {
+      if (s.vehicle) continue;
+      posture(m, s, blocks, dt);
+      if (s.inside || m.covering) continue;
+      if (m.route.length && m.pose > 1) {
+        m.walk = 0;
+        continue;
+      }
+      for (const hull of hulls) {
+        const d = dist(m, hull);
+        if (d < 1.72) {
+          let dir = Math.atan2(m.x - hull.x, m.z - hull.z);
+          let next = pt(m.x + Math.sin(dir) * 0.24, m.z + Math.cos(dir) * 0.24);
+          if (free(next, blocks, 0.22)) Object.assign(m, next);
+        }
+      }
+      while (
+        m.route.length &&
+        dist(m, m.route[0]) < (m.route.length > 1 ? 0.34 : 0.13)
+      )
+        m.route.shift();
+      // Reroute around stationary hulls when the next waypoint is occupied.
+      const waypoint = m.route[0];
+      if (
+        waypoint &&
+        m.detour !== waypoint &&
+        hulls.some((h) => h.walk < 0.1 && dist(h, waypoint) < 1.76)
+      ) {
+        const obstacles = hulls
+          .filter((h) => h.walk < 0.1)
+          .map((h) => ({
+            x: h.x,
+            z: h.z,
+            kind: "hull",
+            hp: 1,
+            w: 2.96,
+            d: 2.96,
+          }));
+        const alternate = path(m, m.route.at(-1)!, [...blocks, ...obstacles]);
+        if (alternate.length) m.route = alternate;
+        m.detour = m.route[0];
+      }
+      const p = m.route[0];
+      m.walk = 0;
+      if (!p) continue;
+      const d = dist(m, p);
+      let vx = (p.x - m.x) / d,
+        vz = (p.z - m.z) / d;
+      for (let n of all)
+        if (n !== m) {
+          let r = dist(m, n);
+          if (r < 0.82 && r > 0.001) {
+            vx += ((m.x - n.x) * (0.82 - r) * 1.7) / r;
+            vz += ((m.z - n.z) * (0.82 - r) * 1.7) / r;
+          }
+        }
+      const advance = (vx * (p.x - m.x) + vz * (p.z - m.z)) / d;
+      if (advance < 0.48) {
+        vx += ((0.48 - advance) * (p.x - m.x)) / d + ((p.z - m.z) * 0.35) / d;
+        vz += ((0.48 - advance) * (p.z - m.z)) / d - ((p.x - m.x) * 0.35) / d;
+      }
+      let speed =
+        (2.85 + 0.14 * Math.cos(m.phase)) *
+        (1 - 0.72 * s.stress) *
+        (1 - 0.21 * m.fatigue) *
+        (s.bounding ? 1.19 : s.stance ? 0.78 : 1);
+      let next = pt(m.x + vx * speed * dt, m.z + vz * speed * dt);
+      if (!free(next, blocks, 0.24) || dist(next, p) >= d) {
+        next = pt(
+          m.x + ((p.x - m.x) / d) * Math.min(speed * dt, d),
+          m.z + ((p.z - m.z) / d) * Math.min(speed * dt, d),
+        );
+      }
+      if (!free(next, blocks, 0.21)) {
+        m.route = path(m, m.route.at(-1) ?? s.goal, blocks);
+        continue;
+      }
+      m.walk = dist(m, next) / dt;
+      m.phase += m.walk * dt * 4.1;
+      m.angle = Math.atan2(vx, vz);
+      Object.assign(m, next);
+    }
+}

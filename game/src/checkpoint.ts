@@ -1,0 +1,65 @@
+import { L } from "./lang";
+import { readMatch, storeMatch, snapshot, restore, type Save } from "./save";
+import { explored } from "./fog";
+import { focus, zoom, yaw } from "./view";
+import type { Battle } from "./combat";
+const el = (id: string) => document.getElementById(id)!;
+let version = 0;
+export function save(g: Battle, selected: number[], slot: string) {
+  return storeMatch(
+    slot,
+    snapshot(g, {
+      x: focus.x,
+      z: focus.z,
+      yaw,
+      zoom,
+      selected: [...selected],
+      fog: explored.slice(),
+    }),
+  );
+}
+export function slots(
+  g: Battle,
+  selected: number[],
+  load: (b: Battle, v: Save["view"]) => void,
+) {
+  const token = ++version;
+  const button = el("save");
+  if (button)
+    button.onclick = async () => {
+      try {
+        await save(g, selected, "manual");
+        if (version === token) {
+          button.textContent = L("Сохранено", "Saved");
+          slots(g, selected, load);
+        }
+      } catch {
+        button.textContent = L("Ошибка записи", "Save failed");
+      }
+    };
+  for (const slot of ["manual", "auto"]) {
+    const b = el(slot);
+    readMatch(slot)
+      .then((data) => {
+        if (!data || version !== token) return;
+        b.hidden = false;
+        b.textContent =
+          (slot === "auto" ? L("Авто", "Auto") : L("Загрузить", "Load")) +
+          " · " +
+          (data.state.player ? L("ГЕР", "GER") : L("США", "USA")) +
+          " " +
+          Math.floor(data.state.time) +
+          L(" с", " s");
+        b.onclick = () => {
+          try {
+            load(restore(data), data.view);
+          } catch {
+            b.textContent = L("Ошибка чтения", "Load failed");
+          }
+        };
+      })
+      .catch(() => {
+        if (button) button.textContent = L("Нет доступа", "Unavailable");
+      });
+  }
+}

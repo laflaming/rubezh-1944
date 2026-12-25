@@ -1,0 +1,63 @@
+import { pt, type Point } from "./map";
+type Box = Point & { w: number; h: number };
+let occupied: Box[] = [];
+export const badges = new Map<number, Point>();
+let width = 0,
+  height = 0;
+export function beginMarkers(w: number, h: number) {
+  width = w;
+  height = h;
+  occupied = [];
+  badges.clear();
+}
+export function reserveHull(anchor: Point, r: number) {
+  occupied.push({ ...anchor, w: r * 1.35, h: r });
+}
+function place(anchor: Point, w: number, unit: boolean) {
+  const min = unit ? 23 : 14;
+  if (
+    anchor.x < 0 ||
+    anchor.x > width ||
+    anchor.z < 0 ||
+    anchor.z > height - 45
+  )
+    return;
+  for (let [dx, dz] of [
+    [0, 0],
+    [0, -29],
+    [0, 29],
+    [-48, 0],
+    [48, 0],
+    [-48, -29],
+    [48, -29],
+    [0, -58],
+    [-90, 0],
+    [90, 0],
+    [0, 58],
+  ]) {
+    const x = anchor.x + dx,
+      z = anchor.z + dz;
+    if (z < min + 54 || z > height - 74 || x < w / 2 || x > width - w / 2)
+      continue;
+    if (x < Math.min(153, height * 0.22 + 18) + w / 2 && z < height * 0.22 + 48)
+      continue;
+    if (
+      occupied.some(
+        (p) =>
+          Math.abs(p.x - x) < (p.w + w) / 2 + 4 &&
+          Math.abs(p.z - z) < (p.h + min) / 2 + 4,
+      )
+    )
+      continue;
+    occupied.push({ x, z, w, h: min });
+    return pt(x, z);
+  }
+}
+export function unitMarker(id: number, anchor: Point, tank: boolean) {
+  const p = place(pt(anchor.x, anchor.z - 13), tank ? 107 : 50, true);
+  if (p) badges.set(id, p);
+  return p;
+}
+export function siteMarker(anchor: Point, text: string) {
+  return place(anchor, Math.max(48, text.length * 7 + 10), false);
+}

@@ -1,0 +1,348 @@
+import { opening, openingGoal } from "./opening";
+import { face, withinArc } from "./support";
+import { resetBounds } from "./cohesion";
+import { defendHouse } from "./garrison";
+import { pickup, drop } from "./transport";
+import { spec, reinforcement, dangerRadius } from "./weapons";
+import { react } from "./tactics";
+import type { Battle } from "./combat";
+import { clear, dist, pt } from "./map";
+import { alive, center, order, type Squad } from "./units";
+import { costs, bases, request, supplied, connected } from "./supply";
+export function strategy(g: Battle, t: number) {
+  const map = g.supply!,
+    bank = map.teams[t],
+    own = g.side(t),
+    sign = t ? -1 : 1;
+  // Decisions at the same simulation time see the same pre-replacement contacts.
+  const contacts = g
+    .contacts(t)
+    .map((u) => ({ ...u, men: u.men.filter((m) => m.arrivedAt !== g.time) }))
+    .filter((u) => u.men.length);
+  opening(g, t);
+  const tanks = own.filter((s) => s.vehicle);
+  const inf = own.filter((s) => !s.vehicle);
+  if (g.level > 0 && bank.ammo >= 45 && (bank.nextBarrage ?? 0) <= g.time) {
+    const enemies = contacts.flatMap(alive),
+      friends = own.flatMap(alive);
+    const target = enemies
+      .filter(
+        (m) =>
+          m.walk < 0.35 &&
+          !friends.some((f) => dist(m, f) < dangerRadius + 0.2),
+      )
+      .map((m) => ({
+        m,
+        count: enemies.filter((e) => dist(m, e) < 4 && e.walk < 0.35).length,
+      }))
+      .sort((a, b) => b.count - a.count)[0];
+    if (target && target.count >= 4)
+      request(g, t, "barrage", undefined, target.m);
+  }
+  if (!bank.queue) {
+    if (
+      g.level > 0 &&
+      tanks.length === 1 &&
+      inf.length >= 2 &&
+      bank.produced === 0
+    ) {
+      // Vary the opening by battle seed, then adapt to visible armour.
+      const plan = (Math.imul(g.seed ^ (t * 9973), 48271) >>> 0) % 3;
+      const response = contacts.some((u) => u.vehicle)
+        ? "light"
+        : (["carrier", "light", "scout"] as const)[plan];
+      const reserve =
+        !connected(map, t, t) || tanks[0].men[0].hp < 70
+          ? costs.repair.fuel
+          : 0;
+      if (bank.fuel - costs[response].fuel >= reserve) request(g, t, response);
+      else if (bank.fuel - costs.scout.fuel >= reserve) request(g, t, "scout");
+    }
+  }
+  if (
+    !bank.queue &&
+    g.level &&
+    tanks.length === 1 &&
+    inf.length >= 2 &&
+    inf.some((u) => dist(center(u), bases[t]) < 11) &&
+    bank.produced > 0
+  )
+    request(g, t, "carrier");
+  if (!bank.queue) {
+    const armor = g.level > 0 && !tanks.length && inf.length >= 2;
+    const saving =
+      armor && bank.fuel > 48 && connected(map, t, 4) && inf.length >= 3;
+    const orderedSpecialist =
+      armor &&
+      (g.breakthrough || contacts.some((u) => u.vehicle)) &&
+      !request(g, t, reinforcement(t));
+    if (!orderedSpecialist && (!armor || (request(g, t, "armor") && !saving))) {
+      const support =
+        g.level > 0 &&
+        inf.length >= 2 &&
+        !g.squads.some(
+          (u) => u.team === t && u.mg && u.men.some((m) => m.hp > 0),
+        ) &&
+        contacts.some((u) => !u.vehicle);
+      request(g, t, support ? "mg" : "infantry");
+    }
+  }
+  if (g.level && own.some((s) => s.stress > 0.6 || s.morale < 0.35))
+    request(g, t, "rally");
+  if (g.level && inf.length >= 3 && bank.ammo > 60) request(g, t, "drill");
+  const assigned = new Map<number, number>();
+  for (const car of tanks.filter((u) => u.vehicle?.kind === "carrier")) {
+    const c = center(car);
+    if (car.vehicle!.passenger != null) {
+      if (
+        contacts.some((u) => dist(c, center(u)) < 13) ||
+        dist(c, car.goal) < 4 ||
+        g.time >= car.holdUntil
+      ) {
+        car.men[0].route = [];
+        drop(g, car);
+      } else if (!car.men[0].route.length) order(car, car.goal, g.blocks);
+      continue;
+    }
+    const rider = inf.find(
+      (u) =>
+        dist(center(u), c) < 11 && dist(c, bases[t]) < 10 && u.boarding == null,
+    );
+    if (
+      rider &&
+      !inf.some((u) => u.boarding === car.id) &&
+      !pickup(g, car, rider)
+    ) {
+      car.goal = pt(map.nodes[2].owner !== t ? -23 : 23, sign * 5);
+      car.holdUntil = g.time + 32;
+    }
+  }
+  let coveringBridge = false;
+  for (const s of [...inf, ...tanks]) {
+    if (
+      s.boarding != null ||
+      s.vehicle?.passenger != null ||
+      inf.some((u) => u.boarding === s.id)
+    )
+      continue;
+    const c = center(s);
+    const closest = contacts
+      .slice()
+      .sort((a, b) => dist(c, center(a)) - dist(c, center(b)))[0];
+    function go(p: { x: number; z: number }) {
+      if (
+        dist(s.goal, p) > 1.35 ||
+        (!alive(s).some((m) => m.route.length) && dist(c, p) > 4.3)
+      )
+        order(
+          s,
+          p,
+          g.blocks,
+          g.level === 2 &&
+            !s.vehicle &&
+            s.stress > 0.22 &&
+            s.morale >= 0.4 &&
+            alive(s).length >= 3 &&
+            dist(c, p) > 7 &&
+            contacts.length > 0 &&
+            !g.shells.some(
+              (f) =>
+                f.kind === "barrage" &&
+                f.age > 0 &&
+                dist(c, f.from) < dangerRadius,
+            ),
+        );
+    }
+    const incoming = g.shells.find(
+      (f) =>
+        f.kind === "barrage" && f.age > 0 && dist(c, f.from) < dangerRadius,
+    );
+    if (g.level && incoming && !s.vehicle?.repair) {
+      const angle = Math.atan2(c.x - incoming.from.x, c.z - incoming.from.z);
+      go(
+        pt(
+          incoming.from.x + 9 * Math.sin(angle),
+          incoming.from.z + 9 * Math.cos(angle),
+        ),
+      );
+      continue;
+    }
+    if (g.level && supplied(map, t, c)) {
+      if (!s.vehicle && alive(s).length < s.men.length)
+        request(g, t, "replace", s);
+      if (s.vehicle && s.men[0].hp < 64) request(g, t, "repair", s);
+    }
+    if (s.vehicle?.repair) continue;
+    if (
+      g.level &&
+      s.stress > 0.65 &&
+      supplied(map, t, c) &&
+      alive(s).length < 3
+    )
+      continue;
+    if (
+      g.level &&
+      own.length > 1 &&
+      (s.vehicle ? s.men[0].hp < 32 : alive(s).length <= (s.mg ? 1 : 2)) &&
+      !supplied(map, t, c) &&
+      (s.vehicle ? bank.fuel >= 12 : bank.men >= 19)
+    ) {
+      go(
+        map.nodes[t].owner === t && !map.nodes[t].contested
+          ? map.nodes[t]
+          : bases[t],
+      );
+      if (s.vehicle) s.vehicle.reverse = true;
+      continue;
+    }
+    if (
+      s.mg &&
+      g.level &&
+      s.boarding == null &&
+      s.house == null &&
+      alive(s).length >= 2
+    ) {
+      const gunner = alive(s)[0];
+      const enemy = contacts.find(
+        (u) =>
+          !u.vehicle &&
+          alive(u).some(
+            (m) => dist(gunner, m) < 22.5 && clear(gunner, m, g.blocks),
+          ),
+      );
+      if (enemy) {
+        for (const m of alive(s)) m.route = [];
+        resetBounds(s);
+        s.goal = c;
+        s.target = enemy.id;
+        const exposed = alive(enemy).filter(
+          (m) => dist(gunner, m) < 22.5 && clear(gunner, m, g.blocks),
+        );
+        if (!exposed.some((m) => withinArc(s.axis, gunner, m)))
+          face(s, exposed[0]);
+        continue;
+      }
+    }
+    if (s.vehicle?.kind === "destroyer") {
+      const prey = contacts
+        .filter((u) => u.vehicle && clear(c, center(u), g.blocks))
+        .sort((a, b) => dist(c, center(a)) - dist(c, center(b)))[0];
+      if (prey) {
+        const enemy = center(prey),
+          d = dist(c, enemy);
+        if (d > 0.1 && d < spec(t, "destroyer").range + 2) {
+          const stand = spec(t, "destroyer").range - 0.8;
+          if (d < stand - 1.1) {
+            go(
+              pt(
+                c.x + ((c.x - enemy.x) * (stand - d)) / d,
+                c.z + ((c.z - enemy.z) * (stand - d)) / d,
+              ),
+            );
+            s.vehicle.reverse = true;
+          } else if (d <= stand + 0.6) {
+            s.men[0].route = [];
+            s.goal = c;
+          } else go(enemy);
+          s.target = prey.id;
+          continue;
+        }
+      }
+    }
+    // Keep the starting vehicle on the same bank as the screen. For M10 a visible
+    // armoured threat, withdrawal or incoming shells already take priority.
+    if (coveringBridge && s.id === 4 + t && s.vehicle) {
+      go(pt(-sign * 2, sign * 10));
+      continue;
+    }
+    const start = openingGoal(g, s);
+    if (start) {
+      if (start.index === 3) coveringBridge = true;
+      assigned.set(start.index, (assigned.get(start.index) ?? 0) + 1);
+      if (
+        start.index === 3 ||
+        dist(c, start.point) < 7 ||
+        !react(g, s, contacts, start.point)
+      )
+        go(start.point);
+      continue;
+    }
+    let best = -Infinity,
+      target = 3;
+    map.nodes.forEach((n, i) => {
+      let value = 0;
+      if (i === t) value = connected(map, t, i) ? -30 : 100;
+      else if (i === 1 - t)
+        value =
+          g.level === 2 &&
+          map.nodes.slice(2).filter((p) => p.owner === t).length >= 2 &&
+          n.owner !== t
+            ? 35
+            : -50;
+      else {
+        value = n.owner === t ? 4 : n.owner === -1 ? 32 : 40;
+        if (s.vehicle?.kind === "scout" && i !== 3) value += 10;
+        if (i === 3) value += g.level ? 5 : 14;
+        // A medium tank can cover the bridge from its own bank. Sending it
+        // through the village to an unguarded ford exposes its side on turns.
+        if (
+          g.level === 2 &&
+          (s.vehicle?.kind === "armor" ||
+            s.vehicle?.kind === "heavy" ||
+            s.vehicle?.kind === "destroyer") &&
+          i === 3 &&
+          n.owner === -1 &&
+          inf.some((u) => dist(u.goal, n) < 7)
+        )
+          value += 12;
+        if (i === 4 && !tanks.length) value += 6;
+        // Approach the nearest ford before committing armour to a long cross-map detour.
+        if (
+          g.level === 2 &&
+          i !== 3 &&
+          Math.sign(n.x) === Math.sign(c.x) &&
+          Math.abs(c.x) > 3
+        )
+          value += 5;
+        if (g.level === 2 && i === 2 && bank.ammo < 25) value += 5;
+        if (
+          g.level === 2 &&
+          n.owner === t &&
+          contacts.some((e) => dist(center(e), n) < 10)
+        )
+          value += 21;
+        if (
+          s.vehicle &&
+          inf.some((u) => dist(u.goal, n) < 7) &&
+          !tanks.some((u) => u !== s && dist(u.goal, n) < 8)
+        )
+          value += g.level ? 20 : 0;
+      }
+      if (n.contested) value += 13;
+      value -= dist(n, c) * 0.51;
+      value -= (assigned.get(i) ?? 0) * (g.level ? 24 : 11);
+      if (g.level === 2)
+        value -= contacts.filter((o) => dist(center(o), n) < 8).length * 3;
+      if (dist(s.goal, n) < 4.5) value += 7;
+      if (value > best) {
+        best = value;
+        target = i;
+      }
+    });
+    assigned.set(target, (assigned.get(target) ?? 0) + 1);
+    const n = map.nodes[target];
+    if (defendHouse(g, s, contacts, n)) continue;
+    if (react(g, s, contacts, n)) continue;
+    if (
+      s.vehicle &&
+      target >= 2 &&
+      inf.some((u) => dist(u.goal, n) < 7) &&
+      n.owner !== 1 - t
+    ) {
+      go(pt(n.x, sign * 6));
+    } else
+      go(pt(n.x + sign * (assigned.get(target)! - 1) * 1.5, n.z + sign * 1.1));
+    if (closest)
+      s.target = contacts.find((e) => e.vehicle && s.vehicle)?.id ?? closest.id;
+  }
+}

@@ -1,0 +1,804 @@
+import { gunPose } from "./carry";
+import { bipodFoot } from "./bipod";
+import * as T from "three";
+import { scene, renderer, camera, zoom, detail, movingCamera } from "./view";
+import { height } from "./map";
+import { alive, type Squad } from "./units";
+const geom = [
+  new T.BoxGeometry(),
+  new T.SphereGeometry(0.5, 9, 7),
+  new T.CylinderGeometry(0.46, 0.52, 1, 9),
+  new T.TorusGeometry(0.54, 0.023, 5, 26),
+];
+const coarse = [
+  geom[0],
+  new T.SphereGeometry(0.5, 6, 4),
+  new T.CylinderGeometry(0.46, 0.52, 1, 5),
+  new T.TorusGeometry(0.54, 0.023, 3, 16),
+];
+const bounds = new T.Frustum(),
+  sphere = new T.Sphere();
+const matte = new T.MeshLambertMaterial(),
+  lit = new T.MeshStandardMaterial();
+let distant = false;
+function inFrame(x: number, z: number, r: number) {
+  sphere.center.set(x, height(x, z) + 1, z);
+  sphere.radius = r;
+  return bounds.intersectsSphere(sphere);
+}
+const batches = geom.map((g, i) => {
+  let mesh: T.InstancedMesh = new T.InstancedMesh(
+    g,
+    i === 3 ? new T.MeshBasicMaterial() : lit,
+    2048,
+  );
+  mesh.castShadow = false;
+  mesh.frustumCulled = false;
+  scene.add(mesh);
+  return mesh;
+});
+const root = new T.Object3D(),
+  local = new T.Object3D(),
+  matrix = new T.Matrix4(),
+  color = new T.Color();
+function part(
+  i: number,
+  c: number,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  d: number,
+  rx = 0,
+  rz = 0,
+) {
+  local.position.set(x, y, z);
+  local.scale.set(w, h, d);
+  local.rotation.set(rx, 0, rz);
+  local.updateMatrix();
+  const mesh = batches[i];
+  mesh.setMatrixAt(
+    mesh.count,
+    matrix.multiplyMatrices(root.matrix, local.matrix),
+  );
+  mesh.setColorAt(mesh.count++, color.setHex(c));
+}
+function limb(
+  c: number,
+  w: number,
+  x: number,
+  y: number,
+  z: number,
+  X: number,
+  Y: number,
+  Z: number,
+) {
+  const dx = X - x,
+    dy = Y - y,
+    dz = Z - z;
+  part(
+    2,
+    c,
+    (x + X) / 2,
+    (y + Y) / 2,
+    (z + Z) / 2,
+    w,
+    Math.hypot(dx, dy, dz) + 0.05,
+    w,
+    Math.atan2(dz, dy),
+    -Math.atan2(dx, Math.hypot(dy, dz)),
+  );
+}
+export function models(squads: Squad[], selected: number[]) {
+  bounds.setFromProjectionMatrix(
+    matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+  );
+  distant = zoom > 54 || movingCamera() || (zoom > 30 && detail <= 1);
+  // At less than 16 projected pixels per metre small accessories are subpixel.
+  const compact = distant && renderer.domElement.height / (zoom * 0.748) < 16;
+  batches.forEach((b, i) => {
+    b.count = 0;
+    b.geometry = (distant ? coarse : geom)[i];
+    if (i !== 3) b.material = distant ? matte : lit;
+  });
+  for (const s of squads)
+    if (s.vehicle && inFrame(s.men[0].x, s.men[0].z, 5))
+      drawTank(s, selected.includes(s.id));
+  for (let s of squads)
+    for (let m of alive(s)) {
+      if (s.vehicle || !inFrame(m.x, m.z, 1.65)) continue;
+      root.rotation.set(0, 0, 0, "XYZ");
+      root.position.set(m.x, (m.port?.floor ?? height(m.x, m.z)) + 0.05, m.z);
+      root.rotation.x = m.hit > 0 ? -0.13 : 0;
+      root.rotation.y = m.angle;
+      root.updateMatrix();
+      let coat = s.team ? 0x545956 : 0x807447,
+        pants = s.team ? 0x3c4344 : 0x4a4a31,
+        boot = 0x2e251f;
+      const kneel = Math.min(1, m.pose),
+        prone = Math.max(0, m.pose - 1);
+      const step = Math.sin(m.phase) * Math.min(1, m.walk / 2.6);
+      const operator = s.mg && s.strength >= 2 && m === s.men[s.gunner];
+      const braced = operator && !m.port && prone > 0.85 && s.setup > 0;
+      const loading = Math.sin((Math.PI * m.reload) / 2.6);
+      const hip = 0.91 - 0.37 * kneel - 0.34 * prone + 0.045 * Math.abs(step);
+      const back = -0.14 * kneel - 0.08 * prone;
+      const pitch = 0.14 + prone * 1.14 + 0.17 * Math.abs(step);
+      const sy = hip + 0.5 * Math.cos(pitch),
+        sz = back + 0.5 * Math.sin(pitch);
+      const gun = operator ? gunPose(m, s.setup, sy, sz) : undefined;
+      const lower = gun?.lower ?? (0.5 - 0.29 * prone) * loading,
+        pull = gun ? 0 : 0.092 * m.kick;
+      const weaponY = gun?.y ?? sy,
+        weaponZ = gun?.z ?? sz - pull;
+      if (selected.includes(s.id))
+        part(3, 0x79e4f6, 0, 0.035, 0, 1, 1, 1, Math.PI / 2);
+      for (const k of [-1, 1]) {
+        const f = k * step;
+        const front = k === 1;
+        const kneeY =
+          (0.485 - (front ? 0.035 : 0.36) * kneel) * (1 - prone) +
+          0.124 * prone;
+        const kneeZ =
+          (0.065 + 0.19 * f + (front ? 0.24 : -0.08) * kneel) * (1 - prone) -
+          0.62 * prone;
+        const footZ =
+          (0.28 * f + (front ? 0.29 : -0.47) * kneel) * (1 - prone) -
+          1.04 * prone;
+        const footY =
+          0.095 +
+          0.12 * Math.max(0, Math.cos(m.phase) * k) * Math.min(1, m.walk / 2.6);
+        const side = k * (0.115 + 0.09 * prone);
+        limb(pants, 0.2, k * 0.1, hip, back, side, kneeY, kneeZ);
+        limb(pants, 0.166, side, kneeY, kneeZ, side, footY, footZ);
+        part(
+          0,
+          boot,
+          side,
+          footY,
+          footZ + 0.04,
+          0.17,
+          0.165,
+          0.3,
+          prone * 0.38,
+        );
+        const arm = gun?.arm(k);
+        const grip = front ? 0.28 : 0.61;
+        const handX = arm?.hand.x ?? 0.077,
+          handZ = arm?.hand.z ?? sz + grip * Math.cos(lower) - pull,
+          handY = arm?.hand.y ?? sy - grip * Math.sin(lower) - 0.055;
+        const elbowX = arm?.elbow.x ?? k * 0.3,
+          elbowY = arm?.elbow.y ?? sy - 0.245 - lower * 0.16 + 0.065 * prone,
+          elbowZ = arm?.elbow.z ?? sz + (front ? 0.04 : 0.31);
+        limb(coat, 0.174, k * 0.2, sy, sz, elbowX, elbowY, elbowZ);
+        limb(coat, 0.142, elbowX, elbowY, elbowZ, handX, handY, handZ);
+        if (compact) continue;
+        part(1, 0xb38663, handX, handY, handZ, 0.13, 0.14, 0.15);
+        part(
+          0,
+          0x5a5135,
+          0.17 * k,
+          hip + 0.105,
+          back + 0.165,
+          0.146,
+          0.18,
+          0.09,
+          pitch,
+        );
+      }
+      part(
+        2,
+        coat,
+        0,
+        (hip + sy) / 2,
+        (back + sz) / 2,
+        0.505,
+        0.62,
+        0.37,
+        pitch,
+      );
+      if (!compact)
+        part(2, boot, 0, hip + 0.058, back, 0.51, 0.09, 0.39, pitch);
+      part(
+        0,
+        pants,
+        0,
+        sy - 0.15 * Math.cos(pitch) + 0.214 * Math.sin(pitch),
+        sz - 0.15 * Math.sin(pitch) - 0.214 * Math.cos(pitch),
+        0.385,
+        0.41,
+        0.225,
+        pitch,
+      );
+      const headY = sy + 0.197 - 0.068 * prone,
+        headZ = sz + 0.062 + 0.139 * prone;
+      part(1, 0xb58c68, -0.025, headY, headZ, 0.275, 0.37, 0.29);
+      part(1, pants, -0.025, headY + 0.13, headZ - 0.025, 0.406, 0.279, 0.413);
+      if (!compact)
+        part(2, pants, -0.025, headY + 0.083, headZ, 0.42, 0.05, 0.445);
+      part(
+        0,
+        operator ? 0x383932 : 0x50351f,
+        0.083,
+        weaponY - 0.43 * Math.sin(lower),
+        weaponZ + 0.43 * Math.cos(lower),
+        0.081,
+        0.104,
+        0.87,
+        lower,
+      );
+      if (gun) {
+        if (!compact) {
+          const grip = gun.point(0.26, -0.09);
+          part(
+            0,
+            0x302820,
+            0.083,
+            grip.y,
+            grip.z,
+            0.072,
+            0.16,
+            0.065,
+            lower - 0.16,
+          );
+          const { y: hy, z: hz } = gun.point(0.8, -0.025);
+          part(0, 0x252922, 0.083, hy, hz, 0.128, 0.095, 0.087, lower);
+          for (const side of [-1, 1]) {
+            const foot = bipodFoot(
+              m,
+              side,
+              braced ? s.setup : 0,
+              hy,
+              hz,
+              lower,
+            );
+            limb(
+              0x262b26,
+              0.035,
+              0.083 + side * 0.032,
+              hy,
+              hz,
+              foot.x,
+              foot.y,
+              foot.z,
+            );
+            if (foot.opened > 0.5)
+              part(0, 0x171d19, foot.x, foot.y, foot.z, 0.076, 0.034, 0.1);
+          }
+          part(
+            0,
+            0x1b1e1c,
+            0.083,
+            gun.point(0.99, 0.09).y,
+            gun.point(0.99, 0.09).z,
+            0.034,
+            0.097,
+            0.041,
+            lower,
+          );
+        }
+        part(
+          0,
+          0x292e2d,
+          0.083,
+          gun.point(0.45).y,
+          gun.point(0.45).z,
+          0.15,
+          0.17,
+          0.48,
+          lower,
+        );
+        part(
+          0,
+          0x64633f,
+          -0.05,
+          gun.point(0.54, -0.09).y,
+          gun.point(0.54, -0.09).z,
+          0.18,
+          0.21,
+          0.26,
+          lower,
+        );
+        part(
+          2,
+          0x383a36,
+          0.083,
+          gun.point(0.87, 0.022).y,
+          gun.point(0.87, 0.022).z,
+          0.09,
+          0.54,
+          0.09,
+          Math.PI / 2 + lower,
+        );
+      }
+      part(
+        2,
+        0x282622,
+        0.083,
+        weaponY + 0.022 - 0.94 * Math.sin(lower),
+        weaponZ + 0.94 * Math.cos(lower),
+        0.047,
+        0.48,
+        0.047,
+        Math.PI / 2 + lower,
+      );
+    }
+  for (let b of batches) {
+    if (!b.count) continue;
+    for (const attribute of [b.instanceMatrix, b.instanceColor]) {
+      if (!attribute) continue;
+      attribute.clearUpdateRanges();
+      attribute.addUpdateRange(0, b.count * attribute.itemSize);
+      attribute.needsUpdate = true;
+    }
+  }
+}
+function drawTank(s: Squad, selected: boolean) {
+  const m = s.men[0],
+    v = s.vehicle!,
+    dead = m.hp <= 0;
+  const paint = dead ? 0x302922 : s.team ? 0x998765 : 0x555d38,
+    steel = dead ? 0x221e1b : 0x343731,
+    rubber = 0x201f1d;
+  const x = m.x,
+    z = m.z,
+    dx = Math.sin(m.angle),
+    dz = Math.cos(m.angle);
+  const slope = (u: number, w: number) =>
+    Math.atan((height(x + u, z + w) - height(x - u, z - w)) * 0.5);
+  root.scale.setScalar(1);
+  root.position.set(x, height(x, z) + 0.08, z);
+  root.rotation.set(-slope(dx, dz), m.angle, slope(dz, -dx), "YXZ");
+  root.updateMatrix();
+  if (selected && !dead)
+    part(3, 0x8adcf6, 0, 0.09, 0, 5.7, 5.7, 1, Math.PI / 2);
+  if (v.kind === "carrier") {
+    const tilt = s.team ? 0.33 : 0;
+    part(0, steel, 0, 0.62, 0, 1.73, 0.54, 4.76);
+    part(0, paint, 0, 0.92, -0.6, 2.1, 0.38, 3.8);
+    part(0, paint, 0, 1.03, 1.78, 1.73, 0.64, 1.48, -0.1);
+    part(0, steel, 0, 1.02, 2.53, 1.55, 0.61, 0.09);
+    for (let i = -4; i <= 4; i++)
+      part(0, paint, i * 0.16, 1.04, 2.59, 0.07, 0.53, 0.06);
+    part(0, paint, 0, 1.51, 0.94, 2, 0.75, 0.19, -0.36);
+    part(0, paint, 0, 1.39, -2.46, 2.02, 0.92, 0.16, 0.12);
+    part(0, steel, 0, 1.13, -0.98, 1.89, 0.1, 2.75);
+    for (const k of [-1, 1]) {
+      const axle = k * 1.04;
+      part(0, paint, axle, 1.42, -0.75, 0.14, 0.95, 3.55, 0, k * tilt);
+      part(0, steel, k * 0.47, 1.65, 0.99, 0.59, 0.13, 0.09, -0.36);
+      part(0, paint, axle, 1.04, 1.68, 0.56, 0.11, 1.32);
+      part(1, 0xceb885, k * 0.79, 1.31, 2.31, 0.24, 0.21, 0.23);
+      part(0, 0x564738, k * 0.68, 1.24, -1.07, 0.42, 0.18, 2.48);
+      part(0, paint, axle * 1.08, 0.96, -0.84, 0.5, 0.1, 3.07);
+      for (const h of [0.075, 0.78])
+        part(0, rubber, axle, h, -0.85, 0.44, 0.14, 2.78);
+      if (!distant)
+        for (let i = 0; i < 13; i++)
+          part(
+            0,
+            steel,
+            axle,
+            0.11,
+            -2.18 + i * 0.22 + (m.phase % 0.22),
+            0.48,
+            0.16,
+            0.13,
+          );
+      for (const a of [-2, -1.41, -0.82, -0.23, 0.36, 1.76]) {
+        const w = a > 1 ? 0.97 : 0.66,
+          y = a > 1 ? 0.46 : 0.39;
+        part(2, rubber, axle, y, a, w, 0.41, w, 0, Math.PI / 2);
+        part(
+          2,
+          paint,
+          axle + k * 0.22,
+          y,
+          a,
+          w * 0.71,
+          0.05,
+          w * 0.71,
+          0,
+          Math.PI / 2,
+        );
+        part(2, steel, axle + k * 0.26, y, a, 0.19, 0.07, 0.19, 0, Math.PI / 2);
+        if (!distant)
+          part(
+            0,
+            steel,
+            axle + k * 0.25,
+            y + 0.16 * Math.cos((m.phase * 2) / w),
+            a + 0.16 * Math.sin((m.phase * 2) / w),
+            0.04,
+            0.07,
+            0.07,
+          );
+      }
+    }
+    if (!distant) {
+      for (const k of [-1, 1]) {
+        part(0, steel, 1.14 * k, 1.55, 0.65, 0.045, 0.36, 0.15);
+        part(0, paint, 1.06 * k, 1.89, -0.75, 0.11, 0.08, 3.55);
+        part(0, steel, k * 0.93, 0.93, -2.47, 0.15, 0.22, 0.12);
+        part(0, 0x823c2d, k * 0.93, 0.99, -2.54, 0.12, 0.08, 0.05);
+        for (let i = 0; i < 3; i++) {
+          const a = -1.98 + i * 0.47;
+          part(0, 0x666249, k * 1.14, 1.34, a, 0.21, 0.53, 0.42);
+          part(0, steel, k * 1.26, 1.33, a, 0.025, 0.54, 0.055);
+          part(0, steel, k * 1.26, 1.33, a, 0.025, 0.048, 0.42);
+        }
+        for (let i = 0; i < 8; i++)
+          part(
+            1,
+            0x978d71,
+            1.14 * k,
+            1.73,
+            0.79 - i * 0.42,
+            0.044,
+            0.044,
+            0.044,
+          );
+        part(0, steel, k * 0.86, 1.04, 2.52, 0.11, 0.07, 0.29);
+        part(2, steel, k * 0.55, 1.43, 1.81, 0.06, 1.31, 0.06, Math.PI / 2);
+      }
+      part(2, steel, -0.94, 2.69, -2.01, 0.028, 1.93, 0.028);
+      part(0, 0x5b4c37, 0, 1.44, -2.61, 1.55, 0.37, 0.31);
+      for (const k of [-1, 1])
+        part(0, steel, k * 0.51, 1.44, -2.62, 0.08, 0.4, 0.34);
+    }
+    if (v.passenger != null && !dead)
+      for (let i = 0; i < (v.riders ?? 0); i++) {
+        const side = i % 2 ? 0.63 : -0.63,
+          seat = -0.31 - 0.7 * Math.floor(i / 2);
+        part(
+          0,
+          s.team ? 0x545956 : 0x807447,
+          side,
+          1.59,
+          seat,
+          0.43,
+          0.57,
+          0.45,
+        );
+        part(1, 0xb38a69, side, 1.9, seat, 0.28, 0.31, 0.28);
+        if (!distant) {
+          const dir = Math.sign(side),
+            coat = s.team ? 0x545956 : 0x807447;
+          for (const k of [-1, 1]) {
+            part(
+              2,
+              coat,
+              side - dir * 0.14,
+              1.61,
+              seat + k * 0.22,
+              0.15,
+              0.43,
+              0.15,
+              0,
+              -dir * 0.49,
+            );
+            part(
+              2,
+              0x453e30,
+              side - dir * 0.28,
+              1.46,
+              seat + k * 0.11,
+              0.17,
+              0.42,
+              0.17,
+              0,
+              Math.PI / 2,
+            );
+          }
+          part(
+            0,
+            0x59432e,
+            side - dir * 0.22,
+            1.82,
+            seat + 0.16,
+            0.065,
+            0.83,
+            0.09,
+            -0.22,
+          );
+          part(
+            2,
+            steel,
+            side - dir * 0.22,
+            2.31,
+            seat + 0.05,
+            0.041,
+            0.32,
+            0.041,
+            -0.22,
+          );
+          part(
+            2,
+            s.team ? 0x3d423e : 0x535637,
+            side,
+            1.96,
+            seat,
+            0.43,
+            0.04,
+            0.43,
+          );
+        }
+        part(
+          1,
+          s.team ? 0x3d423e : 0x535637,
+          side,
+          2.01,
+          seat,
+          0.42,
+          0.27,
+          0.42,
+        );
+      }
+    part(0, steel, 0, 1.92, 0, 0.09, 0.83, 0.09);
+    root.rotation.y = v.turret;
+    root.updateMatrix();
+    part(0, steel, 0, 2.28, 0.08, 0.21, 0.19, 0.68);
+    part(2, steel, 0, 2.28, 0.93, 0.075, 1.06, 0.075, Math.PI / 2);
+    if (s.team) part(0, paint, 0, 2.18, 0.35, 0.87, 0.49, 0.08, -0.24);
+    return;
+  }
+  if (v.kind === "scout" || v.kind === "light") {
+    const car = v.kind === "scout",
+      base = car ? 1.39 : 1.55;
+    const bob = Math.sin(m.phase * 3) * Math.min(0.036, m.walk * 0.006);
+    part(0, steel, 0, 0.68, 0, 1.52, 0.62, 3.8);
+    part(0, paint, 0, base - 0.34, -0.16, car ? 1.88 : 2.08, 0.67, 3.58);
+    part(0, paint, 0, base - 0.5, 1.78, car ? 1.88 : 2.08, 0.86, 0.27, -0.7);
+    part(0, paint, 0, base - 0.37, -1.92, 1.77, 0.62, 0.22, 0.38);
+    for (const k of [-1, 1]) {
+      const axle = k * (car ? 1 : 1.06);
+      part(0, paint, axle, 1.01, 0, 0.49, 0.11, 4.14);
+      if (!car) {
+        for (const y of [0.04, 0.87])
+          part(0, rubber, axle, y, 0, 0.46, 0.14, 3.73);
+        if (!distant)
+          for (let j = 0; j < 17; j++)
+            part(
+              0,
+              steel,
+              axle,
+              0.1,
+              -1.85 + j * 0.22 + (m.phase % 0.22),
+              0.48,
+              0.15,
+              0.13,
+            );
+      }
+      const axles = car
+        ? s.team
+          ? [-1.28, 1.28]
+          : [-1.51, -0.47, 1.38]
+        : s.team
+          ? [-1.59, -0.76, 0, 0.76, 1.59]
+          : [-1.6, -0.94, -0.32, 0.32, 0.94, 1.6];
+      for (const z of axles) {
+        const size = car ? 0.94 : s.team ? 0.82 : 0.68,
+          y = (car ? 0.45 : 0.41) + bob * Math.sin(z * 4);
+        part(2, rubber, axle, y, z, size, 0.41, size, 0, Math.PI / 2);
+        part(
+          2,
+          paint,
+          axle + k * 0.217,
+          y,
+          z,
+          size * 0.68,
+          0.055,
+          size * 0.68,
+          0,
+          Math.PI / 2,
+        );
+        part(
+          2,
+          steel,
+          axle + k * 0.257,
+          y,
+          z,
+          0.22,
+          0.08,
+          0.22,
+          0,
+          Math.PI / 2,
+        );
+        if (!distant)
+          for (let j = 0; j < 4; j++) {
+            const a = (2 * m.phase) / size + (j * Math.PI) / 2;
+            part(
+              0,
+              steel,
+              axle + k * 0.25,
+              y + 0.21 * Math.cos(a),
+              z + 0.21 * Math.sin(a),
+              0.04,
+              0.054,
+              0.054,
+            );
+          }
+      }
+      part(1, 0xe2cc95, k * 0.74, base - 0.14, 1.64, 0.18, 0.18, 0.15);
+      part(0, steel, k * 0.47, base + 0.02, 1.11, 0.44, 0.07, 0.29);
+      part(0, paint, k * 0.93, base - 0.16, -0.74, 0.23, 0.47, 0.86);
+    }
+    for (let i = 0; i < 6; i++)
+      part(0, steel, 0, base + 0.015, -1.05 - i * 0.13, 1.15, 0.048, 0.077);
+    root.rotation.set(
+      -slope(Math.sin(v.turret), Math.cos(v.turret)) + (dead ? 0.2 : 0),
+      v.turret,
+      dead ? 0.15 : 0,
+      "YXZ",
+    );
+    root.updateMatrix();
+    part(2, steel, 0, base + 0.06, 0, 1.58, 0.14, 1.58);
+    part(car || !s.team ? 2 : 0, paint, 0, base + 0.43, 0, 1.47, 0.66, 1.53);
+    if (car) {
+      part(2, rubber, 0, base + 0.77, 0, 1.15, 0.045, 1.18);
+      part(1, paint, 0.29, base + 0.84, -0.15, 0.38, 0.32, 0.38);
+      part(0, steel, 0, base + 0.94, 0.37, 0.11, 0.14, 0.95);
+    } else {
+      part(2, steel, 0.26, base + 0.79, -0.26, 0.62, 0.11, 0.62);
+      part(2, paint, 0.26, base + 0.89, -0.26, 0.58, 0.11, 0.58);
+      part(0, paint, 0, base + 0.43, -0.69, 1.18, 0.54, 0.42);
+    }
+    part(2, steel, -0.56, base + 1.24, -0.39, 0.027, 1.65, 0.027);
+    part(0, steel, 0, base + 0.43, 0.75, 0.66, 0.42, 0.26);
+    const length = s.team ? 1.29 : 1.67;
+    part(
+      2,
+      paint,
+      0,
+      base + 0.43,
+      0.78 + length / 2 - v.recoil,
+      0.13,
+      length,
+      0.13,
+      Math.PI / 2,
+    );
+    part(
+      2,
+      steel,
+      0,
+      base + 0.43,
+      0.78 + length - v.recoil,
+      0.15,
+      0.22,
+      0.15,
+      Math.PI / 2,
+    );
+    return;
+  }
+  const tiger = v.kind === "heavy",
+    m10 = v.kind === "destroyer";
+  if (tiger) {
+    root.scale.set(1.16, 1.08, 1.14);
+    root.updateMatrix();
+  }
+  part(0, steel, 0, 0.78, 0, 2, 0.85, 4.8);
+  part(0, paint, 0, 1.23, -0.12, 2.56, 0.68, 4.47);
+  part(0, paint, 0, 1.13, 2.14, 2.48, 0.94, 0.35, -0.62);
+  for (let k of [-1, 1]) {
+    let side = k * 1.19;
+    for (let h of [0.08, 0.94]) part(0, rubber, side, h, 0, 0.54, 0.15, 4.5);
+    let count = s.team ? 8 : 6;
+    for (let i = 0; i < count; i++) {
+      const a = -1.69 + (3.38 * i) / (count - 1);
+      const w = tiger ? 0.79 : s.team ? 0.48 : 0.64;
+      if (tiger) side = k * (i % 2 ? 1.25 : 1.13);
+      part(2, rubber, side, 0.43, a, w, 0.5, w, 0, Math.PI / 2);
+      part(
+        2,
+        paint,
+        side + k * 0.26,
+        0.43,
+        a,
+        w * 0.76,
+        0.05,
+        w * 0.76,
+        0,
+        Math.PI / 2,
+      );
+      part(
+        2,
+        steel,
+        side + k * 0.29,
+        0.43,
+        a,
+        0.19,
+        0.06,
+        0.19,
+        0,
+        Math.PI / 2,
+      );
+    }
+    for (let j of [-1, 1]) {
+      part(2, rubber, side, 0.54, 2.16 * j, 0.97, 0.53, 0.97, 0, Math.PI / 2);
+      part(
+        2,
+        paint,
+        side + 0.26 * k,
+        0.54,
+        2.16 * j,
+        0.74,
+        0.07,
+        0.74,
+        0,
+        Math.PI / 2,
+      );
+    }
+    if (!distant)
+      for (let i = 0; i < 20; i++) {
+        let a = i * 0.22 + (((m.phase % 0.22) + 0.22) % 0.22) - 2.2;
+        part(0, steel, side, 0.16, a, 0.59, 0.18, 0.132);
+      }
+    part(0, paint, side, 1.08, 0, 0.66, 0.12, 5.04);
+    part(1, 0xd4c099, k * 0.93, 1.43, 2.18, 0.21, 0.21, 0.16);
+    part(0, steel, k * 0.97, 1.64, -1.85, 0.42, 0.3, 0.59);
+    if (tiger) {
+      part(2, steel, 0.64 * k, 1.26, -2.46, 0.36, 0.95, 0.36);
+      part(2, paint, 0.64 * k, 1.76, -2.46, 0.41, 0.07, 0.41);
+      part(0, paint, k * 1.49, 1.06, 0, 0.18, 0.32, 4.52);
+      for (let j = 0; j < 6; j++)
+        part(0, steel, k * 1.59, 1.06, -1.86 + 0.74 * j, 0.04, 0.25, 0.042);
+    } else if (s.team)
+      for (let i = 0; i < 4; i++)
+        part(0, paint, k * 1.54, 1, -1.58 + i * 1.03, 0.08, 0.95, 1);
+  }
+  for (let i = 0; i < 8; i++)
+    part(0, steel, 0, 1.58, -1.19 - i * 0.14, 1.44, 0.045, 0.076);
+  if (m.hp < 70) part(1, 0x19191a, -0.62, 1.63, -1.52, 0.84, 0.15, 0.8);
+  root.rotation.y = v.turret;
+  root.rotation.x =
+    -slope(Math.sin(v.turret), Math.cos(v.turret)) + (dead ? 0.18 : 0);
+  root.rotation.z = dead ? 0.16 : 0;
+  root.updateMatrix();
+  part(2, steel, 0, 1.66, 0, 1.92, 0.23, 1.92);
+  if (m10) {
+    part(2, rubber, 0, 1.79, 0, 1.84, 0.08, 1.88);
+    part(0, paint, 0, 2.1, 0.88, 1.9, 0.84, 0.22, -0.26);
+    part(0, steel, 0, 2, 1.08, 0.88, 0.71, 0.45, -0.14);
+    for (const k of [-1, 1]) {
+      part(0, paint, k * 0.94, 2.08, -0.07, 0.16, 0.83, 1.93, 0, k * 0.27);
+      part(0, paint, k * 0.54, 2.15, -1.08, 0.92, 0.69, 0.48);
+      part(0, steel, k * 0.55, 2.5, -1.09, 0.8, 0.05, 0.39);
+      if (!dead) {
+        part(1, 0x444832, k * 0.48, 2.11, -0.18, 0.53, 0.6, 0.45);
+        part(1, 0xac835f, k * 0.48, 2.43, -0.15, 0.29, 0.33, 0.3);
+        part(1, 0x424831, k * 0.48, 2.57, -0.15, 0.41, 0.28, 0.43);
+      }
+    }
+    part(0, steel, 0, 2.16, 0.35 - v.recoil, 0.38, 0.41, 1.26);
+    part(2, steel, -0.65, 2.77, -1, 0.06, 0.61, 0.06);
+    part(0, steel, -0.65, 3.05, -0.7, 0.12, 0.14, 1.28);
+    part(0, paint, -0.78, 3.04, -0.99, 0.24, 0.23, 0.32);
+  } else if (tiger) {
+    part(2, paint, 0, 2.07, 0, 2.12, 0.95, 2.19);
+    part(0, paint, 0, 2.05, -1.1, 1.88, 0.72, 0.57);
+    part(0, steel, 0, 2.44, -1.1, 1.9, 0.045, 0.55);
+    part(2, steel, 0.48, 2.6, -0.42, 0.77, 0.24, 0.77);
+    part(2, paint, 0.48, 2.76, -0.42, 0.81, 0.11, 0.81);
+    part(2, paint, -0.42, 2.58, 0.04, 0.59, 0.08, 0.59);
+    part(0, paint, 0, 2.04, 0.93, 1.66, 0.81, 0.45);
+    for (let k of [-1, 1])
+      for (let i = -1; i <= 1; i++)
+        part(0, steel, k * 1.04, 2.13, i * 0.24, 0.14, 0.55, 0.18);
+    part(2, steel, 0, 2, 1.21, 0.49, 0.45, 0.49, Math.PI / 2);
+    part(2, steel, 0, 2, 4.5 - v.recoil, 0.31, 0.43, 0.31, Math.PI / 2);
+  } else {
+    part(s.team ? 0 : 2, paint, 0, 2, -0.02, 1.92, 0.85, 2.19);
+    part(0, paint, 0, 2.02, -1.04, 1.5, 0.69, 0.55);
+    part(2, steel, 0.48, 2.44, -0.31, 0.76, 0.2, 0.76);
+    part(2, paint, 0.48, 2.58, -0.31, 0.8, 0.12, 0.8);
+    part(2, steel, -0.45, 2.44, -0.15, 0.57, 0.08, 0.57);
+    part(2, steel, -0.79, 3.01, -0.73, 0.026, 1.8, 0.026);
+    part(0, steel, 0, 2.01, 1.02, 0.97, 0.6, 0.32);
+  }
+  let len = tiger ? 3.72 : m10 ? 3.68 : s.team ? 3.24 : 2.76;
+  part(2, paint, 0, 2, 1 + len / 2 - v.recoil, 0.18, len, 0.18, Math.PI / 2);
+  part(2, steel, 0, 2, 1 + len - v.recoil, 0.23, 0.24, 0.23, Math.PI / 2);
+  part(2, 0x161616, 0, 2, 1.13 + len - v.recoil, 0.14, 0.03, 0.14, Math.PI / 2);
+  root.scale.setScalar(1);
+}

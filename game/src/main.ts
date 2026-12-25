@@ -1,0 +1,1074 @@
+import { debrief } from "./debrief";
+import { rank, resetBounds } from "./cohesion";
+import { nearestHouse, occupy, leave } from "./garrison";
+import { pickup, drop } from "./transport";
+import { Adaptive, pixelRatio } from "./quality";
+const adaptive = new Adaptive();
+let turning = -1;
+let targeting = false;
+let dirty = true,
+  lost = false;
+import { markup } from "./markup";
+import { L, language, english } from "./lang";
+import { displaySector } from "./sector";
+import { setupTime, face, supportGun } from "./support";
+import { slots, save } from "./checkpoint";
+import { badges, beginMarkers, unitMarker, reserveHull } from "./markers";
+import { setupCommand, command } from "./command";
+import { request } from "./supply";
+import { bombard } from "./destruction";
+import { spec } from "./weapons";
+import { attach, mini } from "./minimap";
+import "./style.css";
+import * as T from "three";
+import { reveal, explored } from "./fog";
+import {
+  fogMap,
+  invalidate,
+  draw,
+  ground,
+  focus,
+  camera,
+  adjust,
+  yaw,
+  zoom,
+  resize,
+  renderer,
+} from "./view";
+import { terrain, rebuild } from "./terrain";
+import { clear, inside, village, pt, height, dist, type Point } from "./map";
+import { order, center, alive, type Squad } from "./units";
+import { models } from "./models";
+import { controls } from "./input";
+import { Battle, cover, visible } from "./combat";
+import { effects, enable, scars, resetTracks } from "./fx";
+let blocks = village(),
+  mapRevision = 0;
+terrain(blocks);
+let g = new Battle(blocks, 0, 1, Math.random, true),
+  selected = [0],
+  paused = true,
+  group = false,
+  muted = false,
+  quality = 4,
+  started = false;
+document.body.insertAdjacentHTML(
+  "beforeend",
+  '<div id="hud"><div id="tags"></div><div id="score"></div><div id="fps"></div><button id="pause">II</button><div id="hint"></div><div id="cards"></div><button id="lessonTarget" hidden></button><div id="actions"><div id="maneuvers"><button id="turn" hidden></button><button id="bounds" hidden></button><button id="house" hidden></button><button id="stance" hidden></button><button id="bomb" hidden>По цели</button></div><button id="repair" hidden>Ремонт</button><button id="reverse" hidden>Назад</button><button id="group">Группа</button><button id="stop">Стоп</button><button id="back">Отход</button></div><section id="menu"></section></div>',
+);
+const el = (id: string) => document.getElementById(id)!;
+const menu = el("menu");
+attach();
+setupCommand(targetBattery);
+const label = (s: Squad) =>
+  s.vehicle
+    ? spec(s.team, s.vehicle.kind).name
+    : s.mg
+      ? L("ПЛ", "MG") + (s.id - 4)
+      : s.id < 4
+        ? [L("А", "A"), L("Б", "B")][s.id % 2]
+        : L("П", "R") + (s.id - 4);
+let nextSave = 15;
+function auto() {
+  if (started && g.winner < 0)
+    save(g, selected, "auto").catch(() => {
+      notice = L("Автосохранение недоступно", "Autosave unavailable");
+      until = g.time + 3;
+    });
+}
+function show() {
+  turning = -1;
+  targeting = false;
+  dirty = true;
+  for (const [id, r] of [
+    ["bomb", L("По цели", "Fire here")],
+    ["repair", L("Ремонт", "Repair")],
+    ["reverse", L("Назад", "Reverse")],
+    ["group", L("Группа", "Group")],
+    ["stop", L("Стоп", "Stop")],
+    ["back", L("Отход", "Retreat")],
+  ])
+    el(id).textContent = r;
+  paused = true;
+  menu.hidden = false;
+  menu.innerHTML = `<small>${L("РУБЕЖ 1944 · НОРМАНДИЯ", "RUBEZH 1944 · NORMANDY")}</small><h1>${g.winner < 0 ? L("Переправа", "Crossing") : g.winner === 2 ? L("Ничья", "Draw") : g.winner == g.player ? L("Победа", "Victory") : L("Поражение", "Defeat")}</h1><p id="brief">${
+    g.winner < 0
+      ? L(
+          "Займите круг у моста. Удерживайте его 90 секунд или уничтожьте врага. Нажмите на стену, чтобы укрыться.",
+          "Hold the bridge for 90 seconds or eliminate the enemy. Tap a wall to take cover.",
+        )
+      : Math.floor(g.time) +
+        L(" с боя · Выжило ", " s · Survivors ") +
+        g.squads
+          .filter((s) => s.team === g.player && !s.vehicle)
+          .flatMap((s) => s.men)
+          .filter((m) => m.hp > 0).length +
+        (g.supply
+          ? L(" бойцов · Захватов ", " · Captures ") +
+            g.supply.teams[g.player].captured
+          : L(" из 10", " of 10"))
+  }</p>${debrief(g)}
+<div><select id="mode"><option>${L("Пехота и танки", "Combined arms")}</option><option>${L("Только пехота", "Infantry")}</option><option>${L("Снабжение", "Supply lines")}</option><option>${L("Уничтожение", "Annihilation")}</option><option>${L("Обучение", "Training")}</option><option>${L("Прорыв", "Breakthrough")}</option></select><select id="side"><option>${L("США", "USA")}</option><option>${L("Германия", "Germany")}</option></select><select id="level"><option>${L("Новичок", "Rookie")}</option><option>${L("Тактик", "Tactician")}</option><option>${L("Ветеран", "Veteran")}</option></select></div>
+<div><button id="language"></button><button id="mute">${muted ? L("Без звука", "Muted") : L("Звук вкл.", "Sound on")}</button><select id="quality"><option>${L("Низкое", "Low")}</option><option>${L("Среднее", "Medium")}</option><option>${L("Высокое", "High")}</option><option>${L("Ультра", "Ultra")}</option><option>${L("Авто", "Auto")}</option></select></div>
+<div>${started && g.winner < 0 ? '<button id="resume">' + L("Продолжить", "Resume") + "</button>" : ""}<button class="gold" id="new">${started ? L("Новый бой", "New match") : L("Начать бой", "Start battle")}</button></div>
+<div id="saves">${started && g.winner < 0 ? '<button id="save">' + L("Сохранить", "Save") + "</button>" : ""}<button hidden id="manual"></button><button hidden id="auto"></button></div>`;
+  el("language").textContent = english ? "Русский" : "English";
+  el("language").onclick = () => {
+    const ids = ["mode", "side", "level"],
+      old = ids.map((id) => (el(id) as HTMLSelectElement).selectedIndex);
+    language(!english);
+    for (const id of ["openHQ", "sites", "hq"]) el(id).remove();
+    setupCommand(targetBattery);
+    show();
+    ids.forEach(
+      (id, i) => ((el(id) as HTMLSelectElement).selectedIndex = old[i]),
+    );
+    el("mode").dispatchEvent(new Event("change"));
+  };
+  slots(g, selected, (game, v) => {
+    g = game;
+    blocks = g.blocks;
+    mapRevision = g.revision;
+    rebuild(blocks);
+    invalidate();
+    resetTracks();
+    el("cards").replaceChildren();
+    mark = undefined;
+    explored.set(v.fog);
+    fogTime = -1;
+    acc = 0;
+    selected = v.selected;
+    started = true;
+    group = reverse = aiming = false;
+    until = 0;
+    el("group").className = "";
+    focus.set(v.x, 0, v.z);
+    adjust(v.yaw - yaw, v.zoom / zoom);
+    nextSave = g.time + 15;
+    resume();
+  });
+  for (let [id, i] of [
+    ["side", g.player],
+    [
+      "mode",
+      g.breakthrough
+        ? 5
+        : g.tutorial >= 0
+          ? 4
+          : g.annihilation
+            ? 3
+            : g.supply
+              ? 2
+              : g.mechanized
+                ? 0
+                : 1,
+    ],
+    ["level", g.level],
+    ["quality", quality],
+  ] as const)
+    (el(id) as HTMLSelectElement).selectedIndex = i;
+  const mode = el("mode") as HTMLSelectElement;
+  const quick = el("brief").textContent;
+  function brief() {
+    if (g.winner < 0)
+      el("brief").textContent =
+        mode.selectedIndex === 5
+          ? L(
+              "Снабжение с M10 против Tiger I. США — бейте в борт с дистанции. Германия — держите лоб к противнику. Удерживайте переправы и склад.",
+              "Supply lines with M10 vs Tiger I. USA — flank at range. Germany — face the enemy. Hold crossings and your depot.",
+            )
+          : mode.selectedIndex === 4
+            ? L(
+                "Освойте стрельбу с колена и перебежки к стене. Когда будете готовы, отправьте отряд к мосту.",
+                "Practice kneeling and bounding to cover. When ready, send your squad to the bridge.",
+              )
+            : mode.selectedIndex === 3
+              ? L(
+                  "Уничтожьте все вражеские подразделения. Противник будет искать ваши войска у переправ и на обоих берегах.",
+                  "Eliminate every enemy unit. Patrols will search both banks and the crossings.",
+                )
+              : mode.selectedIndex === 2
+                ? L(
+                    "Захватите переправы и удерживайте свой склад. Перевес по связанным флагам снимает очки противника. Заказывайте войска в штабе.",
+                    "Hold your depot and capture crossings. More connected flags drain enemy points. Order units at HQ.",
+                  )
+                : quick;
+  }
+  mode.onchange = brief;
+  brief();
+  el("mute").onclick = () => {
+    muted = !muted;
+    el("mute").textContent = muted
+      ? L("Без звука", "Muted")
+      : L("Звук вкл.", "Sound on");
+  };
+  el("quality").onchange = () => {
+    quality = (el("quality") as HTMLSelectElement).selectedIndex;
+    scale();
+  };
+  el("new").onclick = () => {
+    resetTracks();
+    blocks = village();
+    until = 0;
+    if (mapRevision) {
+      rebuild(blocks);
+      invalidate();
+      mapRevision = 0;
+    }
+    g = new Battle(
+      blocks,
+      (el("side") as HTMLSelectElement).selectedIndex,
+      (el("level") as HTMLSelectElement).selectedIndex,
+      Math.random,
+      ![1, 4].includes(mode.selectedIndex),
+      mode.selectedIndex === 2,
+      mode.selectedIndex === 5,
+    );
+    g.annihilation = mode.selectedIndex === 3;
+    g.tutorial = mode.selectedIndex === 4 ? 0 : -1;
+    if (g.tutorial >= 0) g.level = 0;
+    nextSave = 15;
+    el("cards").replaceChildren();
+    mark = undefined;
+    explored.fill(0);
+    fogTime = -1;
+    acc = 0;
+    selected = [g.player * 2];
+    started = true;
+    group = false;
+    until = 0;
+    reverse = aiming = false;
+    el("group").className = "";
+    focus.set(0, 0, g.player ? -11 : 11);
+    adjust(0.27 + Math.PI * g.player - yaw, 46 / zoom);
+    resume();
+  };
+  if (el("resume")) el("resume").onclick = resume;
+}
+let viewportWidth = innerWidth,
+  viewportHeight = innerHeight;
+function scale() {
+  viewportWidth = innerWidth;
+  viewportHeight = innerHeight;
+  const level = quality === 4 ? adaptive.level : quality;
+  resize(pixelRatio(level, innerWidth, innerHeight, devicePixelRatio), level);
+  dirty = true;
+  adaptive.reset();
+}
+function resume() {
+  if (lost) return;
+  adaptive.reset();
+  frames = 0;
+  stamp = performance.now();
+  last = performance.now();
+  if (!muted) enable();
+  menu.hidden = true;
+  paused = false;
+}
+function choose(s: Squad) {
+  turning = -1;
+  targeting = false;
+  if (g.tutorial === 0) {
+    g.tutorial = 1;
+    g.trainee = s.id;
+  }
+  reverse = aiming = false;
+  if (group) {
+    if (selected.includes(s.id) && selected.length > 1)
+      selected = selected.filter((i) => i != s.id);
+    else if (!selected.includes(s.id)) selected.push(s.id);
+  } else selected = [s.id];
+}
+const projected = new T.Vector3();
+function screen(p: Point, h = 0) {
+  let v = projected.set(p.x, height(p.x, p.z) + h, p.z).project(camera);
+  return pt(((v.x + 1) * viewportWidth) / 2, ((1 - v.y) * viewportHeight) / 2);
+}
+let shown: Squad[] = [],
+  mark: Point | undefined;
+let fogTime = -1,
+  nextMini = 0,
+  miniBlocks: typeof blocks | undefined;
+function update() {
+  const own = g.side(g.player);
+  if (g.time >= fogTime) {
+    reveal(own, blocks);
+    fogMap.needsUpdate = true;
+    fogTime = g.time + 0.3;
+  }
+  shown = [...own, ...g.contacts(g.player)];
+  selected = [...new Set(selected.map((i) => g.squads[i].carrier ?? i))].filter(
+    (i) => alive(g.squads[i]).length,
+  );
+  if (!selected.length && own.length) {
+    selected = [own[0].id];
+    reverse = aiming = false;
+  }
+  if (g.time >= nextMini || miniBlocks !== blocks || g.time < nextMini - 0.1) {
+    mini(blocks, shown, g.player, g.supply, g.annihilation, g.shells);
+    nextMini = g.time + 0.1;
+    miniBlocks = blocks;
+  }
+  beginMarkers(viewportWidth, viewportHeight);
+  for (const s of shown)
+    if (s.vehicle) {
+      const c = center(s);
+      reserveHull(screen(c, 1.2), Math.min(160, (viewportHeight * 3.1) / zoom));
+    }
+  markup(
+    el("tags"),
+    shown
+      .map((s) => {
+        const p = unitMarker(
+          s.id,
+          screen(center(s), s.inside ? 6.5 : s.vehicle ? 3.3 : 2.25),
+          !!s.vehicle,
+        );
+        if (!p) return "";
+        return `<div class="tag ${s.team != g.player ? "enemy" : selected.includes(s.id) ? "sel" : ""}" style="left:${p.x}px;top:${p.z + 13}px">${label(s)}　${s.vehicle ? Math.ceil(s.men[0].hp) + "%" : alive(s).length}</div>`;
+      })
+      .join("") +
+      (mark
+        ? '<div class="tag" style="left:' +
+          screen(mark).x +
+          "px;top:" +
+          screen(mark).z +
+          'px">⌖</div>'
+        : ""),
+  );
+  let names = [L("США", "USA"), L("ГЕР", "GER")];
+  if (g.annihilation)
+    markup(
+      el("score"),
+      "<span>" +
+        names[g.player] +
+        "　" +
+        own.length +
+        "</span><small>" +
+        L("ОТРЯДЫ", "UNITS") +
+        "</small><span>" +
+        names[1 - g.player] +
+        "　" +
+        g.side(1 - g.player).length +
+        "</span>",
+    );
+  else if (!g.supply)
+    markup(
+      el("score"),
+      `<span>${names[g.player]}　${Math.ceil(g.score[g.player])}</span><small>${L("МОСТ", "BRIDGE")}　${g.zone == 0 ? "◇" : names[g.zone > 0 ? 0 : 1] + " " + Math.round(Math.abs(g.zone) * 100) + "%"}</small><span>${Math.ceil(g.score[1 - g.player])}　${names[1 - g.player]}</span>`,
+    );
+  const enemies = shown.filter((a) => a.team !== g.player).flatMap(alive);
+  for (let s of own) {
+    let id = "s" + s.id;
+    if (!el(id)) {
+      let b = document.createElement("button");
+      b.id = id;
+      el("cards").append(b);
+      b.onclick = () => {
+        if (paused) return;
+        if (selected.includes(s.id) && !group) {
+          let c = center(s);
+          focus.set(c.x, 0, c.z);
+          adjust();
+        }
+        choose(s);
+      };
+    }
+
+    let b = el(id),
+      protection = s.vehicle
+        ? []
+        : alive(s).map((m) =>
+            cover(
+              m,
+              (enemies.length
+                ? enemies.reduce((a, b) => (dist(a, m) <= dist(b, m) ? a : b))
+                : undefined) ?? pt(m.x, m.z + (s.team ? 5 : -5)),
+              blocks,
+            ),
+          ),
+      safe = protection.filter(Boolean).length,
+      heavy = protection.filter((v) => v >= 0.5).length;
+    b.classList.toggle("active", selected.includes(s.id));
+    if (s.vehicle) {
+      const v = s.vehicle;
+      markup(
+        b,
+        label(s) +
+          (v.passenger != null ? " + " + label(g.squads[v.passenger]) : "") +
+          " · " +
+          (v.repair
+            ? L("Ремонт", "Repair")
+            : v.tracks
+              ? L("Ходовая", "Tracks")
+              : v.engine
+                ? L("Мотор", "Engine")
+                : v.gun
+                  ? L("Башня", "Turret")
+                  : Math.ceil(s.men[0].hp) + "%") +
+          '<i style="background:linear-gradient(90deg,#91caa2 ' +
+          s.men[0].hp +
+          '%,#454b47 0)"></i>',
+      );
+      continue;
+    }
+    markup(
+      b,
+      label(s) +
+        "　" +
+        alive(s).length +
+        "/" +
+        s.men.length +
+        "　" +
+        (s.house != null
+          ? s.inside
+            ? L("В доме", "Inside")
+            : L("К дому", "Entering")
+          : s.boarding != null
+            ? L("Посадка", "Boarding")
+            : s.stress > 0.5
+              ? L("Подавлен", "Pinned")
+              : s.mg
+                ? alive(s).length < 2
+                  ? L("Один", "Solo")
+                  : s.setup >= setupTime
+                    ? L("Готов", "Ready")
+                    : s.setup > 0
+                      ? L("Установка", "Setup")
+                      : L("Перенос", "Packed")
+                : s.bounding
+                  ? L("Рывок", "Bound")
+                  : s.morale < 0.38
+                    ? L("Дух низок", "Shaken")
+                    : safe
+                      ? heavy
+                        ? L("Тяж. ", "Hard ") +
+                          heavy +
+                          (safe > heavy ? " + " + (safe - heavy) : "")
+                        : L("Лёгк. ", "Light ") + safe
+                      : alive(s).some((m) => m.fatigue > 0.6)
+                        ? L("Усталость", "Tired")
+                        : L("Стрелки", "Rifles")) +
+        '<i style="background:linear-gradient(90deg,#91caa2 ' +
+        alive(s).reduce((a, m) => a + m.hp, 0) / s.men.length +
+        '%,#454b47 0)"></i>' +
+        '<small class="spirit">' +
+        L("Дух ", "Morale ") +
+        Math.round(s.morale * 100) +
+        "%　" +
+        L("Опыт ", "XP ") +
+        s.xp +
+        (rank(s) ? " · " + ["", "I", "II"][rank(s)] : "") +
+        "</small>",
+    );
+  }
+  for (let b of [...el("cards").children])
+    if (!own.some((s) => "s" + s.id == b.id)) b.remove();
+  const t = selected.length === 1 ? g.squads[selected[0]] : undefined;
+  const turn = el("turn");
+  turn.hidden =
+    !t?.mg ||
+    alive(t).length < 2 ||
+    t.boarding != null ||
+    (t.house != null && !t.inside);
+  if (turn.hidden || t?.id !== turning) turning = -1;
+  if (!turn.hidden)
+    turn.textContent =
+      turning >= 0 ? L("Отмена", "Cancel") : L("Сектор", "Arc");
+  turn.classList.toggle("active", turning >= 0);
+  displaySector(
+    turn.hidden ? undefined : t,
+    blocks,
+    g.revision,
+    viewportWidth,
+    viewportHeight,
+  );
+  const stance = el("stance");
+  const house = el("house");
+  house.hidden =
+    !t ||
+    !!t.vehicle ||
+    t.boarding != null ||
+    (!t.inside && t.house == null && !nearestHouse(g, t));
+  if (!house.hidden && t)
+    house.textContent = t.inside
+      ? L("Выйти", "Leave")
+      : t.house != null
+        ? L("Отмена", "Cancel")
+        : L("Занять дом", "Garrison");
+  stance.hidden = t?.house != null || !t || !!t.vehicle || t.boarding != null;
+  if (!stance.hidden && t) {
+    stance.textContent = [
+      L("Поза · авто", "Pose · auto"),
+      L("С колена", "Kneel"),
+      L("Лёжа ", "Prone ") +
+        alive(t).filter((m) => m.pose > 1.8).length +
+        "/" +
+        alive(t).length,
+    ][t.stance];
+    stance.classList.toggle("active", t.stance > 0);
+  }
+  const bound = el("bounds");
+  bound.hidden = stance.hidden || !t || alive(t).length < 2;
+  if (!bound.hidden && t) {
+    bound.textContent = t.bounding
+      ? L("Вместе", "Together")
+      : t.byRush
+        ? L("Отменить", "Cancel")
+        : L("Перебежки", "Bound");
+    bound.classList.toggle("active", t.byRush || t.bounding);
+  }
+  const boarding =
+    t?.vehicle?.kind === "carrier" ||
+    (t &&
+      !t.vehicle &&
+      own.some(
+        (u) => u.vehicle?.kind === "carrier" && u.vehicle.passenger == null,
+      ));
+  el("bomb").hidden = t?.house != null || (!t?.vehicle && !boarding);
+  const labelAction = boarding
+    ? t?.vehicle?.passenger != null
+      ? L("Высадить", "Unload")
+      : t?.boarding != null
+        ? L("Отмена", "Cancel")
+        : L("Посадка", "Board")
+    : L("По цели", "Fire here");
+  if (el("bomb").textContent !== labelAction)
+    el("bomb").textContent = labelAction;
+  el("bomb").classList.toggle("ride", !!boarding && !t?.vehicle);
+  el("bomb").classList.toggle("active", aiming || !!t?.vehicle?.aim);
+  el("repair").hidden = el("reverse").hidden = !t?.vehicle;
+  el("repair").classList.toggle("active", !!t?.vehicle?.repair);
+  el("reverse").classList.toggle("active", reverse && !!t?.vehicle);
+  el("hint").hidden =
+    !!g.supply || paused || g.time > 5 || viewportHeight < 450 || !!t?.vehicle;
+  el("hint").textContent = L(
+    "Касание — приказ　·　Сдвиг — камера　·　Два пальца — масштаб и поворот",
+    "Tap to order　·　Drag to pan　·　Pinch and twist to zoom and rotate",
+  );
+}
+let reverse = false,
+  aiming = false,
+  notice = "",
+  until = 0;
+el("turn").onclick = () => {
+  if (paused) return;
+  targeting = aiming = reverse = false;
+  turning = turning < 0 ? selected[0] : -1;
+  until = 0;
+};
+function targetBattery() {
+  turning = -1;
+  targeting = true;
+  aiming = reverse = false;
+}
+el("bomb").onclick = () => {
+  turning = -1;
+  targeting = false;
+  const unit = g.squads[selected[0]];
+  if (!unit || paused) return;
+  if (!unit.vehicle || unit.vehicle.kind === "carrier") {
+    aiming = reverse = false;
+    const near = g
+      .side(g.player)
+      .sort(
+        (a, b) => dist(center(a), center(unit)) - dist(center(b), center(unit)),
+      );
+    const car = unit.vehicle
+      ? unit
+      : near.find(
+          (u) => u.vehicle?.kind === "carrier" && u.vehicle.passenger == null,
+        );
+    if (!car) return;
+    if (unit.boarding != null) {
+      unit.boarding = undefined;
+      for (const m of alive(unit)) m.route = [];
+      notice = L("Посадка отменена", "Boarding cancelled");
+    } else if (car.vehicle!.passenger != null) {
+      const id = car.vehicle!.passenger!;
+      notice = drop(g, car);
+      if (!notice) {
+        selected = [id];
+        notice = L("Отряд высажен", "Squad deployed");
+      }
+    } else {
+      const infantry = unit.vehicle
+        ? near.find((u) => !u.vehicle && u.boarding == null && u.house == null)
+        : unit;
+      notice = infantry
+        ? pickup(g, car, infantry) ||
+          L("К машине · ", "Boarding · ") + label(infantry)
+        : L("Нет свободного отряда", "No available squad");
+    }
+    until = g.time + 2.5;
+    return;
+  }
+  aiming = !aiming;
+  reverse = false;
+};
+el("repair").onclick = () => {
+  turning = -1;
+  targeting = false;
+  const s = g.squads[selected[0]];
+  if (paused || !s?.vehicle) return;
+  if (g.supply && !s.vehicle.repair) {
+    const err = request(g, g.player, "repair", s);
+    if (err) {
+      notice = err;
+      until = g.time + 2;
+    }
+    return;
+  }
+  s.vehicle.aim = undefined;
+  s.vehicle.repair = !s.vehicle.repair;
+  s.men[0].route = [];
+  reverse = aiming = false;
+};
+el("reverse").onclick = () => {
+  turning = -1;
+  targeting = false;
+  aiming = false;
+  reverse = !reverse;
+};
+controls((x, y) => {
+  if (paused) return;
+  if (turning >= 0) {
+    const unit = g.squads[turning];
+    turning = -1;
+    if (face(unit, ground(x, y))) {
+      resetBounds(unit);
+      for (const m of alive(unit)) m.route = [];
+      unit.goal = center(unit);
+      unit.target = -1;
+      mark = undefined;
+    } else {
+      notice = !unit.inside
+        ? L("Укажите точку дальше от расчёта", "Tap farther from the crew")
+        : L(
+            "Выберите направление перед окном",
+            "Choose a direction in front of the window",
+          );
+      until = g.time + 2;
+    }
+    return;
+  }
+  if (targeting) {
+    const p = ground(x, y);
+    turning = -1;
+    targeting = false;
+    notice =
+      request(g, g.player, "barrage", undefined, pt(p.x, p.z)) ||
+      L("Батарея открывает огонь", "Battery firing");
+    until = g.time + 2;
+    return;
+  }
+  if (aiming && selected.length === 1 && g.squads[selected[0]].vehicle) {
+    const tank = g.squads[selected[0]];
+    aiming = false;
+    if (bombard(tank, ground(x, y), blocks)) mark = tank.vehicle!.aim;
+    else {
+      notice = L("Вне дальности орудия", "Target out of range");
+      until = g.time + 2;
+    }
+    return;
+  }
+  let s =
+    shown.find((s) => {
+      let b = badges.get(s.id);
+      return (
+        b && Math.abs(b.x - x) < (s.vehicle ? 43 : 25) && Math.abs(b.z - y) < 17
+      );
+    }) ??
+    shown.find((s) =>
+      [
+        screen(center(s), s.vehicle ? 3.6 : 2.6),
+        ...alive(s).map((m) => screen(m, 1)),
+      ].some((p) => dist(pt(x, y), p) < 22),
+    );
+  if (s?.team === g.player) {
+    choose(s);
+    return;
+  }
+  let p = ground(x, y);
+  if (Math.max(Math.abs(p.x), Math.abs(p.z)) > 35) return;
+  if (!s && selected.length === 1) {
+    const u = g.squads[selected[0]],
+      h = blocks.find((b) => b.kind === "house" && b.hp > 0 && inside(p, b));
+    if (h && !u.vehicle && u.house == null) {
+      notice = occupy(g, u, h) || L("К боковому входу", "Moving to doorway");
+      mark = u.goal;
+      until = g.time + 2;
+      return;
+    }
+  }
+  for (let [i, id] of selected.entries()) {
+    let squad = g.squads[id];
+    if (s) {
+      if (squad.vehicle) {
+        squad.vehicle.repair = false;
+        squad.vehicle.aim = undefined;
+      }
+      resetBounds(squad);
+      squad.target = s.id;
+      if (squad.mg && !s.vehicle && alive(squad).length >= 2) {
+        const gunner = alive(squad)[0];
+        const victim = alive(s).find(
+          (m) => dist(gunner, m) < supportGun.range && clear(gunner, m, blocks),
+        );
+        if (victim && face(squad, victim)) {
+          alive(squad).forEach((m) => (m.route = []));
+          squad.goal = center(squad);
+          continue;
+        }
+      }
+      if (
+        dist(center(squad), center(s)) <
+        (squad.vehicle
+          ? spec(squad.team, squad.vehicle.kind).range - 0.5
+          : s.vehicle
+            ? 8
+            : 16)
+      )
+        alive(squad).forEach((m) => (m.route = []));
+      else {
+        order(squad, center(s), blocks);
+        squad.target = s.id;
+      }
+    } else {
+      if (g.tutorial <= 1 && g.tutorial >= 0) {
+        const sign = g.player ? -1 : 1;
+        if (squad.byRush && dist(p, pt(-6 * sign, 6 * sign)) < 3.8) {
+          g.tutorial = 1;
+          g.lesson = 2;
+          g.trainee = squad.id;
+        } else g.tutorial = 2;
+      }
+      until = 0;
+      mark = pt(p.x, p.z);
+      order(squad, pt(p.x + 3 * i, p.z), blocks, squad.byRush);
+      if (squad.vehicle) squad.vehicle.reverse = reverse;
+    }
+  }
+  reverse = aiming = false;
+});
+el("house").onclick = () => {
+  turning = -1;
+  const t = g.squads[selected[0]];
+  if (paused || !t || t.vehicle || selected.length !== 1) return;
+  if (t.house != null) {
+    leave(t, blocks);
+    return;
+  }
+  const h = nearestHouse(g, t);
+  if (!h) return;
+  notice = occupy(g, t, h) || L("К боковому входу", "Moving to doorway");
+  until = g.time + 2;
+  mark = t.goal;
+};
+el("bounds").onclick = () => {
+  const t = g.squads[selected[0]];
+  if (paused || !t || t.vehicle || selected.length !== 1) return;
+  turning = -1;
+  targeting = false;
+  if (t.bounding) {
+    resetBounds(t);
+    return;
+  }
+  t.byRush = !t.byRush;
+  if (!t.byRush) until = 0;
+  if (t.byRush && g.tutorial < 0) {
+    notice = L("Укажите цель перебежек", "Tap a destination");
+    until = g.time + 2;
+  }
+};
+el("stance").onclick = () => {
+  turning = -1;
+  const t = g.squads[selected[0]];
+  if (paused || !t || t.vehicle || selected.length !== 1) return;
+  t.stance = (t.stance + 1) % 3;
+};
+el("group").onclick = () => {
+  turning = -1;
+  targeting = false;
+  if (!paused) {
+    group = !group;
+    el("group").classList.toggle("active", group);
+  }
+};
+el("stop").onclick = () => {
+  if (targeting || turning >= 0) {
+    turning = -1;
+    targeting = false;
+    return;
+  }
+  if (!paused)
+    for (let i of selected) {
+      mark = undefined;
+      if (!g.squads[i].inside) leave(g.squads[i], blocks);
+      resetBounds(g.squads[i]);
+      g.squads[i].boarding = undefined;
+      g.squads[i].target = -1;
+      aiming = reverse = false;
+      const v = g.squads[i].vehicle;
+      if (v) {
+        v.aim = undefined;
+        v.repair = false;
+      }
+      alive(g.squads[i]).forEach((m) => (m.route = []));
+    }
+};
+el("back").onclick = () => {
+  turning = -1;
+  targeting = false;
+  if (!paused)
+    for (let i of selected)
+      order(g.squads[i], pt((i % 2) * 4, g.player ? -25 : 25), blocks);
+};
+el("pause").onclick = () => {
+  if (!paused) show();
+};
+function suspendBattle() {
+  if (!paused) {
+    effects([], true, [], [], g.time);
+    auto();
+    show();
+  }
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) suspendBattle();
+});
+document.addEventListener("freeze", suspendBattle);
+window.addEventListener("pagehide", suspendBattle);
+renderer.domElement.addEventListener("webglcontextlost", (e) => {
+  e.preventDefault();
+  lost = true;
+  if (!paused) {
+    auto();
+    show();
+  }
+  effects([], true, [], [], g.time);
+});
+renderer.domElement.addEventListener("webglcontextrestored", () => {
+  lost = false;
+  invalidate();
+  fogTime = -1;
+  scale();
+});
+onresize = scale;
+scale();
+show();
+let last = performance.now(),
+  acc = 0,
+  frames = 0,
+  stamp = last;
+function practice() {
+  const target = el("lessonTarget");
+  target.hidden = true;
+  const hint = el("hint");
+  hint.classList.toggle("practice", g.tutorial >= 0);
+  if (paused || g.tutorial < 0) return;
+  hint.hidden = false;
+  const u = g.squads[selected[0]],
+    sign = g.player ? -1 : 1;
+
+  if (g.tutorial === 1 && u) {
+    if (u.house != null)
+      hint.textContent = L(
+        "Выйдите из дома, чтобы продолжить",
+        "Leave the house to continue",
+      );
+    else if (selected.length !== 1 || alive(u).length < 2)
+      hint.textContent = L(
+        "Выберите один полный отряд",
+        "Select one full squad",
+      );
+    else {
+      const cover = pt(-6 * sign, 6 * sign);
+      if (u.id !== g.trainee) {
+        g.trainee = u.id;
+        g.lesson = 0;
+      }
+      if (g.lesson === 0 && u.stance === 1) g.lesson = 1;
+      if (g.lesson === 2 && dist(center(u), cover) < 2.7 && !u.bounding)
+        g.lesson = 3;
+      const step =
+        g.lesson === 3
+          ? 4
+          : g.lesson === 2
+            ? 3
+            : u.byRush
+              ? 2
+              : g.lesson
+                ? 1
+                : 0;
+      hint.textContent = [
+        L(
+          "2 / 6　Нажмите «Поза · авто», чтобы встать на колено",
+          "2 / 6　Tap Pose · auto to kneel",
+        ),
+        L("3 / 6　Нажмите «Перебежки»", "3 / 6　Tap Bound"),
+        L("4 / 6　Нажмите метку «Стена»", "4 / 6　Tap Wall"),
+        L(
+          "4 / 6　Одна группа бежит, вторая прикрывает",
+          "4 / 6　One team moves, the other covers",
+        ),
+        L(
+          "5 / 6　За стеной есть защита. Нажмите «Мост»",
+          "5 / 6　The wall protects you. Tap Bridge",
+        ),
+      ][step];
+      if (g.lesson === 2 && !u.bounding && dist(center(u), cover) >= 2.7)
+        g.lesson = 1;
+      if (step === 2 || step === 4) {
+        const point = step === 2 ? cover : pt(0, 0),
+          pos = screen(point, 0.6);
+        target.hidden = false;
+        target.classList.toggle("wallTarget", step === 2);
+        target.textContent =
+          step === 2 ? L("Стена", "Wall") : L("Мост", "Bridge");
+        target.style.left =
+          Math.max(
+            50,
+            Math.min(viewportWidth - 76, pos.x + (step === 2 ? 84 : 0)),
+          ) + "px";
+        target.style.top =
+          Math.max(119, Math.min(viewportHeight - 184, pos.z)) + "px";
+        target.onclick = () => {
+          if (paused) return;
+          order(u, point, blocks, step === 2);
+          mark = point;
+          if (step === 2) g.lesson = 2;
+          else g.tutorial = 2;
+          focus.set(point.x, 0, point.z + 4 * sign);
+          adjust();
+        };
+      }
+    }
+    return;
+  }
+  hint.textContent =
+    g.tutorial === 0
+      ? L("1 / 6　Выберите карточку стрелков", "1 / 6　Tap a rifle squad card")
+      : g.tutorial === 2
+        ? L("6 / 6　Войдите в круг у моста", "6 / 6　Enter the bridge circle")
+        : L(
+            "Удерживайте мост. Подведите второй отряд.",
+            "Hold the bridge. Bring up your second squad.",
+          );
+}
+const profiling = new URLSearchParams(location.search).has("profile");
+const samples: number[][] = [];
+if (profiling) Object.assign(window, { frameCosts: samples });
+function frame(now: number) {
+  if (lost || (paused && !dirty)) {
+    requestAnimationFrame(frame);
+    return;
+  }
+  const begin = profiling ? performance.now() : 0;
+  dirty = false;
+  if (!paused && quality === 4 && adaptive.sample(now - last)) scale();
+  if (!paused) acc += Math.max(0, Math.min(0.5, (now - last) / 1000));
+  last = now;
+  while (acc >= 0.05) {
+    g.step();
+    acc -= 0.05;
+  }
+  if (!paused && g.time >= nextSave) {
+    nextSave = g.time + 15;
+    auto();
+  }
+  if (g.winner >= 0 && !paused) show();
+  if (
+    mark &&
+    !selected.some(
+      (id) =>
+        g.squads[id].vehicle?.aim ||
+        alive(g.squads[id]).some((m) => m.route.length),
+    )
+  )
+    mark = undefined;
+  const simulated = profiling ? performance.now() : 0;
+  let rebuildMs = -1;
+  if (g.revision !== mapRevision) {
+    rebuild(blocks);
+    invalidate();
+    mapRevision = g.revision;
+    if (profiling) rebuildMs = performance.now() - simulated;
+    fogTime = -1;
+  }
+  scars(g.craters);
+  update();
+  command(g, selected, screen, paused);
+  practice();
+  el("hint").classList.toggle("direction", turning >= 0);
+  if (!paused && turning >= 0) {
+    el("hint").hidden = false;
+    el("hint").textContent = L(
+      "Коснитесь карты для поворота · 90° / 23 м",
+      "Tap terrain to face · 90° / 23 m",
+    );
+  } else if (!paused && (targeting || aiming || g.time < until)) {
+    el("hint").hidden = false;
+    el("hint").textContent = targeting
+      ? L(
+          "Укажите видимую точку · Стоп для отмены",
+          "Tap visible ground · Stop to cancel",
+        )
+      : aiming
+        ? L("Укажите цель · 3–", "Tap a target · 3–") +
+          spec(g.player, g.squads[selected[0]]?.vehicle?.kind).range +
+          L(" м", " m")
+        : notice;
+  }
+  const updated = profiling ? performance.now() : 0;
+  const observers = g.side(g.player);
+  const wrecks = g.squads.filter(
+    (s) =>
+      s.vehicle &&
+      !alive(s).length &&
+      (s.team === g.player || visible(s.men[0], observers, blocks)),
+  );
+  const rendered = wrecks.length ? [...shown, ...wrecks] : shown;
+  models(rendered, selected);
+  effects(
+    g.shots.filter((f) => visible(f.from, observers, blocks)),
+    muted || paused,
+    g.shells.filter(
+      (f) => f.kind === "barrage" || visible(f.from, observers, blocks),
+    ),
+    rendered,
+    g.time,
+  );
+  const prepared = profiling ? performance.now() : 0;
+  draw();
+  if (profiling && !paused && samples.length < 1000)
+    samples.push([
+      simulated - begin,
+      updated - simulated,
+      prepared - updated,
+      performance.now() - prepared,
+      rebuildMs,
+      g.time,
+      now,
+    ]);
+  frames++;
+  if (now - stamp >= 1500) {
+    el("fps").textContent =
+      ((frames * 1000) / (now - stamp)).toFixed(1) +
+      " FPS" +
+      (quality === 4 ? " · A" + (adaptive.level + 1) : "");
+    frames = 0;
+    stamp = now;
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+if (location.protocol === "https:" || location.hostname === "localhost") {
+  if (
+    "serviceWorker" in navigator &&
+    !document.querySelector('script[src*="@vite/client"]')
+  )
+    navigator.serviceWorker
+      .register("./sw.js")
+      .catch((e) => console.warn("Offline", e));
+}

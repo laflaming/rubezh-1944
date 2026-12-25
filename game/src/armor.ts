@@ -1,0 +1,331 @@
+import { exposure, muzzleHeight, shotOrigin } from "./posture";
+import { avoidFriendlyFire } from "./tactics";
+import { blast, impactPoint } from "./destruction";
+import { type Point, pt, dist, free, path, clear, type Block } from "./map";
+import { hullRadius, battery, spec, ordnance, type Chassis } from "./weapons";
+import { type Squad, type Man, recruit, alive, center, order } from "./units";
+import { cover, type Battle } from "./combat";
+export type Vehicle = {
+  kind?: Chassis;
+  passenger?: number;
+  riders?: number;
+  aim?: Point;
+  speed: number;
+  turret: number;
+  reverse: boolean;
+  engine: boolean;
+  tracks: boolean;
+  gun: boolean;
+  recoil: number;
+  repair: boolean;
+  blocked: number;
+};
+export const radius = 1.64;
+export function tank(
+  team: number,
+  id: number,
+  x: number,
+  z: number,
+  kind: Chassis = "armor",
+) {
+  const s = recruit(team, x, z, id);
+  s.men = [{ ...s.men[0], x, z }];
+  s.vehicle = {
+    kind,
+    speed: 0,
+    turret: s.men[0].angle,
+    reverse: false,
+    engine: false,
+    gun: false,
+    tracks: false,
+    recoil: 0,
+    repair: false,
+    blocked: 0,
+  };
+  return s;
+}
+export function wrap(a: number) {
+  return Math.atan2(Math.sin(a), Math.cos(a));
+}
+function approach(value: number, desired: number, step: number) {
+  return value + Math.max(-step, Math.min(step, desired - value));
+}
+export function drive(s: Squad, blocks: Block[], squads: Squad[], dt: number) {
+  const v = s.vehicle!,
+    m = s.men[0],
+    cfg = spec(s.team, v.kind);
+  v.recoil = Math.max(0, v.recoil - dt * 1.6);
+  m.hit = Math.max(0, m.hit - dt);
+  m.cool -= dt;
+  if (v.repair && m.hit <= 0 && Math.abs(v.speed) < 0.05) {
+    m.hp = Math.min(100, m.hp + dt * 4);
+    if (m.hp >= 100) v.tracks = v.engine = v.gun = v.repair = false;
+  }
+  while (m.route.length && dist(m, m.route[0]) < 0.19) m.route.shift();
+  let q = m.route[0],
+    speed = 0;
+  if (q) {
+    const desired =
+      Math.atan2(q.x - m.x, q.z - m.z) + (v.reverse ? Math.PI : 0);
+    const delta = wrap(desired - m.angle);
+    m.angle = approach(
+      m.angle,
+      m.angle + delta,
+      cfg.turn * dt * (v.tracks ? 0.42 : 1),
+    );
+    const limit =
+      cfg.speed *
+      (v.engine ? 0.43 : 1) *
+      (v.tracks ? 0.52 : 1) *
+      (v.reverse ? 0.53 : 1);
+    if (Math.abs(delta) < 0.35)
+      speed =
+        Math.min(limit, Math.sqrt(8 * brakingDistance(m))) *
+        (v.reverse ? -1 : 1);
+  }
+  v.speed = approach(
+    v.speed,
+    speed,
+    dt * (Math.abs(speed) > Math.abs(v.speed) ? 2.2 : 6),
+  );
+  const travel = v.speed * dt;
+  const p = pt(
+    m.x + Math.sin(m.angle) * travel,
+    m.z + Math.cos(m.angle) * travel,
+  );
+  const radius = hullRadius(v.kind);
+  const obstacle = squads.find(
+    (n) =>
+      n !== s &&
+      n.vehicle &&
+      dist(n.men[0], p) < radius + hullRadius(n.vehicle.kind) + 0.12 &&
+      dist(n.men[0], p) < dist(n.men[0], m),
+  );
+  m.walk = 0;
+  if (!free(p, blocks, radius - 0.12) || obstacle) {
+    v.speed = 0;
+    if (++v.blocked >= 6) {
+      const detour = obstacle
+        ? [
+            ...blocks,
+            {
+              ...pt(obstacle.men[0].x, obstacle.men[0].z),
+              w: 3.5,
+              d: 3.5,
+              kind: "hull",
+              hp: 1,
+            },
+          ]
+        : blocks;
+      m.route = path(m, s.goal, detour, radius);
+      v.blocked = 0;
+    }
+    return;
+  }
+  v.blocked = 0;
+  Object.assign(m, p);
+  m.walk = Math.abs(v.speed);
+  m.phase += travel;
+}
+export function armorSide(m: Man, source: Point) {
+  const cos = Math.cos(Math.atan2(source.x - m.x, source.z - m.z) - m.angle);
+  return cos > 0.64 ? 0 : cos < -0.64 ? 2 : 1;
+}
+export function penetrate(
+  target: Squad,
+  source: Point,
+  power: number,
+  damage: number,
+  random: () => number,
+) {
+  const m = target.men[0],
+    v = target.vehicle!;
+  const armor = spec(target.team, v.kind).armor[armorSide(m, source)];
+  if (power * (0.74 + random() * 0.55) < armor) return false;
+  m.hp = Math.max(0, m.hp - damage);
+  m.hit = 0.45;
+  v.repair = false;
+  let fault = random();
+  if (fault < 0.14) v.engine = true;
+  else if (fault < 0.28) v.tracks = true;
+  else if (fault < 0.42) v.gun = true;
+  if (!m.hp) {
+    v.speed = 0;
+    m.route = [];
+  }
+  return true;
+}
+export type Shell = {
+  kind?: Chassis | "barrage";
+  from: Point;
+  to: Point;
+  team: number;
+  age: number;
+  duration: number;
+};
+const flightTime = (distance: number) => Math.max(0.1, distance / 55);
+// Intercept at constant velocity. Iteration includes the minimum flight time.
+export function intercept(origin: Point, target: Man, reverse = false) {
+  const speed = target.walk * (reverse ? -1 : 1);
+  const vx = Math.sin(target.angle) * speed,
+    vz = Math.cos(target.angle) * speed;
+  let aim: Point = target;
+  for (let i = 0; i < 3; i++) {
+    const t = flightTime(dist(origin, aim));
+    aim = pt(target.x + vx * t, target.z + vz * t);
+  }
+  return aim;
+}
+export function fire(g: Battle, s: Squad, dt: number) {
+  const v = s.vehicle!,
+    m = s.men[0],
+    cfg = spec(s.team, v.kind);
+  if (v.repair) return;
+  let victim: Man | undefined, unit: Squad | undefined;
+  let best = Infinity,
+    enemy: Point | undefined;
+  for (const f of g.side(1 - s.team))
+    for (const n of alive(f)) {
+      if (v.kind === "carrier" && f.vehicle) continue;
+      const d = dist(m, n),
+        cost = d - (f.vehicle ? 18 : 0) - (f.id === s.target ? 40 : 0);
+      if (d < cfg.range && cost < best && clear(m, n, g.blocks)) {
+        best = cost;
+        enemy = n;
+        victim = n;
+        unit = f;
+      }
+    }
+  if (v.aim) enemy = v.aim;
+  else if (victim && v.kind !== "carrier" && victim.walk > 0.1)
+    enemy = intercept(m, victim, (unit?.vehicle?.speed ?? 0) < 0);
+  if (!enemy) return;
+  const delta = wrap(Math.atan2(enemy.x - m.x, enemy.z - m.z) - v.turret);
+  v.turret = approach(
+    v.turret,
+    v.turret + delta,
+    cfg.slew * dt * (v.gun ? 0.36 : 1),
+  );
+  if (Math.abs(delta) > 0.07 || m.cool > 0) return;
+  if (v.kind === "carrier" && unit && victim) {
+    const protection = cover(victim, m, g.blocks);
+    const hit =
+      g.random() <
+      (m.walk > 0.2 ? 0.24 : 0.51) * (1 - protection) * exposure(victim);
+    victim.alert = 3.5;
+    unit.stress = Math.min(1, unit.stress + 0.14 * (1 - protection));
+    if (hit) {
+      victim.hp -= cfg.damage;
+      victim.hit = 0.16;
+    }
+    g.shots.push({
+      from: pt(m.x, m.z),
+      to: pt(victim.x, victim.z),
+      muzzle: 1.98,
+      chest: muzzleHeight(victim) - 0.1,
+      age: 0,
+      hit,
+    });
+    m.cool = cfg.delay * (v.gun ? 1.7 : 1);
+    return;
+  }
+  const spread = (0.012 + m.walk * 0.012) * dist(m, enemy);
+  let to = pt(
+    enemy.x + spread * (g.random() * 2 - 1),
+    enemy.z + spread * (g.random() * 2 - 1),
+  );
+  if (!v.aim && avoidFriendlyFire(g, s, to)) return;
+  if (v.aim) {
+    if (m.walk > 0.1) return;
+    to = v.aim;
+    v.aim = undefined;
+  }
+  to = impactPoint(m, to, g.blocks);
+  v.recoil = 0.37;
+  m.cool = cfg.delay * (v.gun ? 1.7 : 1);
+  g.shells.push({
+    from: pt(m.x, m.z),
+    to,
+    age: 0,
+    kind: v.kind,
+    duration: flightTime(dist(m, to)),
+    team: s.team,
+  });
+  g.shots.push({ from: pt(m.x, m.z), to, hit: false, age: 0, kind: "cannon" });
+}
+export function resolve(g: Battle, shell: Shell) {
+  const { from, to, team } = shell,
+    indirect = shell.kind === "barrage",
+    payload = ordnance[shell.kind ?? "armor"],
+    cfg = spec(team, shell.kind === "barrage" ? undefined : shell.kind);
+  let bounce = false;
+  for (let s of g.squads)
+    for (let m of alive(s)) {
+      const d = dist(m, to);
+      if (s.vehicle) {
+        if (indirect && d < battery.armorRadius) {
+          m.hp = Math.max(
+            0,
+            m.hp -
+              Math.round(battery.armorDamage * (1 - d / battery.armorRadius)),
+          );
+          m.hit = 0.45;
+          s.vehicle.repair = false;
+          if (d < battery.trackRadius) s.vehicle.tracks = true;
+          if (!m.hp) {
+            m.route = [];
+            s.vehicle.speed = 0;
+          }
+        } else if (!indirect && d < hullRadius(s.vehicle.kind) + 0.04)
+          bounce = !penetrate(s, from, cfg.penetration, cfg.damage, g.random);
+      } else if (d < payload.splash && clear(to, m, g.blocks)) {
+        m.hp -= (1 - d / payload.splash) * payload.damage;
+        m.hit = 0.18;
+        s.stress = Math.min(1, s.stress + 0.17);
+      }
+    }
+  const before = g.revision;
+  blast(g, to, payload.blast);
+  g.shots.push({
+    breakage: g.revision !== before,
+    from: to,
+    to: from,
+    kind: bounce ? "bounce" : "impact",
+    age: 0,
+    hit: !bounce,
+  });
+}
+export function armorAI(g: Battle, s: Squad) {
+  const v = s.vehicle!,
+    m = s.men[0],
+    sign = s.team ? -1 : 1;
+  const threats = g.side(1 - s.team).filter((f) => g.seen(f, s.team));
+  const retreat = g.level > 0 && m.hp < 35 && g.side(s.team).length > 1;
+  const point = retreat
+    ? pt(0, sign * 18)
+    : pt(0, sign * (g.side(s.team).length === 1 || g.time > 42 ? 1 : 7));
+  if (retreat && dist(m, point) < 3) {
+    v.repair = true;
+    m.route = [];
+    return;
+  }
+  if (dist(s.goal, point) > 1.2) {
+    order(s, point, g.blocks);
+    v.reverse = retreat;
+  }
+  s.target = threats.find((f) => f.vehicle)?.id ?? -1;
+}
+function brakingDistance(m: Man) {
+  const [first, second] = m.route;
+  let distance = dist(m, first);
+  if (!second) return distance;
+  const dx = second.x - first.x,
+    dz = second.z - first.z;
+  for (let i = 1; i < m.route.length; i++) {
+    const p = m.route[i - 1],
+      q = m.route[i];
+    if (q.x - p.x !== dx || q.z - p.z !== dz) break;
+    distance += dist(p, q);
+  }
+  return distance;
+}
