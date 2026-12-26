@@ -1,3 +1,4 @@
+import type { Report } from "./recon";
 import { Battle } from "./combat";
 export type ViewState = {
   x: number;
@@ -6,6 +7,7 @@ export type ViewState = {
   zoom: number;
   selected: number[];
   groups?: number[][];
+  reports?: Report[];
   fog: Uint8Array;
 };
 export function snapshot(g: Battle, view: ViewState) {

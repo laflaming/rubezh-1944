@@ -1,3 +1,4 @@
+import type { Report } from "./recon";
 import type { Shell } from "./armor";
 import { dangerRadius } from "./weapons";
 import { bases, connected, type Supply } from "./supply";
@@ -28,6 +29,7 @@ export function mini(
   supply?: Supply,
   annihilation = false,
   shells: Shell[] = [],
+  lost: Report[] = [],
 ) {
   ctx.setTransform(3, 0, 0, 3, 108, 108);
   ctx.fillStyle = "#4b503e";
@@ -80,6 +82,14 @@ export function mini(
     ctx.strokeStyle = "#ffdf93";
     ctx.beginPath();
     ctx.arc(0, 0, 4, 0, 7);
+    ctx.stroke();
+  }
+  for (const p of lost) {
+    ctx.strokeStyle = "#ffd3a4";
+    ctx.lineWidth = 0.85;
+    ctx.beginPath();
+    if (p.vehicle) ctx.rect(p.x - 2.4, p.z - 2.4, 4.8, 4.8);
+    else ctx.arc(p.x, p.z, 2.5, 0, Math.PI * 2);
     ctx.stroke();
   }
   for (let s of shown) {

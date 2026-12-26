@@ -1,3 +1,4 @@
+import { observe, reportBook, lifetime } from "./recon";
 import { sight } from "./sight";
 import { faceHull } from "./armor";
 import { available, controlGroups } from "./groups";
@@ -52,6 +53,7 @@ terrain(blocks);
 let g = new Battle(blocks, 0, 1, Math.random, true),
   selected = [0],
   groups = controlGroups(),
+  reports = reportBook(),
   paused = true,
   group = false,
   muted = false,
@@ -76,7 +78,7 @@ const label = (s: Squad) =>
 let nextSave = 15;
 function auto() {
   if (started && g.winner < 0)
-    save(g, selected, "auto", groups).catch(() => {
+    save(g, selected, "auto", groups, reports).catch(() => {
       notice = L("Автосохранение недоступно", "Autosave unavailable");
       until = g.time + 3;
     });
@@ -132,7 +134,7 @@ function show() {
     );
     el("mode").dispatchEvent(new Event("change"));
   };
-  slots(g, selected, groups, (game, v) => {
+  slots(g, selected, groups, reports, (game, v) => {
     g = game;
     blocks = g.blocks;
     mapRevision = g.revision;
@@ -146,6 +148,7 @@ function show() {
     acc = 0;
     selected = v.selected;
     groups = controlGroups(v.groups);
+    reports = reportBook(v.reports);
     started = true;
     group = reverse = aiming = false;
     until = 0;
@@ -192,8 +195,8 @@ function show() {
               )
             : mode.selectedIndex === 3
               ? L(
-                  "Уничтожьте все вражеские подразделения. Противник будет искать ваши войска у переправ и на обоих берегах.",
-                  "Eliminate every enemy unit. Patrols will search both banks and the crossings.",
+                  "Уничтожьте все вражеские подразделения. Счётчик врага показывает видимые отряды. Знак «?» отмечает последнюю позицию на 9 секунд.",
+                  "Eliminate every enemy unit. The enemy count shows visible units. A ? marks the last sighting for 9 seconds.",
                 )
               : mode.selectedIndex === 2
                 ? L(
@@ -242,6 +245,7 @@ function show() {
     acc = 0;
     selected = [g.player * 2];
     groups = controlGroups();
+    reports = reportBook();
     started = true;
     group = false;
     until = 0;
@@ -304,7 +308,9 @@ function update() {
     fogMap.needsUpdate = true;
     fogTime = g.time + 0.3;
   }
-  shown = [...own, ...g.contacts(g.player)];
+  const contacts = g.contacts(g.player);
+  const lostContacts = observe(reports, contacts, own, blocks, g.time);
+  shown = [...own, ...contacts];
   selected = [...new Set(selected.map((i) => g.squads[i].carrier ?? i))].filter(
     (i) => alive(g.squads[i]).length,
   );
@@ -330,7 +336,15 @@ function update() {
     );
   }
   if (g.time >= nextMini || miniBlocks !== blocks || g.time < nextMini - 0.1) {
-    mini(blocks, shown, g.player, g.supply, g.annihilation, g.shells);
+    mini(
+      blocks,
+      shown,
+      g.player,
+      g.supply,
+      g.annihilation,
+      g.shells,
+      lostContacts,
+    );
     nextMini = g.time + 0.1;
     miniBlocks = blocks;
   }
@@ -353,6 +367,20 @@ function update() {
         return `<div class="tag ${s.team != g.player ? "enemy" : selected.includes(s.id) ? "sel" : ""}" style="left:${p.x}px;top:${p.z + 13}px">${label(s)}　${s.vehicle ? Math.ceil(s.men[0].hp) + "%" : alive(s).length}</div>`;
       })
       .join("") +
+      lostContacts
+        .map((r) => {
+          const p = screen(r, 1.5);
+          if (
+            p.x < 16 ||
+            p.x > viewportWidth - 16 ||
+            p.z < 64 ||
+            p.z > viewportHeight - 58
+          )
+            return "";
+          const fade = Math.min(1, (lifetime - g.time + r.time) / 3);
+          return `<div class="memory ${r.vehicle ? "armoured" : ""}" aria-label="${L("Последняя позиция", "Last sighting")}" style="left:${Math.round(p.x)}px;top:${Math.round(p.z)}px;opacity:${fade.toFixed(1)}"><b>?</b></div>`;
+        })
+        .join("") +
       (mark
         ? '<div class="tag" style="left:' +
           screen(mark).x +
@@ -374,7 +402,8 @@ function update() {
         "</small><span>" +
         names[1 - g.player] +
         "　" +
-        g.side(1 - g.player).length +
+        L("видно ", "seen ") +
+        contacts.length +
         "</span>",
     );
   else if (!g.supply)

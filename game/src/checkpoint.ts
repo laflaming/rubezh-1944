@@ -1,3 +1,4 @@
+import type { Report } from "./recon";
 import { L } from "./lang";
 import { readMatch, storeMatch, snapshot, restore, type Save } from "./save";
 import { explored } from "./fog";
@@ -10,6 +11,7 @@ export function save(
   selected: number[],
   slot: string,
   groups: number[][],
+  reports: Map<number, Report>,
 ) {
   return storeMatch(
     slot,
@@ -20,6 +22,7 @@ export function save(
       zoom,
       selected: [...selected],
       groups: groups.map((ids) => [...ids]),
+      reports: [...reports.values()],
       fog: explored.slice(),
     }),
   );
@@ -28,6 +31,7 @@ export function slots(
   g: Battle,
   selected: number[],
   groups: number[][],
+  reports: Map<number, Report>,
   load: (b: Battle, v: Save["view"]) => void,
 ) {
   const token = ++version;
@@ -35,10 +39,10 @@ export function slots(
   if (button)
     button.onclick = async () => {
       try {
-        await save(g, selected, "manual", groups);
+        await save(g, selected, "manual", groups, reports);
         if (version === token) {
           button.textContent = L("Сохранено", "Saved");
-          slots(g, selected, groups, load);
+          slots(g, selected, groups, reports, load);
         }
       } catch {
         button.textContent = L("Ошибка записи", "Save failed");

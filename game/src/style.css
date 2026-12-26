@@ -762,3 +762,24 @@ small {
 #sight .reticle {
   stroke-width: 2.5;
 }
+.memory {
+  position: fixed;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  width: 26px;
+  height: 26px;
+  border: 1.5px dashed #ffd3a4;
+  border-radius: 50%;
+  color: #ffd3a4;
+  background: #241d17bd;
+  display: grid;
+  place-items: center;
+  font: bold 16px Arial;
+}
+.memory.armoured {
+  border-radius: 4px;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.memory.armoured b {
+  transform: rotate(-45deg);
+}
