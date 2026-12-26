@@ -1,3 +1,4 @@
+import { projectRegion, receivers } from "./damageRegion";
 import { height } from "./map";
 import { size, explored } from "./fog";
 import * as T from "three";
@@ -133,7 +134,14 @@ gl_FragColor.rgb=mix(vec3(.009,.019,.026),gl_FragColor.rgb,visibility);
 backdrop.frustumCulled = false;
 backdrop.renderOrder = -100;
 scene.add(backdrop);
-export function invalidate() {
+let damage: T.Box3 | undefined;
+export function invalidate(region?: T.Box3) {
+  if (region && last && !renderer.shadowMap.needsUpdate) {
+    damage = region;
+    renderer.shadowMap.needsUpdate = true;
+    return;
+  }
+  damage = undefined;
   last = "";
   renderer.shadowMap.needsUpdate = true;
 }
@@ -151,18 +159,45 @@ export function draw() {
   previous = pose;
   const moving = now < motionUntil;
   let key = [width, height, pose, moving].join();
-  if (last != key) {
+  if (last != key || damage) {
     const target = moving ? preview : cache;
     const ratio = moving
       ? Math.min(1, [360, 440, 580, 720][detail] / width)
       : 1;
     target.setSize(Math.round(width * ratio), Math.round(height * ratio));
-    if (!moving && landscape.userData.cutaway?.())
-      renderer.shadowMap.needsUpdate = true;
+    const cut = !moving && landscape.userData.cutaway?.();
+    if (cut) renderer.shadowMap.needsUpdate = true;
+    const shadow = sun.shadow.map;
+    if (damage && !moving && !cut && last === key && shadow) {
+      const margin = (4 * 96) / shadow.width;
+      const patch = projectRegion(
+        damage,
+        sun.shadow.camera,
+        shadow.width,
+        shadow.height,
+      );
+      if (patch) {
+        shadow.scissor.set(patch.x, patch.y, patch.w, patch.h);
+        shadow.scissorTest = true;
+      }
+      const rect = projectRegion(
+        receivers(damage, sun.position, margin),
+        camera,
+        target.width,
+        target.height,
+      );
+      if (rect) {
+        target.scissor.set(rect.x, rect.y, rect.w, rect.h);
+        target.scissorTest = true;
+      }
+    }
+    damage = undefined;
     const pending = renderer.shadowMap.needsUpdate;
     if (moving) renderer.shadowMap.needsUpdate = false;
     renderer.setRenderTarget(target);
     renderer.render(moving ? orbit : landscape, camera);
+    target.scissorTest = false;
+    if (shadow) shadow.scissorTest = false;
     renderer.setRenderTarget(null);
     if (moving) renderer.shadowMap.needsUpdate = pending;
     backdrop.material.uniforms.img.value = target.texture;

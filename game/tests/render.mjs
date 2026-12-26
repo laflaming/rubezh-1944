@@ -63,8 +63,7 @@ try {
       const start = performance.now();
       if (mode === "damage") {
         blocks.find((b) => b.kind === "house" && b.hp > 0).hp = 0;
-        t.rebuild(blocks);
-        v.invalidate();
+        v.invalidate(t.rebuild(blocks));
       }
       const rebuilt = performance.now();
       if (mode === "full") v.invalidate();

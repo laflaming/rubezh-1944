@@ -32,7 +32,14 @@ const transform = new T.Object3D();
 const cached = sceneryCache((b) => {
   current = batch();
   buildBlock(b);
-  return current;
+  const bounds = new T.Box3(),
+    temp = new T.Box3();
+  for (const [geometry, pieces] of current.parts) {
+    if (!geometry.boundingBox) geometry.computeBoundingBox();
+    for (const piece of pieces)
+      bounds.union(temp.copy(geometry.boundingBox!).applyMatrix4(piece.matrix));
+  }
+  return { ...current, bounds };
 });
 const meshes = new Map<T.BufferGeometry, T.InstancedMesh>();
 const grass = new T.OctahedronGeometry(0.55);
@@ -312,7 +319,16 @@ function buildScenery() {
     );
   }
 }
+let previous: ReturnType<typeof cached>[] = [];
 export function rebuild(blocks: Block[]) {
+  const next = blocks.map(cached);
+  const region = new T.Box3();
+  for (let i = 0; i < Math.max(next.length, previous.length); i++) {
+    if (next[i] === previous[i]) continue;
+    if (previous[i]) region.union(previous[i].bounds);
+    if (next[i]) region.union(next[i].bounds);
+  }
+  previous = next;
   bake(blocks);
   const { parts: batches, groups } = batch();
   function append(data: ReturnType<typeof batch>) {
@@ -328,7 +344,7 @@ export function rebuild(blocks: Block[]) {
       dest.push(...parts);
     }
   }
-  for (const b of blocks) append(cached(b));
+  for (const data of next) append(data);
   for (const [geometry, m] of meshes) m.visible = batches.has(geometry);
   const updates: (() => boolean)[] = [];
   scene.userData.cutaway = () => {
@@ -392,6 +408,7 @@ export function rebuild(blocks: Block[]) {
       });
     }
   }
+  return region.isEmpty() ? undefined : region;
 }
 export function terrain(blocks: Block[]) {
   let c = document.createElement("canvas");

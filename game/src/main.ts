@@ -995,8 +995,7 @@ function frame(now: number) {
   const simulated = profiling ? performance.now() : 0;
   let rebuildMs = -1;
   if (g.revision !== mapRevision) {
-    rebuild(blocks);
-    invalidate();
+    invalidate(rebuild(blocks));
     mapRevision = g.revision;
     if (profiling) rebuildMs = performance.now() - simulated;
     fogTime = -1;
