@@ -1,3 +1,4 @@
+import { trailSampler, dry, type Mark } from "./trails";
 import { impactBudget } from "./particles";
 import * as T from "three";
 import { scene, camera } from "./view";
@@ -258,21 +259,70 @@ const shades = new T.InstancedMesh(
   }),
   160,
 );
-const prints = new T.InstancedMesh(
-  new T.PlaneGeometry(0.52, 0.36),
-  new T.MeshBasicMaterial({
-    color: 0x352619,
-    opacity: 0.3,
-    transparent: true,
-    depthWrite: false,
-  }),
-  640,
-);
-shades.frustumCulled = prints.frustumCulled = false;
-scene.add(shades, prints);
-let stamp = 0,
-  lastTime = -1;
-const lastPosition = new WeakMap<object, { x: number; z: number }>();
+function trackBatch(tire: boolean, capacity: number) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 64;
+  canvas.height = 48;
+  const ctx = canvas.getContext("2d")!;
+  const bar = (x: number, y: number, w: number, h: number, alpha: number) => {
+    ctx.fillStyle = "rgba(255,255,255," + alpha + ")";
+    ctx.fillRect(x, y, w, h);
+  };
+  const wash = ctx.createLinearGradient(0, 0, 64, 0);
+  for (const [at, a] of [
+    [0, 0],
+    [0.15, 0.42],
+    [0.85, 0.42],
+    [1, 0],
+  ])
+    wash.addColorStop(at, "rgba(255,255,255," + a + ")");
+  ctx.fillStyle = wash;
+  ctx.fillRect(0, 0, 64, 48);
+  if (tire) {
+    for (const x of [7, 21, 35, 49]) bar(x, 0, 7, 48, 0.58);
+    for (let i = 0; i < 4; i++) bar(4, 12 * i, 56, 4, 0.45);
+  } else {
+    for (const y of [2, 24]) {
+      bar(5, y, 54, 14, 0.62);
+      bar(12, y + 4, 40, 5, 0.88);
+      for (const x of [0, 56]) bar(x, y + 5, 8, 13, 0.68);
+    }
+  }
+  const mesh = new T.InstancedMesh(
+    new T.PlaneGeometry(1, 0.34),
+    new T.MeshBasicMaterial({
+      map: new T.CanvasTexture(canvas),
+      color: 0x362719,
+      transparent: true,
+      opacity: 0.48,
+      depthWrite: false,
+    }),
+    capacity,
+  );
+  mesh.count = 0;
+  mesh.name = tire ? "tire-marks" : "tread-marks";
+  mesh.frustumCulled = false;
+  mesh.renderOrder = -12;
+  scene.add(mesh);
+  let cursor = 0;
+  return {
+    clear() {
+      cursor = mesh.count = 0;
+    },
+    stamp(m: Mark) {
+      mesh.setMatrixAt(cursor, groundMatrix(m.x, m.z, m.angle, m.width, 1));
+      cursor = (cursor + 1) % capacity;
+      mesh.count = Math.min(mesh.count + 1, capacity);
+      mesh.instanceMatrix.needsUpdate = true;
+    },
+  };
+}
+const tread = trackBatch(false, 640),
+  tire = trackBatch(true, 240),
+  trails = trailSampler();
+shades.frustumCulled = false;
+scene.add(shades);
+let lastTime = -1;
 function stampHeight(x: number, z: number) {
   return Math.abs(x) < 3.5 && Math.abs(z) < 3.54 ? 0.17 : height(x, z) + 0.055;
 }
@@ -294,57 +344,41 @@ function groundMatrix(
   return o.matrix;
 }
 export function resetTracks() {
-  stamp = 0;
-  prints.count = 0;
+  trails.reset();
+  tread.clear();
+  tire.clear();
   lastTime = -1;
 }
 function details(squads: Squad[], time: number) {
   if (time < lastTime || lastTime < 0) resetTracks();
   lastTime = time;
+  trails.update(squads, time, (m) => (m.tire ? tire : tread).stamp(m));
   shades.count = 0;
   for (const s of squads)
     for (const m of s.men) {
-      if (!s.vehicle && m.hp <= 0) continue;
-      const compact =
-        s.vehicle?.kind === "light" || s.vehicle?.kind === "scout";
-      if (shades.count < 160)
-        shades.setMatrixAt(
-          shades.count++,
-          groundMatrix(
-            m.x + 0.2,
-            m.z + 0.11,
-            m.angle,
-            compact ? 3.2 : s.vehicle ? 4.1 : 1.08,
-            compact ? 4.8 : s.vehicle ? 6.1 : 1.35,
-          ),
-        );
-      if (!s.vehicle || m.walk < 0.08) continue;
-      const prev = lastPosition.get(m);
-      if (!prev || Math.hypot(m.x - prev.x, m.z - prev.z) > 0.43) {
-        for (const k of [-1, 1]) {
-          const x = m.x + Math.cos(m.angle) * k * 1.12,
-            z = m.z - Math.sin(m.angle) * k * 1.12;
-          prints.setMatrixAt(
-            stamp++ % 640,
-            groundMatrix(
-              x,
-              z,
-              m.angle,
-              s.vehicle.kind === "scout" ? 0.45 : 1,
-              1,
-            ),
+      if (m.hp <= 0) continue;
+      if (!s.vehicle) {
+        if (shades.count < 160)
+          shades.setMatrixAt(
+            shades.count++,
+            groundMatrix(m.x + 0.2, m.z + 0.11, m.angle, 1.08, 1.35),
           );
-        }
-        prints.count = Math.min(stamp, 640);
-        prints.instanceMatrix.needsUpdate = true;
-        lastPosition.set(m, { x: m.x, z: m.z });
+        continue;
       }
+      if (m.walk < 0.08) continue;
       for (let i = 0; i < 3; i++) {
         const a = (time * 1.4 + i / 3) % 1;
         const x =
           m.x - 1.9 * Math.sin(m.angle) * Math.sign(s.vehicle.speed) + 0.35 * i;
         const z = m.z - 1.9 * Math.cos(m.angle) * Math.sign(s.vehicle.speed);
-        cloud(x, height(x, z) + a * 0.8, z, 0.16 * m.walk * (1 - a), 0xb19b78);
+        if (dry(x, z))
+          cloud(
+            x,
+            height(x, z) + a * 0.8,
+            z,
+            0.16 * m.walk * (1 - a),
+            0xb19b78,
+          );
       }
     }
   shades.instanceMatrix.needsUpdate = true;
