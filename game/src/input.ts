@@ -3,17 +3,25 @@ export function controls(
   tap: (x: number, y: number) => void,
   preview: (x: number, y: number) => boolean,
   clearPreview: () => void,
+  hold: (x: number, y: number) => boolean,
 ) {
   let pts = new Map<number, PointerEvent>(),
     drag = false,
     tracking = false;
+  let timer: number | undefined;
   const c = renderer.domElement;
   c.onpointerdown = (e) => {
+    window.clearTimeout(timer);
     c.setPointerCapture(e.pointerId);
     pts.set(e.pointerId, e);
     drag = pts.size > 1;
     if (drag) clearPreview();
     tracking = !drag && preview(e.clientX, e.clientY);
+    if (!tracking && !drag)
+      timer = window.setTimeout(() => {
+        if (!drag && pts.has(e.pointerId))
+          tracking = hold(e.clientX, e.clientY);
+      }, 380);
   };
   c.onpointermove = (e) => {
     let a = pts.get(e.pointerId);
@@ -42,6 +50,7 @@ export function controls(
     pts.set(e.pointerId, e);
   };
   c.onpointerup = (e) => {
+    window.clearTimeout(timer);
     if (
       !drag &&
       pts.has(e.pointerId) &&
@@ -53,6 +62,7 @@ export function controls(
     pts.delete(e.pointerId);
   };
   c.onpointercancel = (e) => {
+    window.clearTimeout(timer);
     tracking = false;
     clearPreview();
     pts.delete(e.pointerId);

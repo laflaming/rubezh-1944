@@ -105,12 +105,16 @@ export function order(s: Squad, p: Point, blocks: Block[], bounds = false) {
     s.men[0].route = path(s.men[0], p, blocks, hullRadius(s.vehicle.kind));
     return;
   }
-  let wall = blocks.find(
+  for (const { m, dest } of formation(s, p, blocks))
+    m.route = path(m, dest, blocks);
+}
+export function formation(s: Squad, p: Point, blocks: Block[]) {
+  const wall = blocks.find(
     (b) => b.hp > 0 && b.kind == "wall" && dist(p, b) < 3.8,
   );
   let from = center(s);
   const reserved: Point[] = [];
-  alive(s).forEach((m, i) => {
+  return alive(s).map((m, i) => {
     let dest = pt(
       p.x + (s.team ? -1 : 1) * ((i % 3) - 1) * 1.3,
       p.z +
@@ -125,7 +129,7 @@ export function order(s: Squad, p: Point, blocks: Block[], bounds = false) {
     }
     dest = slot(dest, blocks, reserved);
     reserved.push(dest);
-    m.route = path(m, dest, blocks);
+    return { m, dest };
   });
 }
 export function march(squads: Squad[], blocks: Block[], dt: number) {

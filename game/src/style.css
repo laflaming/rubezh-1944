@@ -783,3 +783,23 @@ small {
 .memory.armoured b {
   transform: rotate(-45deg);
 }
+#slotsPreview i {
+  position: fixed;
+  transform: translate(-50%, -50%);
+  width: 10px;
+  height: 10px;
+  background: #30383b;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #000;
+  pointer-events: none;
+}
+#slotsPreview .hard {
+  border-radius: 2px;
+  background: #52e5a2;
+  border-color: #d1ffdc;
+}
+#slotsPreview .light {
+  background: #ffb746;
+  border-color: #fff3af;
+}

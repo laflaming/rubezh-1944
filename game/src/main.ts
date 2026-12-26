@@ -1,3 +1,4 @@
+import { placement, protectionAt } from "./coverPlan";
 import { observe, reportBook, lifetime } from "./recon";
 import { sight } from "./sight";
 import { faceHull } from "./armor";
@@ -45,7 +46,7 @@ import { clear, inside, village, pt, height, dist, type Point } from "./map";
 import { order, center, alive, type Squad } from "./units";
 import { models } from "./models";
 import { controls } from "./input";
-import { Battle, cover, visible } from "./combat";
+import { Battle, visible } from "./combat";
 import { effects, enable, scars, resetTracks } from "./fx";
 let blocks = village(),
   mapRevision = 0;
@@ -61,7 +62,7 @@ let g = new Battle(blocks, 0, 1, Math.random, true),
   started = false;
 document.body.insertAdjacentHTML(
   "beforeend",
-  '<div id="hud"><div id="tags"></div><div id="score"></div><div id="fps"></div><button id="pause">II</button><div id="hint"></div><div id="squadsBar"></div><div id="cards"></div><button id="lessonTarget" hidden></button><div id="actions"><div id="maneuvers"><button id="turn" hidden></button><button id="bounds" hidden></button><button id="house" hidden></button><button id="stance" hidden></button><button id="bomb" hidden>По цели</button></div><button id="repair" hidden>Ремонт</button><button id="reverse" hidden>Назад</button><button id="group">Группа</button><button id="stop">Стоп</button><button id="back">Отход</button></div><section id="menu"></section></div>',
+  '<div id="hud"><div id="slotsPreview"></div><div id="tags"></div><div id="score"></div><div id="fps"></div><button id="pause">II</button><div id="hint"></div><div id="squadsBar"></div><div id="cards"></div><button id="lessonTarget" hidden></button><div id="actions"><div id="maneuvers"><button id="turn" hidden></button><button id="bounds" hidden></button><button id="house" hidden></button><button id="stance" hidden></button><button id="bomb" hidden>По цели</button></div><button id="repair" hidden>Ремонт</button><button id="reverse" hidden>Назад</button><button id="group">Группа</button><button id="stop">Стоп</button><button id="back">Отход</button></div><section id="menu"></section></div>',
 );
 const el = (id: string) => document.getElementById(id)!;
 const menu = el("menu");
@@ -84,6 +85,7 @@ function auto() {
     });
 }
 function show() {
+  placing = undefined;
   aimPoint = undefined;
   aiming = false;
   turning = -1;
@@ -432,15 +434,7 @@ function update() {
     let b = el(id),
       protection = s.vehicle
         ? []
-        : alive(s).map((m) =>
-            cover(
-              m,
-              (enemies.length
-                ? enemies.reduce((a, b) => (dist(a, m) <= dist(b, m) ? a : b))
-                : undefined) ?? pt(m.x, m.z + (s.team ? 5 : -5)),
-              blocks,
-            ),
-          ),
+        : alive(s).map((m) => protectionAt(m, s.team, enemies, blocks)),
       safe = protection.filter(Boolean).length,
       heavy = protection.filter((v) => v >= 0.5).length;
     b.classList.toggle("active", selected.includes(s.id));
@@ -607,11 +601,50 @@ function update() {
   el("hint").hidden =
     !!g.supply || paused || g.time > 5 || viewportHeight < 450 || !!t?.vehicle;
   el("hint").textContent = L(
-    "Касание — приказ　·　Сдвиг — камера　·　Два пальца — масштаб и поворот",
-    "Tap to order　·　Drag to pan　·　Pinch and twist to zoom and rotate",
+    "Касание — приказ · Удерживайте для проверки укрытия",
+    "Tap to order · Hold to preview infantry cover",
   );
 }
 let aimPoint: Point | undefined;
+let placing: { s: Squad; p: Point } | undefined;
+function showPlacement() {
+  const layer = el("slotsPreview");
+  if (
+    !placing ||
+    paused ||
+    placing.s.id !== selected[0] ||
+    selected.length !== 1 ||
+    targeting ||
+    turning >= 0
+  ) {
+    placing = undefined;
+    markup(layer, "");
+    return;
+  }
+  const enemies = shown.filter((s) => s.team !== g.player).flatMap(alive);
+  const plan = placement(placing.s, placing.p, blocks, enemies);
+  markup(
+    layer,
+    plan
+      ?.map(({ dest, quality }) => {
+        const p = screen(dest, 0.15);
+        return `<i class="${quality >= 0.5 ? "hard" : quality ? "light" : "open"}" style="left:${Math.round(p.x)}px;top:${Math.round(p.z)}px"></i>`;
+      })
+      .join("") ?? "",
+  );
+  if (!plan) return L("Здесь нельзя построиться", "Cannot form up here");
+  const hard = plan.filter((p) => p.quality >= 0.5).length,
+    light = plan.filter((p) => p.quality > 0 && p.quality < 0.5).length;
+  return (
+    (enemies.length ? L("От врага", "Vs enemy") : L("С фронта", "From front")) +
+    L(" · Тяж. ", " · Hard ") +
+    hard +
+    L(" · Лёгк. ", " · Light ") +
+    light +
+    L(" · Открыто ", " · Open ") +
+    (plan.length - hard - light)
+  );
+}
 let reverse = false,
   aiming = false,
   notice = "",
@@ -697,7 +730,32 @@ el("reverse").onclick = () => {
   aiming = false;
   reverse = !reverse;
 };
+function unitAt(x: number, y: number) {
+  return (
+    shown.find((s) => {
+      let b = badges.get(s.id);
+      return (
+        b && Math.abs(b.x - x) < (s.vehicle ? 43 : 25) && Math.abs(b.z - y) < 17
+      );
+    }) ??
+    shown.find((s) =>
+      [
+        screen(center(s), s.vehicle ? 3.6 : 2.6),
+        ...alive(s).map((m) => screen(m, 1)),
+      ].some((p) => dist(pt(x, y), p) < 22),
+    )
+  );
+}
 function tapTerrain(x: number, y: number) {
+  if (placing) {
+    const { s, p } = placing;
+    if (!paused && s.id === selected[0] && placement(s, p, blocks, [])) {
+      order(s, p, blocks, s.byRush);
+      mark = p;
+      until = 0;
+    }
+    return;
+  }
   if (paused) return;
   if (turning >= 0) {
     const unit = g.squads[turning];
@@ -754,19 +812,7 @@ function tapTerrain(x: number, y: number) {
     }
     return;
   }
-  let s =
-    shown.find((s) => {
-      let b = badges.get(s.id);
-      return (
-        b && Math.abs(b.x - x) < (s.vehicle ? 43 : 25) && Math.abs(b.z - y) < 17
-      );
-    }) ??
-    shown.find((s) =>
-      [
-        screen(center(s), s.vehicle ? 3.6 : 2.6),
-        ...alive(s).map((m) => screen(m, 1)),
-      ].some((p) => dist(pt(x, y), p) < 22),
-    );
+  const s = unitAt(x, y);
   if (s?.team === g.player) {
     choose(s);
     return;
@@ -837,6 +883,19 @@ function tapTerrain(x: number, y: number) {
 controls(
   tapTerrain,
   (x, y) => {
+    if (placing) {
+      if (
+        paused ||
+        placing.s.id !== selected[0] ||
+        selected.length !== 1 ||
+        targeting ||
+        turning >= 0
+      )
+        return false;
+      const p = ground(x, y);
+      placing.p = pt(p.x, p.z);
+      return true;
+    }
     if (
       paused ||
       selected.length !== 1 ||
@@ -850,6 +909,29 @@ controls(
   },
   () => {
     aimPoint = undefined;
+    placing = undefined;
+  },
+  (x, y) => {
+    const s = g.squads[selected[0]];
+    if (
+      paused ||
+      g.tutorial >= 0 ||
+      targeting ||
+      turning >= 0 ||
+      group ||
+      selected.length !== 1 ||
+      !s ||
+      s.vehicle ||
+      s.house != null ||
+      s.boarding != null ||
+      unitAt(x, y)
+    )
+      return false;
+    const p = ground(x, y);
+    if (blocks.some((b) => b.hp > 0 && b.kind === "house" && inside(p, b)))
+      return false;
+    placing = { s, p: pt(p.x, p.z) };
+    return true;
   },
 );
 el("house").onclick = () => {
@@ -952,6 +1034,10 @@ el("group").onclick = () => {
   }
 };
 el("stop").onclick = () => {
+  if (placing) {
+    placing = undefined;
+    return;
+  }
   if (targeting || aiming || turning >= 0) {
     aiming = false;
     turning = -1;
@@ -1168,7 +1254,11 @@ function frame(now: number) {
     blocks,
     screen,
   );
-  el("hint").classList.toggle("direction", turning >= 0 || aiming);
+  const formationHint = showPlacement();
+  el("hint").classList.toggle(
+    "direction",
+    turning >= 0 || aiming || !!formationHint,
+  );
   if (!paused && turning >= 0) {
     el("hint").hidden = false;
     el("hint").textContent = g.squads[turning].vehicle
@@ -1191,6 +1281,10 @@ function frame(now: number) {
         : notice;
   }
   if (guide) el("hint").textContent = guide;
+  if (formationHint) {
+    el("hint").hidden = false;
+    el("hint").textContent = formationHint;
+  }
   const updated = profiling ? performance.now() : 0;
   const observers = g.side(g.player);
   const wrecks = g.squads.filter(
