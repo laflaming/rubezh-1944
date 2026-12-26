@@ -51,7 +51,7 @@ export function village() {
       [7, 10, 6, 0.6],
       [-6, 18, 7, 0.6],
       [17, 8, 4, 0.6],
-      [3, 23, 6, 0.6],
+      [5, 23, 6, 0.6],
       [-18, 13, 5, 0.6],
       [17, 24, 0.6, 7],
     ])
@@ -202,7 +202,10 @@ export function path(a: Point, b: Point, blocks: Block[], r = 0.32) {
     const { p, g } = open.splice(idx, 1)[0];
     if (g > cost.get(key(p))!) continue;
     if (dist(p, b) < dist(best, b)) best = p;
-    if (dist(best, b) < 0.72 || (g > dist(a, b) + 22 && dist(best, b) < 6))
+    if (
+      dist(best, b) < 0.72 ||
+      (r < 1 && g > dist(a, b) + 22 && dist(best, b) < 6)
+    )
       break;
     for (let x = -1; x <= 1; x++)
       for (let z = -1; z <= 1; z++) {

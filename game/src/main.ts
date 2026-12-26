@@ -210,11 +210,10 @@ function show() {
     resetTracks();
     blocks = village();
     until = 0;
-    if (mapRevision) {
-      rebuild(blocks);
-      invalidate();
-      mapRevision = 0;
-    }
+    // Older saves can have different wall positions even with no damage.
+    rebuild(blocks);
+    invalidate();
+    mapRevision = 0;
     g = new Battle(
       blocks,
       (el("side") as HTMLSelectElement).selectedIndex,
