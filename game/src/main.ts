@@ -1,3 +1,4 @@
+import { sight } from "./sight";
 import { faceHull } from "./armor";
 import { available, controlGroups } from "./groups";
 import { debrief } from "./debrief";
@@ -81,6 +82,8 @@ function auto() {
     });
 }
 function show() {
+  aimPoint = undefined;
+  aiming = false;
   turning = -1;
   targeting = false;
   dirty = true;
@@ -579,6 +582,7 @@ function update() {
     "Tap to order　·　Drag to pan　·　Pinch and twist to zoom and rotate",
   );
 }
+let aimPoint: Point | undefined;
 let reverse = false,
   aiming = false,
   notice = "",
@@ -643,6 +647,7 @@ el("repair").onclick = () => {
   targeting = false;
   const s = g.squads[selected[0]];
   if (paused || !s?.vehicle) return;
+  aiming = false;
   if (g.supply && !s.vehicle.repair) {
     const err = request(g, g.player, "repair", s);
     if (err) {
@@ -663,7 +668,7 @@ el("reverse").onclick = () => {
   aiming = false;
   reverse = !reverse;
 };
-controls((x, y) => {
+function tapTerrain(x: number, y: number) {
   if (paused) return;
   if (turning >= 0) {
     const unit = g.squads[turning];
@@ -712,7 +717,10 @@ controls((x, y) => {
     aiming = false;
     if (bombard(tank, ground(x, y), blocks)) mark = tank.vehicle!.aim;
     else {
-      notice = L("Вне дальности орудия", "Target out of range");
+      notice = L(
+        "Цель вне допустимой дальности",
+        "Target outside firing range",
+      );
       until = g.time + 2;
     }
     return;
@@ -796,7 +804,25 @@ controls((x, y) => {
     }
   }
   reverse = aiming = false;
-});
+}
+controls(
+  tapTerrain,
+  (x, y) => {
+    if (
+      paused ||
+      selected.length !== 1 ||
+      !g.squads[selected[0]]?.vehicle ||
+      (!aiming && turning !== selected[0])
+    )
+      return false;
+    const p = ground(x, y);
+    aimPoint = pt(p.x, p.z);
+    return true;
+  },
+  () => {
+    aimPoint = undefined;
+  },
+);
 el("house").onclick = () => {
   turning = -1;
   const t = g.squads[selected[0]];
@@ -897,7 +923,8 @@ el("group").onclick = () => {
   }
 };
 el("stop").onclick = () => {
-  if (targeting || turning >= 0) {
+  if (targeting || aiming || turning >= 0) {
+    aiming = false;
     turning = -1;
     targeting = false;
     return;
@@ -1062,6 +1089,7 @@ function practice() {
 const profiling = new URLSearchParams(location.search).has("profile");
 const samples: number[][] = [];
 if (profiling) Object.assign(window, { frameCosts: samples });
+let firstFrame = true;
 function frame(now: number) {
   if (lost || (paused && !dirty)) {
     requestAnimationFrame(frame);
@@ -1102,7 +1130,16 @@ function frame(now: number) {
   update();
   command(g, selected, screen, paused);
   practice();
-  el("hint").classList.toggle("direction", turning >= 0);
+  const guide = sight(
+    !paused && selected.length === 1 && (aiming || turning === selected[0])
+      ? g.squads[selected[0]]
+      : undefined,
+    aiming,
+    aimPoint,
+    blocks,
+    screen,
+  );
+  el("hint").classList.toggle("direction", turning >= 0 || aiming);
   if (!paused && turning >= 0) {
     el("hint").hidden = false;
     el("hint").textContent = g.squads[turning].vehicle
@@ -1119,11 +1156,12 @@ function frame(now: number) {
           "Tap visible ground · Stop to cancel",
         )
       : aiming
-        ? L("Укажите цель · 3–", "Tap a target · 3–") +
+        ? L("Ведите прицел · 3–", "Drag to aim · 3–") +
           spec(g.player, g.squads[selected[0]]?.vehicle?.kind).range +
           L(" м", " m")
         : notice;
   }
+  if (guide) el("hint").textContent = guide;
   const updated = profiling ? performance.now() : 0;
   const observers = g.side(g.player);
   const wrecks = g.squads.filter(
@@ -1145,6 +1183,10 @@ function frame(now: number) {
   );
   const prepared = profiling ? performance.now() : 0;
   draw();
+  if (firstFrame) {
+    firstFrame = false;
+    window.dispatchEvent(new Event("game-ready"));
+  }
   if (profiling && !paused && samples.length < 1000)
     samples.push([
       simulated - begin,

@@ -45,7 +45,7 @@ export function impactPoint(from: Point, to: Point, blocks: Block[]) {
   }
   return pt(to.x, to.z);
 }
-export function bombard(s: Squad, p: Point, blocks: Block[]) {
+export function shotPlan(s: Squad, p: Point, blocks: Block[]) {
   const v = s.vehicle,
     m = s.men[0];
   if (
@@ -54,10 +54,22 @@ export function bombard(s: Squad, p: Point, blocks: Block[]) {
     !m.hp ||
     Math.max(Math.abs(p.x), Math.abs(p.z)) > 35
   )
-    return false;
-  const hit = impactPoint(m, p, blocks);
-  if (dist(m, hit) > spec(s.team, v.kind).range || dist(m, hit) < 3)
-    return false;
+    return;
+  const hit = impactPoint(m, p, blocks),
+    distance = dist(m, hit);
+  return {
+    hit,
+    distance,
+    blocked: dist(hit, p) > 0.01,
+    valid: distance >= 3 && distance <= spec(s.team, v.kind).range,
+  };
+}
+export function bombard(s: Squad, p: Point, blocks: Block[]) {
+  const v = s.vehicle,
+    m = s.men[0],
+    plan = shotPlan(s, p, blocks);
+  if (!v || !plan?.valid) return false;
+  const { hit } = plan;
   v.facing = undefined;
   v.aim = hit;
   v.repair = v.reverse = false;

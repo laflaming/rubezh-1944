@@ -1,16 +1,28 @@
 import { adjust, focus, ground, renderer, resize } from "./view";
-export function controls(tap: (x: number, y: number) => void) {
+export function controls(
+  tap: (x: number, y: number) => void,
+  preview: (x: number, y: number) => boolean,
+  clearPreview: () => void,
+) {
   let pts = new Map<number, PointerEvent>(),
-    drag = false;
+    drag = false,
+    tracking = false;
   const c = renderer.domElement;
   c.onpointerdown = (e) => {
     c.setPointerCapture(e.pointerId);
     pts.set(e.pointerId, e);
     drag = pts.size > 1;
+    if (drag) clearPreview();
+    tracking = !drag && preview(e.clientX, e.clientY);
   };
   c.onpointermove = (e) => {
     let a = pts.get(e.pointerId);
     if (!a) return;
+    if (tracking) {
+      preview(e.clientX, e.clientY);
+      pts.set(e.pointerId, e);
+      return;
+    }
     const other = [...pts.values()].find((v) => v !== a);
     if (other) {
       let dx = other.clientX,
@@ -30,10 +42,19 @@ export function controls(tap: (x: number, y: number) => void) {
     pts.set(e.pointerId, e);
   };
   c.onpointerup = (e) => {
-    if (!drag && pts.has(e.pointerId)) tap(e.clientX, e.clientY);
+    if (
+      !drag &&
+      pts.has(e.pointerId) &&
+      (!tracking || preview(e.clientX, e.clientY))
+    )
+      tap(e.clientX, e.clientY);
+    tracking = false;
+    clearPreview();
     pts.delete(e.pointerId);
   };
   c.onpointercancel = (e) => {
+    tracking = false;
+    clearPreview();
     pts.delete(e.pointerId);
     drag = true;
   };

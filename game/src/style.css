@@ -720,3 +720,45 @@ small {
 #maneuvers:has(#turn.hull) #bomb:not(.ride) {
   position: static;
 }
+#sight {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke: #9ff0ff;
+  color: #adffcb;
+}
+#sight .reach {
+  stroke-dasharray: 9 6;
+  opacity: 0.86;
+}
+#sight .minimum,
+#sight .blocked {
+  stroke: #ff9275;
+  stroke-dasharray: 3 5;
+}
+#sight .front {
+  stroke: #ffd288;
+  stroke-width: 3;
+}
+#sight .bearing {
+  stroke-width: 2.5;
+}
+#sight[data-state="invalid"] {
+  color: #ff8461;
+}
+#sight[data-state="blocked"] {
+  color: #ffd276;
+}
+#sight .ray,
+#sight .reticle {
+  stroke: currentColor;
+}
+#sight .reticle {
+  stroke-width: 2.5;
+}
