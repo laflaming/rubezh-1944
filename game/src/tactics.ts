@@ -1,3 +1,4 @@
+import { rememberFord } from "./fordMemory";
 import { armorSide } from "./armor";
 import { resetBounds } from "./cohesion";
 import { type Battle, cover } from "./combat";
@@ -189,5 +190,6 @@ export function guardFord(g: Battle, s: Squad, contacts: Squad[], ford: Point) {
     s.fordTask?.index !== index
   )
     s.fordTask = { index, until: g.time + 22 };
+  rememberFord(g, s, contacts);
   return true;
 }

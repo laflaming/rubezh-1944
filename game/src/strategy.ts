@@ -1,10 +1,11 @@
+import { defender, rememberFord } from "./fordMemory";
 import { relief } from "./relief";
 import { opening, openingGoal } from "./opening";
 import { operatorOf, face, withinArc } from "./support";
 import { resetBounds } from "./cohesion";
 import { defendHouse } from "./garrison";
 import { pickup, drop } from "./transport";
-import { spec, reinforcement, dangerRadius } from "./weapons";
+import { rocketRange, spec, reinforcement, dangerRadius } from "./weapons";
 import { react, guardFord } from "./tactics";
 import type { Battle } from "./combat";
 import { clear, dist, pt } from "./map";
@@ -121,6 +122,7 @@ export function strategy(g: Battle, t: number) {
   const covered = new Set<number>();
   for (const u of inf) {
     const task = u.fordTask;
+    if (task) rememberFord(g, u, contacts);
     if (
       task &&
       (task.until <= g.time ||
@@ -281,6 +283,39 @@ export function strategy(g: Battle, t: number) {
       if (task.target != null) s.target = task.target;
       assigned.set(task.index, (assigned.get(task.index) ?? 0) + 1);
       continue;
+    }
+    // Keep an exposed ford from being vacated while a visible vehicle approaches.
+    if (
+      g.level &&
+      !s.vehicle &&
+      !s.mg &&
+      s.house == null &&
+      connected(map, t, t) &&
+      alive(s).length >= 3
+    ) {
+      const held = map.nodes.find(
+        (n, i) =>
+          (i === 2 || i === 4) &&
+          n.owner === t &&
+          dist(n, c) < 5.5 &&
+          defender(g, n, contacts),
+      );
+      if (held) {
+        const index = map.nodes.indexOf(held);
+        assigned.set(index, (assigned.get(index) ?? 0) + 1);
+        const threat = defender(g, held, contacts)!;
+        const leader = alive(s)[0];
+        if (
+          dist(leader, center(threat)) <= rocketRange &&
+          clear(leader, center(threat), g.blocks)
+        ) {
+          resetBounds(s);
+          for (const m of alive(s)) m.route = [];
+          s.goal = c;
+          s.target = threat.id;
+        } else go(pt(held.x, sign * 2.7));
+        continue;
+      }
     }
     const start = openingGoal(g, s);
     if (start) {

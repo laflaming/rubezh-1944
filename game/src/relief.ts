@@ -1,3 +1,4 @@
+import { defender, type LastSighting } from "./fordMemory";
 import type { Battle } from "./combat";
 import { clear, dist, pt } from "./map";
 import { alive, center, type Squad } from "./units";
@@ -5,7 +6,7 @@ import { connected } from "./supply";
 import { guardFord } from "./tactics";
 import { spec } from "./weapons";
 
-export type FordTask = { index: 2 | 4; until: number };
+export type FordTask = { index: 2 | 4; until: number; last?: LastSighting };
 
 export function relief(
   g: Battle,
@@ -41,12 +42,8 @@ export function relief(
   if (!caller) return;
   const index = caller.fordTask!.index,
     ford = map.nodes[index];
-  const threat = contacts.find(
-    (u) =>
-      u.vehicle &&
-      dist(center(u), ford) < spec(u.team, u.vehicle.kind).range &&
-      clear(center(u), ford, g.blocks),
-  );
+  const threat = defender(g, ford, contacts);
+  const uncertain = caller.fordTask!.last;
   if (car) {
     if (
       !["armor", "heavy", "destroyer"].includes(car.kind ?? "armor") ||
@@ -67,7 +64,7 @@ export function relief(
       }
       return { index, point: pt(ford.x, sign * 6), target: threat.id };
     }
-    return { index, point: pt(ford.x, sign * 1.5) };
+    return { index, point: pt(ford.x, sign * (uncertain ? 8 : 1.5)) };
   }
   if (threat) {
     // A newly spotted vehicle can interrupt a return already under way.
@@ -77,6 +74,7 @@ export function relief(
     }
     return { index };
   }
+  if (uncertain) return { index };
   if (s.stress > 0.55) return { index };
   return { index, point: pt(ford.x, sign * 1.1) };
 }

@@ -3,9 +3,13 @@ import { village, pt, dist } from "../src/map";
 import { strategy } from "../src/strategy";
 import { order, alive, center } from "../src/units";
 const n = Number(process.argv[2] ?? 8);
+const active = process.argv.includes("--active");
+const seconds = process.argv.includes("--long") ? 60 : 35;
+const offset = Number(process.argv[3]) || 0;
 for (const t of [0, 1])
   for (const z of [-6, -12]) {
     let survivors = 0,
+      losses = 0,
       captured = 0,
       held = 0,
       armor = 0,
@@ -19,7 +23,7 @@ for (const t of [0, 1])
         car = g.squads[5 - t],
         support = g.squads[4 + t],
         ford = g.supply!.nodes[t ? 2 : 4];
-      g.seed = seed * 104729;
+      g.seed = (seed + offset) * 104729;
       g.next = Infinity;
       g.time = 10;
       g.supply!.teams[t].opening = "flank";
@@ -32,9 +36,10 @@ for (const t of [0, 1])
       let back = false,
         again = false,
         taken = false;
-      for (let i = 0; i < 700 && g.winner < 0; i++) {
+      for (let i = 0; i < seconds * 20 && g.winner < 0; i++) {
         if (i % 50 === 0) {
           strategy(g, t);
+          if (active) strategy(g, 1 - t);
           if (seed === 1 && process.argv.includes("--trace"))
             console.error(
               t,
@@ -50,7 +55,9 @@ for (const t of [0, 1])
               car.men[0].hp,
             );
         }
+        const before = alive(s).length;
         g.step();
+        losses += before - alive(s).length;
         if (
           s.regroupUntil > g.time &&
           alive(s).length &&
@@ -74,6 +81,7 @@ for (const t of [0, 1])
         z,
         n,
         survivors,
+        losses,
         captured,
         held,
         armor,
