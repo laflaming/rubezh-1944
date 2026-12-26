@@ -299,9 +299,28 @@ export function strategy(g: Battle, t: number) {
         }
       }
     }
-    // Keep the starting vehicle on the same bank as the screen. For M10 a visible
-    // armoured threat, withdrawal or incoming shells already take priority.
-    if (coveringBridge && s.id === 4 + t && s.vehicle) {
+    // Infantry orders have already been assigned. A heavy tank can cover
+    // the bridge from the same bank without leading the opening assault.
+    if (
+      s.id === 4 + t &&
+      s.vehicle &&
+      (coveringBridge ||
+        (g.breakthrough &&
+          g.level &&
+          g.time < 8 &&
+          s.vehicle.kind === "heavy" &&
+          bank.opening === "bridge" &&
+          connected(map, t, t) &&
+          inf.some(
+            (u) =>
+              u.house == null &&
+              u.boarding == null &&
+              !u.mg &&
+              u.stress <= 0.45 &&
+              alive(u).length >= 3 &&
+              dist(u.goal, map.nodes[3]) < 7,
+          )))
+    ) {
       go(pt(-sign * 2, sign * 10));
       continue;
     }

@@ -4,10 +4,18 @@ import { strategy } from "../src/strategy";
 import { connected } from "../src/supply";
 import { center, alive } from "../src/units";
 const n = Number(process.argv[2] ?? 12);
-for (const [us, de] of [
-  ["flank", "screen"],
-  ["bridge", "bridge"],
-] as const) {
+const compareScreen = process.argv.includes("--screen");
+const pairs = compareScreen
+  ? ([
+      ["screen", "bridge"],
+      ["screen", "screen"],
+      ["flank", "bridge"],
+    ] as const)
+  : ([
+      ["flank", "screen"],
+      ["bridge", "bridge"],
+    ] as const);
+for (const [us, de] of pairs) {
   for (const base of [740011, 1839041]) {
     for (let i = 0; i < n; i++) {
       const first = i % 2,
@@ -41,6 +49,7 @@ for (const [us, de] of [
           if (process.argv.includes("--trace") && !i && base === 740011)
             console.error(
               us,
+              de,
               Math.round(g.time),
               map.nodes
                 .slice(2)

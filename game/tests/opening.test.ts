@@ -162,3 +162,45 @@ for (const t of [0, 1]) {
     },
   );
 }
+test("Heavy tank covers a bridge push from its own bank for the first eight seconds", () => {
+  const g = game(),
+    car = g.squads[5];
+  g.supply!.teams[1].opening = "bridge";
+  strategy(g, 1);
+  assert.deepEqual(car.goal, { x: 2, z: -10 });
+  assert.ok(car.men[0].route.length);
+  assert.ok(car.men[0].route.every((p) => p.z < 0));
+  g.time = 8;
+  strategy(g, 1);
+  assert.notDeepEqual(car.goal, { x: 2, z: -10 });
+});
+for (const reason of ["stress", "loss", "supply", "fire", "medium", "rookie"]) {
+  test("Bridge support gives way to " + reason, () => {
+    const g = game(),
+      car = g.squads[5];
+    g.supply!.teams[1].opening = "bridge";
+    if (reason === "stress")
+      for (const s of g.squads.slice(2, 4)) s.stress = 0.6;
+    // Isolate attrition from immediate replenishment at the depot.
+    if (reason === "loss") g.supply!.teams[1].men = 0;
+    if (reason === "loss")
+      for (const s of g.squads.slice(2, 4))
+        s.men.slice(2).forEach((m) => (m.hp = 0));
+    if (reason === "supply") g.supply!.nodes[1].contested = true;
+    if (reason === "medium") car.vehicle!.kind = "armor";
+    if (reason === "rookie") g.level = 0;
+    if (reason === "fire") {
+      const from = { x: car.men[0].x, z: car.men[0].z };
+      g.shells.push({
+        from,
+        to: from,
+        team: 0,
+        kind: "barrage",
+        age: 1,
+        duration: 4,
+      });
+    }
+    strategy(g, 1);
+    assert.notDeepEqual(car.goal, { x: 2, z: -10 });
+  });
+}
