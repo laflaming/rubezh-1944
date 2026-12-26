@@ -85,7 +85,13 @@ export function center(s: Squad) {
       )
     : s.goal;
 }
-export function order(s: Squad, p: Point, blocks: Block[], bounds = false) {
+export function order(
+  s: Squad,
+  p: Point,
+  blocks: Block[],
+  bounds = false,
+  reserved: Point[] = [],
+) {
   if (s.carrier != null) return;
   if (s.mg) {
     pack(s);
@@ -105,15 +111,19 @@ export function order(s: Squad, p: Point, blocks: Block[], bounds = false) {
     s.men[0].route = path(s.men[0], p, blocks, hullRadius(s.vehicle.kind));
     return;
   }
-  for (const { m, dest } of formation(s, p, blocks))
+  for (const { m, dest } of formation(s, p, blocks, reserved))
     m.route = path(m, dest, blocks);
 }
-export function formation(s: Squad, p: Point, blocks: Block[]) {
+export function formation(
+  s: Squad,
+  p: Point,
+  blocks: Block[],
+  reserved: Point[] = [],
+) {
   const wall = blocks.find(
     (b) => b.hp > 0 && b.kind == "wall" && dist(p, b) < 3.8,
   );
-  let from = center(s);
-  const reserved: Point[] = [];
+  const from = center(s);
   return alive(s).map((m, i) => {
     let dest = pt(
       p.x + (s.team ? -1 : 1) * ((i % 3) - 1) * 1.3,
@@ -121,11 +131,20 @@ export function formation(s: Squad, p: Point, blocks: Block[]) {
         (s.team ? -1 : 1) * Math.floor(i / 3) * (s.stance === 2 ? 2.45 : 1.45),
     );
     if (wall) {
-      let t = i - (s.mg ? 1 : 2);
-      dest =
-        wall.w > wall.d
-          ? pt(wall.x + t, wall.z + (from.z > wall.z ? 1 : -1))
-          : pt(wall.x + (from.x > wall.x ? 1 : -1), wall.z + t);
+      const t = i - (s.mg ? 1 : 2),
+        horizontal = wall.w > wall.d;
+      const sign =
+        (horizontal ? from.z - wall.z : from.x - wall.x) > 0 ? 1 : -1;
+      dest = horizontal
+        ? pt(wall.x + t, wall.z + sign)
+        : pt(wall.x + sign, wall.z + t);
+      // Prefer another rank on the approach side over a slot beyond the wall.
+      for (let rank = 0; rank < 6; rank++) {
+        if (!reserved.some((q) => dist(q, dest) < 0.95)) break;
+        dest = horizontal
+          ? pt(dest.x, dest.z + sign)
+          : pt(dest.x + sign, dest.z);
+      }
     }
     dest = slot(dest, blocks, reserved);
     reserved.push(dest);

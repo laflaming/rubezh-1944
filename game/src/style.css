@@ -803,3 +803,9 @@ small {
   background: #ffb746;
   border-color: #fff3af;
 }
+#slotsPreview.multiple i {
+  width: 7px;
+  height: 7px;
+  border-width: 1px;
+  box-shadow: 0 0 0 1px #0b181bc9;
+}

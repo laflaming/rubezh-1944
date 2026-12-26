@@ -1,4 +1,4 @@
-import { placement, protectionAt } from "./coverPlan";
+import { placement, protectionAt, canPlace, moveGroup } from "./coverPlan";
 import { observe, reportBook, lifetime } from "./recon";
 import { sight } from "./sight";
 import { faceHull } from "./armor";
@@ -606,14 +606,19 @@ function update() {
   );
 }
 let aimPoint: Point | undefined;
-let placing: { s: Squad; p: Point } | undefined;
+let placing: { squads: Squad[]; p: Point } | undefined;
+function sameSelection(squads: Squad[]) {
+  return (
+    selected.length === squads.length &&
+    squads.every((s, i) => g.squads[selected[i]] === s)
+  );
+}
 function showPlacement() {
   const layer = el("slotsPreview");
   if (
     !placing ||
     paused ||
-    placing.s.id !== selected[0] ||
-    selected.length !== 1 ||
+    !sameSelection(placing.squads) ||
     targeting ||
     turning >= 0
   ) {
@@ -622,13 +627,14 @@ function showPlacement() {
     return;
   }
   const enemies = shown.filter((s) => s.team !== g.player).flatMap(alive);
-  const plan = placement(placing.s, placing.p, blocks, enemies);
+  layer.classList.toggle("multiple", placing.squads.length > 1);
+  const plan = placement(placing.squads, placing.p, blocks, enemies);
   markup(
     layer,
     plan
-      ?.map(({ dest, quality }) => {
+      ?.map(({ dest, quality, squad }) => {
         const p = screen(dest, 0.15);
-        return `<i class="${quality >= 0.5 ? "hard" : quality ? "light" : "open"}" style="left:${Math.round(p.x)}px;top:${Math.round(p.z)}px"></i>`;
+        return `<i data-unit="${squad}" class="${quality >= 0.5 ? "hard" : quality ? "light" : "open"}" style="left:${Math.round(p.x)}px;top:${Math.round(p.z)}px"></i>`;
       })
       .join("") ?? "",
   );
@@ -748,9 +754,9 @@ function unitAt(x: number, y: number) {
 }
 function tapTerrain(x: number, y: number) {
   if (placing) {
-    const { s, p } = placing;
-    if (!paused && s.id === selected[0] && placement(s, p, blocks, [])) {
-      order(s, p, blocks, s.byRush);
+    const { squads, p } = placing;
+    if (!paused && sameSelection(squads) && placement(squads, p, blocks, [])) {
+      moveGroup(squads, p, blocks);
       mark = p;
       until = 0;
     }
@@ -829,6 +835,15 @@ function tapTerrain(x: number, y: number) {
       return;
     }
   }
+  const squadGroup = selected.map((id) => g.squads[id]);
+  if (!s && selected.length > 1 && g.tutorial < 0 && canPlace(squadGroup)) {
+    mark = pt(p.x, p.z);
+    moveGroup(squadGroup, mark, blocks);
+    reverse = aiming = false;
+    until = 0;
+    return;
+  }
+  const reserved: Point[] = [];
   for (let [i, id] of selected.entries()) {
     let squad = g.squads[id];
     if (s) {
@@ -874,7 +889,7 @@ function tapTerrain(x: number, y: number) {
       }
       until = 0;
       mark = pt(p.x, p.z);
-      order(squad, pt(p.x + 3 * i, p.z), blocks, squad.byRush);
+      order(squad, pt(p.x + 3 * i, p.z), blocks, squad.byRush, reserved);
       if (squad.vehicle) squad.vehicle.reverse = reverse;
     }
   }
@@ -884,13 +899,7 @@ controls(
   tapTerrain,
   (x, y) => {
     if (placing) {
-      if (
-        paused ||
-        placing.s.id !== selected[0] ||
-        selected.length !== 1 ||
-        targeting ||
-        turning >= 0
-      )
+      if (paused || !sameSelection(placing.squads) || targeting || turning >= 0)
         return false;
       const p = ground(x, y);
       placing.p = pt(p.x, p.z);
@@ -912,25 +921,20 @@ controls(
     placing = undefined;
   },
   (x, y) => {
-    const s = g.squads[selected[0]];
+    const squads = selected.map((id) => g.squads[id]);
     if (
       paused ||
       g.tutorial >= 0 ||
       targeting ||
       turning >= 0 ||
-      group ||
-      selected.length !== 1 ||
-      !s ||
-      s.vehicle ||
-      s.house != null ||
-      s.boarding != null ||
+      !canPlace(squads) ||
       unitAt(x, y)
     )
       return false;
     const p = ground(x, y);
     if (blocks.some((b) => b.hp > 0 && b.kind === "house" && inside(p, b)))
       return false;
-    placing = { s, p: pt(p.x, p.z) };
+    placing = { squads, p: pt(p.x, p.z) };
     return true;
   },
 );
