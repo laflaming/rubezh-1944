@@ -1,3 +1,4 @@
+import { linkCount, linkPose, pitch, treadTravel } from "./treads";
 import { graspTime, liftTime } from "./retrieve";
 import { gunPose } from "./carry";
 import { bipodFoot } from "./bipod";
@@ -58,7 +59,24 @@ function part(
   local.scale.set(w, h, d);
   local.rotation.set(rx, 0, rz);
   local.updateMatrix();
-  const mesh = batches[i];
+  let mesh = batches[i];
+  // Long battles can leave many wrecks on screen alongside fresh armour.
+  if (mesh.count === mesh.instanceMatrix.count) {
+    const grown = new T.InstancedMesh(
+      mesh.geometry,
+      mesh.material,
+      mesh.count * 2,
+    );
+    grown.frustumCulled = false;
+    grown.instanceMatrix.array.set(mesh.instanceMatrix.array);
+    grown.setColorAt(0, color);
+    grown.instanceColor!.array.set(mesh.instanceColor!.array);
+    grown.count = mesh.count;
+    scene.remove(mesh);
+    mesh.dispose();
+    scene.add(grown);
+    mesh = batches[i] = grown;
+  }
   mesh.setMatrixAt(
     mesh.count,
     matrix.multiplyMatrices(root.matrix, local.matrix),
@@ -763,18 +781,38 @@ function drawTank(s: Squad, selected: boolean) {
   part(0, paint, 0, 1.13, 2.14, 2.48, 0.94, 0.35, -0.62);
   for (let k of [-1, 1]) {
     let side = k * 1.19;
+    const run = treadTravel(m.phase, m.angle, k, root.scale.x, root.scale.z);
+    const close = !distant && zoom < 31;
     for (let h of [0.08, 0.94]) part(0, rubber, side, h, 0, 0.54, 0.15, 4.5);
     let count = s.team ? 8 : 6;
     for (let i = 0; i < count; i++) {
       const a = -1.69 + (3.38 * i) / (count - 1);
       const w = tiger ? 0.79 : s.team ? 0.48 : 0.64;
       if (tiger) side = k * (i % 2 ? 1.25 : 1.13);
-      part(2, rubber, side, 0.43, a, w, 0.5, w, 0, Math.PI / 2);
+      const spin = (run * 2) / w;
+      const hubY =
+        0.43 + Math.min(0.03, m.walk * 0.006) * Math.sin(3 * run + 4 * a);
+      part(2, rubber, side, hubY, a, w, 0.5, w, 0, Math.PI / 2);
+      if (close) {
+        for (const sign of [-1, 1]) {
+          part(
+            0,
+            steel,
+            side + k * 0.292,
+            hubY + sign * w * 0.26 * Math.cos(spin),
+            a + sign * w * 0.26 * Math.sin(spin),
+            0.04,
+            0.066,
+            0.066,
+            spin,
+          );
+        }
+      }
       part(
         2,
         paint,
         side + k * 0.26,
-        0.43,
+        hubY,
         a,
         w * 0.76,
         0.05,
@@ -786,7 +824,7 @@ function drawTank(s: Squad, selected: boolean) {
         2,
         steel,
         side + k * 0.29,
-        0.43,
+        hubY,
         a,
         0.19,
         0.06,
@@ -810,11 +848,24 @@ function drawTank(s: Squad, selected: boolean) {
         Math.PI / 2,
       );
     }
-    if (!distant)
-      for (let i = 0; i < 20; i++) {
-        let a = i * 0.22 + (((m.phase % 0.22) + 0.22) % 0.22) - 2.2;
-        part(0, steel, side, 0.16, a, 0.59, 0.18, 0.132);
+    side = k * 1.19;
+    if (close) {
+      for (let i = 0; i < linkCount; i++) {
+        const link = linkPose(i * pitch + run);
+        const damaged = v.tracks && k === 1 && i % 10 === 0;
+        part(
+          0,
+          damaged ? 0x673f27 : i % 3 === 0 ? 0x4b4940 : steel,
+          side,
+          link.y,
+          link.z,
+          0.606,
+          0.108,
+          pitch * 0.86,
+          link.angle,
+        );
       }
+    }
     part(0, paint, side, 1.08, 0, 0.66, 0.12, 5.04);
     part(1, 0xd4c099, k * 0.93, 1.43, 2.18, 0.21, 0.21, 0.16);
     part(0, steel, k * 0.97, 1.64, -1.85, 0.42, 0.3, 0.59);
@@ -830,7 +881,44 @@ function drawTank(s: Squad, selected: boolean) {
   }
   for (let i = 0; i < 8; i++)
     part(0, steel, 0, 1.58, -1.19 - i * 0.14, 1.44, 0.045, 0.076);
-  if (m.hp < 70) part(1, 0x19191a, -0.62, 1.63, -1.52, 0.84, 0.15, 0.8);
+  if (!distant && zoom < 31) {
+    const edge = dead ? steel : s.team ? 0xb5a076 : 0x727952;
+    for (const k of [-1, 1]) {
+      // Driver hatches, vision blocks and armoured lamp guards.
+      part(2, steel, k * 0.59, 1.58, 1.54, 0.64, 0.06, 0.65);
+      part(2, paint, k * 0.59, 1.64, 1.54, 0.59, 0.08, 0.61);
+      part(0, edge, k * 0.59, 1.72, 1.66, 0.25, 0.12, 0.15);
+      part(0, rubber, k * 0.59, 1.73, 1.742, 0.18, 0.052, 0.025);
+      part(0, steel, k * 0.93, 1.55, 2.18, 0.34, 0.043, 0.24);
+      part(0, steel, k * 1.36, 1.16, -0.54, 0.25, 0.08, 1.5);
+      for (const z of [-1.12, -0.07])
+        part(0, edge, k * 1.36, 1.23, z, 0.29, 0.066, 0.087);
+      if (tiger) {
+        part(2, steel, k * 0.45, 1.63, -1.7, 0.78, 0.1, 0.78);
+        part(2, paint, k * 0.45, 1.69, -1.7, 0.32, 0.08, 0.32);
+        for (let i = 0; i < 5; i++)
+          part(0, edge, k * 0.45, 1.69, -1.94 + i * 0.12, 0.58, 0.04, 0.039);
+      }
+    }
+    if (!s.team) {
+      part(2, 0x676044, 0.03, 1.76, -2.09, 0.39, 1.51, 0.39, 0, Math.PI / 2);
+      for (const k of [-1, 1])
+        part(
+          2,
+          0x403a2e,
+          0.45 * k,
+          1.76,
+          -2.09,
+          0.43,
+          0.075,
+          0.43,
+          0,
+          Math.PI / 2,
+        );
+    }
+  }
+  if (v.engine || m.hp < 70)
+    part(1, 0x19191a, -0.62, 1.63, -1.52, 0.84, 0.15, 0.8);
   root.rotation.y = v.turret;
   root.rotation.x =
     -slope(Math.sin(v.turret), Math.cos(v.turret)) + (dead ? 0.18 : 0);
@@ -876,6 +964,52 @@ function drawTank(s: Squad, selected: boolean) {
     part(2, steel, -0.45, 2.44, -0.15, 0.57, 0.08, 0.57);
     part(2, steel, -0.79, 3.01, -0.73, 0.026, 1.8, 0.026);
     part(0, steel, 0, 2.01, 1.02, 0.97, 0.6, 0.32);
+  }
+  if (!distant && zoom < 31) {
+    if (!m10) {
+      const top = tiger ? 2.82 : 2.64,
+        z = tiger ? -0.42 : -0.31;
+      part(0, steel, 0.48, top, z, 0.24, 0.078, 0.073);
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        part(
+          2,
+          paint,
+          0.48 + 0.338 * Math.cos(a),
+          top - 0.146,
+          z + 0.338 * Math.sin(a),
+          0.092,
+          0.147,
+          0.092,
+        );
+      }
+    } else {
+      for (const k of [-1, 1]) {
+        part(0, steel, k * 0.79, 2.29, -0.47, 0.15, 0.19, 0.66);
+        for (let i = 0; i < 4; i++)
+          part(
+            2,
+            0xb09255,
+            k * 0.79,
+            2.4,
+            -0.68 + i * 0.137,
+            0.085,
+            0.12,
+            0.085,
+          );
+      }
+    }
+    part(
+      2,
+      v.gun ? rubber : steel,
+      0,
+      2,
+      1.39 - v.recoil,
+      0.29,
+      0.55,
+      0.29,
+      Math.PI / 2,
+    );
   }
   let len = tiger ? 3.72 : m10 ? 3.68 : s.team ? 3.24 : 2.76;
   part(2, paint, 0, 2, 1 + len / 2 - v.recoil, 0.18, len, 0.18, Math.PI / 2);

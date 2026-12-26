@@ -108,7 +108,10 @@ export function strategy(g: Battle, t: number) {
     }
     const rider = inf.find(
       (u) =>
-        dist(center(u), c) < 11 && dist(c, bases[t]) < 10 && u.boarding == null,
+        dist(center(u), c) < 11 &&
+        dist(c, bases[t]) < 10 &&
+        u.boarding == null &&
+        (!g.level || alive(u).length > (u.mg ? 1 : 2)),
     );
     if (
       rider &&
@@ -192,6 +195,21 @@ export function strategy(g: Battle, t: number) {
         request(g, t, "replace", s);
       if (s.vehicle && s.men[0].hp < 64) request(g, t, "repair", s);
     }
+    // A cut supply line or empty manpower pool must not send survivors
+    // straight back to the ford while they are waiting for replacements.
+    const depleted = !s.vehicle && alive(s).length <= (s.mg ? 1 : 2);
+    if (
+      g.level &&
+      own.length > 1 &&
+      depleted &&
+      s.house == null &&
+      supplied(map, t, c)
+    ) {
+      resetBounds(s);
+      for (const m of alive(s)) m.route = [];
+      s.goal = c;
+      continue;
+    }
     if (s.vehicle?.repair) continue;
     if (
       g.level &&
@@ -203,9 +221,10 @@ export function strategy(g: Battle, t: number) {
     if (
       g.level &&
       own.length > 1 &&
-      (s.vehicle ? s.men[0].hp < 32 : alive(s).length <= (s.mg ? 1 : 2)) &&
-      !supplied(map, t, c) &&
-      (s.vehicle ? bank.fuel >= 12 : bank.men >= 19)
+      (s.vehicle
+        ? s.men[0].hp < 32 && bank.fuel >= costs.repair.fuel
+        : depleted) &&
+      !supplied(map, t, c)
     ) {
       go(
         map.nodes[t].owner === t && !map.nodes[t].contested

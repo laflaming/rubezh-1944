@@ -99,3 +99,48 @@ test("A deadline, lost depot, casualties or capture releases the reserve", () =>
     assert.equal(s.fordTask, undefined, why);
   }
 });
+for (const t of [0, 1]) {
+  test(
+    "A depleted ford squad retreats without manpower and reroutes on depot loss " +
+      t,
+    () => {
+      const { g, s, sign } = setup(t);
+      const map = g.supply!,
+        depot = map.nodes[t],
+        bank = map.teams[t];
+      bank.men = 0;
+      s.men.slice(2).forEach((m) => (m.hp = 0));
+      strategy(g, t);
+      assert.ok(dist(s.goal, depot) < 0.1);
+      assert.equal(s.fordTask, undefined);
+      depot.contested = true;
+      strategy(g, t);
+      assert.ok(dist(s.goal, pt(0, 30 * sign)) < 0.1);
+      assert.ok(s.men[0].route.length);
+      for (const m of s.men.slice(0, 2)) Object.assign(m, pt(0, 29 * sign));
+      strategy(g, t);
+      assert.ok(s.men.slice(0, 2).every((m) => !m.route.length));
+      assert.equal(bank.replaced, 0);
+      bank.men = 19;
+      strategy(g, t);
+      assert.equal(bank.replaced, 1);
+      assert.equal(s.men.filter((m) => m.hp > 0).length, 3);
+    },
+  );
+  test("Nearby artillery overrides waiting for replacements " + t, () => {
+    const { g, s, sign } = setup(t);
+    g.supply!.teams[t].men = 0;
+    s.men.slice(2).forEach((m) => (m.hp = 0));
+    for (const m of s.men.slice(0, 2)) Object.assign(m, pt(0, 29 * sign));
+    g.shells.push({
+      team: 1 - t,
+      duration: 3,
+      to: pt(0, 29 * sign),
+      kind: "barrage",
+      age: 1,
+      from: pt(0, 30 * sign),
+    });
+    strategy(g, t);
+    assert.ok(dist(s.goal, pt(0, 30 * sign)) > 8);
+  });
+}
