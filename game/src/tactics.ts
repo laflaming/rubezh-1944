@@ -179,5 +179,15 @@ export function guardFord(g: Battle, s: Squad, contacts: Squad[], ford: Point) {
   if (!best) return false;
   order(s, best, g.blocks);
   s.regroupUntil = g.time + 5;
+  const index = ford.x < 0 ? 2 : 4;
+  const hub = g.supply?.nodes[s.team];
+  if (
+    hub?.owner === s.team &&
+    !hub.contested &&
+    g.supply?.nodes[index].owner !== s.team &&
+    men.length >= 3 &&
+    s.fordTask?.index !== index
+  )
+    s.fordTask = { index, until: g.time + 22 };
   return true;
 }

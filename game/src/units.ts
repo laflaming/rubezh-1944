@@ -44,6 +44,8 @@ export function recruit(
     patrol: 0,
     holdUntil: 0,
     regroupUntil: 0,
+    fordAvoid: undefined as import("./relief").FordTask | undefined,
+    fordTask: undefined as import("./relief").FordTask | undefined,
     nextHold: 0,
     men: Array.from({ length: mg ? 3 : 5 }, (_, i) => ({
       x: x + (team ? -1 : 1) * ((i % 3) - 1) * 1.35,

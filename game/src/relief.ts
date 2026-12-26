@@ -1,0 +1,82 @@
+import type { Battle } from "./combat";
+import { clear, dist, pt } from "./map";
+import { alive, center, type Squad } from "./units";
+import { connected } from "./supply";
+import { guardFord } from "./tactics";
+import { spec } from "./weapons";
+
+export type FordTask = { index: 2 | 4; until: number };
+
+export function relief(
+  g: Battle,
+  s: Squad,
+  inf: Squad[],
+  contacts: Squad[],
+  covered: Set<number>,
+) {
+  const map = g.supply!,
+    t = s.team,
+    sign = t ? -1 : 1;
+  if (!g.level || !connected(map, t, t)) return;
+  if (!s.vehicle && !s.fordTask) return;
+  const eligible = (u: Squad) =>
+    u.fordTask &&
+    u.fordTask.until > g.time &&
+    u.house == null &&
+    u.boarding == null &&
+    alive(u).length >= 3 &&
+    map.nodes[u.fordTask.index].owner !== t;
+  const car = s.vehicle;
+  const caller = car
+    ? inf
+        .filter((u) => eligible(u) && !covered.has(u.fordTask!.index))
+        .sort(
+          (a, b) =>
+            dist(center(s), map.nodes[a.fordTask!.index]) -
+            dist(center(s), map.nodes[b.fordTask!.index]),
+        )[0]
+    : eligible(s)
+      ? s
+      : undefined;
+  if (!caller) return;
+  const index = caller.fordTask!.index,
+    ford = map.nodes[index];
+  const threat = contacts.find(
+    (u) =>
+      u.vehicle &&
+      dist(center(u), ford) < spec(u.team, u.vehicle.kind).range &&
+      clear(center(u), ford, g.blocks),
+  );
+  if (car) {
+    if (
+      !["armor", "heavy", "destroyer"].includes(car.kind ?? "armor") ||
+      s.men[0].hp < 45 ||
+      dist(center(s), ford) > 25
+    )
+      return;
+    covered.add(index);
+    if (threat) {
+      const p = center(threat);
+      if (
+        dist(p, center(s)) < spec(t, car.kind).range - 0.4 &&
+        clear(p, center(s), g.blocks)
+      ) {
+        s.men[0].route = [];
+        s.goal = center(s);
+        return { index, target: threat.id };
+      }
+      return { index, point: pt(ford.x, sign * 6), target: threat.id };
+    }
+    return { index, point: pt(ford.x, sign * 1.5) };
+  }
+  if (threat) {
+    // A newly spotted vehicle can interrupt a return already under way.
+    if (dist(s.goal, ford) < 5 && !guardFord(g, s, contacts, ford)) {
+      for (const m of alive(s)) m.route = [];
+      s.goal = center(s);
+    }
+    return { index };
+  }
+  if (s.stress > 0.55) return { index };
+  return { index, point: pt(ford.x, sign * 1.1) };
+}

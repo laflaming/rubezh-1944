@@ -1,3 +1,4 @@
+import { relief } from "./relief";
 import { opening, openingGoal } from "./opening";
 import { operatorOf, face, withinArc } from "./support";
 import { resetBounds } from "./cohesion";
@@ -115,6 +116,23 @@ export function strategy(g: Battle, t: number) {
     ) {
       car.goal = pt(map.nodes[2].owner !== t ? -23 : 23, sign * 5);
       car.holdUntil = g.time + 32;
+    }
+  }
+  const covered = new Set<number>();
+  for (const u of inf) {
+    const task = u.fordTask;
+    if (
+      task &&
+      (task.until <= g.time ||
+        map.nodes[task.index].owner === t ||
+        !connected(map, t, t) ||
+        u.boarding != null ||
+        u.house != null ||
+        alive(u).length < 3)
+    ) {
+      if (task.until <= g.time)
+        u.fordAvoid = { index: task.index, until: g.time + 10 };
+      u.fordTask = undefined;
     }
   }
   let coveringBridge = false;
@@ -256,7 +274,14 @@ export function strategy(g: Battle, t: number) {
       go(pt(-sign * 2, sign * 10));
       continue;
     }
-    if (g.time < s.regroupUntil) continue;
+    if (g.time < s.regroupUntil && connected(map, t, t)) continue;
+    const task = relief(g, s, inf, contacts, covered);
+    if (task) {
+      if (task.point) go(task.point);
+      if (task.target != null) s.target = task.target;
+      assigned.set(task.index, (assigned.get(task.index) ?? 0) + 1);
+      continue;
+    }
     const start = openingGoal(g, s);
     if (start) {
       if (start.index !== 3 && guardFord(g, s, contacts, start.point)) continue;
@@ -322,6 +347,7 @@ export function strategy(g: Battle, t: number) {
           value += g.level ? 20 : 0;
       }
       if (n.contested) value += 13;
+      if (s.fordAvoid?.index === i && s.fordAvoid.until > g.time) value -= 100;
       value -= dist(n, c) * 0.51;
       value -= (assigned.get(i) ?? 0) * (g.level ? 24 : 11);
       if (g.level === 2)
