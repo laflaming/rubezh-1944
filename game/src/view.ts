@@ -49,6 +49,21 @@ export function adjust(angle = 0, factor = 1) {
 export let detail = 1;
 export function resize(scale = 1, level = 1) {
   detail = level;
+  const filter = level <= 1 ? T.BasicShadowMap : T.PCFShadowMap;
+  if (renderer.shadowMap.type !== filter) {
+    renderer.shadowMap.type = filter;
+    // Three caches the shadow sampling code in each material's program.
+    const materials = new Set<T.Material>();
+    landscape.traverse((object) => {
+      if (object instanceof T.Mesh && object.receiveShadow)
+        for (const m of Array.isArray(object.material)
+          ? object.material
+          : [object.material])
+          materials.add(m);
+    });
+    for (const material of materials) material.needsUpdate = true;
+    invalidate();
+  }
   const side = [512, 1024, 1536, 2048][level];
   if (sun.shadow.mapSize.x !== side) {
     sun.shadow.map?.dispose();

@@ -35,7 +35,7 @@ const cached = sceneryCache((b) => {
   return current;
 });
 const meshes = new Map<T.BufferGeometry, T.InstancedMesh>();
-let scenery: ReturnType<typeof batch> | undefined;
+const grass = new T.OctahedronGeometry(0.55);
 
 function part(
   g: T.BufferGeometry,
@@ -301,7 +301,7 @@ function buildScenery() {
     if (Math.abs(x) < 3 || Math.abs(z) < 3) continue;
     let h = rand() * 0.32;
     part(
-      rock,
+      grass,
       i % 2 ? 0x827c3d : 0x65672e,
       x,
       height(x, z),
@@ -329,12 +329,6 @@ export function rebuild(blocks: Block[]) {
     }
   }
   for (const b of blocks) append(cached(b));
-  if (!scenery) {
-    current = batch();
-    buildScenery();
-    scenery = current;
-  }
-  append(scenery);
   for (const [geometry, m] of meshes) m.visible = batches.has(geometry);
   const updates: (() => boolean)[] = [];
   scene.userData.cutaway = () => {
@@ -478,7 +472,7 @@ export function terrain(blocks: Block[]) {
   let p = g.attributes.position;
   for (let i = 0; i < p.count; i++) p.setY(i, height(p.getX(i), p.getZ(i)));
   g.computeVertexNormals();
-  let m = new T.Mesh(g, new T.MeshStandardMaterial({ map }));
+  let m = new T.Mesh(g, new T.MeshLambertMaterial({ map }));
   const coarse = new T.PlaneGeometry(128, 128, 48, 48);
   coarse.rotateX(-Math.PI / 2);
   const q = coarse.attributes.position;
@@ -489,5 +483,19 @@ export function terrain(blocks: Block[]) {
   );
   m.receiveShadow = true;
   scene.add(m);
+  // These instances never change during a battle or when loading a save.
+  current = batch();
+  buildScenery();
+  for (const [geometry, parts] of current.parts) {
+    const fixed = new T.InstancedMesh(geometry, material, parts.length);
+    fixed.name = geometry === grass ? "grass" : "bridge";
+    fixed.castShadow = geometry !== grass;
+    fixed.receiveShadow = true;
+    parts.forEach((part, i) => {
+      fixed.setMatrixAt(i, part.matrix);
+      fixed.setColorAt(i, part.color);
+    });
+    props.add(fixed);
+  }
   rebuild(blocks);
 }
