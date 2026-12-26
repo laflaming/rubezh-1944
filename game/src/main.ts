@@ -11,7 +11,7 @@ let dirty = true,
 import { markup } from "./markup";
 import { L, language, english } from "./lang";
 import { displaySector } from "./sector";
-import { setupTime, face, supportGun } from "./support";
+import { operatorOf, gunReady, face, supportGun } from "./support";
 import { slots, save } from "./checkpoint";
 import { badges, beginMarkers, unitMarker, reserveHull } from "./markers";
 import { setupCommand, command } from "./command";
@@ -430,11 +430,13 @@ function update() {
               : s.mg
                 ? alive(s).length < 2
                   ? L("Один", "Solo")
-                  : s.setup >= setupTime
-                    ? L("Готов", "Ready")
-                    : s.setup > 0
-                      ? L("Установка", "Setup")
-                      : L("Перенос", "Packed")
+                  : s.beltTime > 0
+                    ? L("Лента ", "Belt ") + Math.ceil(s.beltTime)
+                    : gunReady(s)
+                      ? L("Готов", "Ready")
+                      : s.setup > 0
+                        ? L("Установка", "Setup")
+                        : L("Перенос", "Packed")
                 : s.bounding
                   ? L("Рывок", "Bound")
                   : s.morale < 0.38
@@ -710,7 +712,7 @@ controls((x, y) => {
       resetBounds(squad);
       squad.target = s.id;
       if (squad.mg && !s.vehicle && alive(squad).length >= 2) {
-        const gunner = alive(squad)[0];
+        const gunner = operatorOf(squad)!;
         const victim = alive(s).find(
           (m) => dist(gunner, m) < supportGun.range && clear(gunner, m, blocks),
         );

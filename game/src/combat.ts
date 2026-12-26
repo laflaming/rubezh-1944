@@ -1,4 +1,4 @@
-import { deploy, supportGun, withinArc } from "./support";
+import { deploy, beltDuration, supportGun, withinArc } from "./support";
 import { recover, accuracy } from "./cohesion";
 import { houses } from "./garrison";
 import { exposure, muzzleHeight, shotOrigin } from "./posture";
@@ -284,7 +284,7 @@ export class Battle {
             s.belt = gun.mag;
             s.burst = 0;
             m.reload = 2.6;
-            m.cool = 3.7;
+            s.beltTime = m.cool = beltDuration;
           }
           continue;
         }

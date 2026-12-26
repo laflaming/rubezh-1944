@@ -1,3 +1,4 @@
+import { pack, operatorOf } from "./support";
 import { L } from "./lang";
 import type { Battle } from "./combat";
 import { type Point, pt, dist, slot, free } from "./map";
@@ -265,6 +266,10 @@ export function request(
   if (a === "replace" && s) {
     const i = s.men.findIndex((m) => m.hp <= 0);
     const p = slot(center(s), g.blocks, g.squads.flatMap(alive));
+    if (s.mg && s.men[s.gunner]?.hp <= 0) {
+      pack(s);
+      s.gunner = s.men.indexOf(operatorOf(s)!);
+    }
     s.men[i] = {
       ...recruit(t, p.x, p.z, s.id).men[i],
       ...p,

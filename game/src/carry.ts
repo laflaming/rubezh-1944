@@ -1,5 +1,5 @@
 import type { Man } from "./units";
-import { setupTime } from "./support";
+import { setupTime, beltDuration } from "./support";
 
 const smooth = (v: number) => {
   const t = Math.max(0, Math.min(1, v));
@@ -7,7 +7,13 @@ const smooth = (v: number) => {
 };
 
 // Local coordinates follow the soldier. Blend to the shoulder before the legs open.
-export function gunPose(m: Man, setup: number, sy: number, sz: number) {
+export function gunPose(
+  m: Man,
+  setup: number,
+  sy: number,
+  sz: number,
+  beltTime = (m.reload * beltDuration) / 2.6,
+) {
   const stride = Math.min(1, m.walk / 2.6);
   const carry = m.port
     ? 0
@@ -18,8 +24,19 @@ export function gunPose(m: Man, setup: number, sy: number, sz: number) {
   const z = sz - 0.055 * carry - 0.027 * m.kick;
   const sin = Math.sin(lower),
     cos = Math.cos(lower);
-  const feed =
-    Math.sin(Math.PI * Math.min(1, Math.max(0, m.reload / 2.6))) * (1 - carry);
+  // Unlock, remove the empty box, lift the replacement and close the feed cover.
+  const phase = 1 - Math.max(0, Math.min(1, beltTime / beltDuration));
+  const ramp = (a: number, b: number) => smooth((phase - a) / (b - a));
+  const reach = (ramp(0, 0.15) - ramp(0.81, 1)) * (1 - carry);
+  const out = (ramp(0.18, 0.43) - ramp(0.49, 0.74)) * (1 - carry);
+  const lid = (ramp(0.04, 0.18) - ramp(0.74, 0.9)) * (1 - carry);
+  const box = {
+    x: -0.05 - 0.29 * out,
+    distance: 0.54 - 0.235 * out,
+    up: -0.09 - 0.093 * out,
+    fresh: phase >= 0.46 || beltTime <= 0,
+    lid,
+  };
   function point(distance: number, up = 0) {
     return {
       y: y - distance * sin + up * cos,
@@ -28,11 +45,16 @@ export function gunPose(m: Man, setup: number, sy: number, sz: number) {
   }
   function arm(side: number) {
     const right = side > 0;
-    const grip = point(
-      right ? 0.26 : 0.575 - 0.135 * feed,
-      right ? -0.105 : -0.063 - 0.095 * feed,
-    );
-    const hand = { x: right ? 0.11 : 0.04 - 0.135 * feed, ...grip };
+    const grip = right
+      ? point(0.26, -0.105)
+      : point(
+          0.575 + reach * (box.distance - 0.575),
+          -0.063 + reach * (box.up + 0.063),
+        );
+    const hand = {
+      x: right ? 0.11 : 0.04 + reach * (box.x - 0.135 - 0.04),
+      ...grip,
+    };
     // Two rigid segments, with the elbow pulled down and out to clear the chest.
     const dx = hand.x - side * 0.2,
       dy = hand.y - sy,
@@ -57,5 +79,5 @@ export function gunPose(m: Man, setup: number, sy: number, sz: number) {
     };
     return { hand, elbow };
   }
-  return { y, z, lower, point, arm };
+  return { y, z, lower, point, arm, box };
 }

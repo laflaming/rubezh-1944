@@ -2,7 +2,7 @@ import { camera } from "./view";
 import { Vector3 } from "three";
 import { height, type Block, type Point, dist } from "./map";
 import { type Squad, alive } from "./units";
-import { sectorEdge, setupTime } from "./support";
+import { operatorOf, sectorEdge, gunReady } from "./support";
 const layer = document.createElementNS("http://www.w3.org/2000/svg", "svg");
 layer.id = "fireArc";
 layer.innerHTML = '<path id="fan"/><path id="axis"/><path id="tip"/>';
@@ -19,9 +19,10 @@ export function displaySector(
 ) {
   if (!layer.parentElement) document.getElementById("hud")!.prepend(layer);
   const crew = s?.mg ? alive(s) : [],
-    m = crew[0];
+    m = s && operatorOf(s);
   if (
     !s ||
+    !m ||
     crew.length < 2 ||
     s.boarding != null ||
     crew.some((n) => n.route.length || n.walk > 0.2)
@@ -30,7 +31,7 @@ export function displaySector(
     return;
   }
   layer.style.display = "block";
-  layer.classList.toggle("ready", s.setup >= setupTime);
+  layer.classList.toggle("ready", gunReady(s));
   const key = [m.x, m.z, s.axis, m.port?.sign, revision].join();
   if (map !== blocks || key !== cached) {
     map = blocks;

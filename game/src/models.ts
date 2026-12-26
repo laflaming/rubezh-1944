@@ -127,7 +127,9 @@ export function models(squads: Squad[], selected: number[]) {
       const pitch = 0.14 + prone * 1.14 + 0.17 * Math.abs(step);
       const sy = hip + 0.5 * Math.cos(pitch),
         sz = back + 0.5 * Math.sin(pitch);
-      const gun = operator ? gunPose(m, s.setup, sy, sz) : undefined;
+      const gun = operator
+        ? gunPose(m, s.setup, sy, sz, s.beltTime)
+        : undefined;
       const lower = gun?.lower ?? (0.5 - 0.29 * prone) * loading,
         pull = gun ? 0 : 0.092 * m.kick;
       const weaponY = gun?.y ?? sy,
@@ -289,17 +291,52 @@ export function models(squads: Squad[], selected: number[]) {
           0.48,
           lower,
         );
+        const box = gun.box,
+          mount = gun.point(box.distance, box.up);
         part(
           0,
-          0x64633f,
-          -0.05,
-          gun.point(0.54, -0.09).y,
-          gun.point(0.54, -0.09).z,
+          box.fresh ? 0x64633f : 0x484731,
+          box.x,
+          mount.y,
+          mount.z,
           0.18,
           0.21,
           0.26,
           lower,
         );
+        if (!compact) {
+          const hinge = gun.point(0.66, 0.09),
+            angle = lower + box.lid * 1.12;
+          part(
+            0,
+            0x444942,
+            0.083,
+            hinge.y + 0.135 * Math.sin(angle),
+            hinge.z - 0.135 * Math.cos(angle),
+            0.155,
+            0.034,
+            0.27,
+            angle,
+          );
+          const rim = gun.point(box.distance, box.up + 0.103);
+          part(0, 0x383c28, box.x, rim.y, rim.z, 0.19, 0.026, 0.27, lower);
+          if (box.fresh) {
+            for (let i = 0; i < Math.min(4, s.belt); i++) {
+              const round = gun.point(box.distance, box.up + 0.13 + 0.013 * i);
+              part(
+                0,
+                0xb38b43,
+                box.x - 0.055 + 0.038 * i,
+                round.y,
+                round.z,
+                0.029,
+                0.03,
+                0.13,
+                lower,
+              );
+            }
+          }
+        }
         part(
           2,
           0x383a36,

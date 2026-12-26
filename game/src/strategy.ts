@@ -1,5 +1,5 @@
 import { opening, openingGoal } from "./opening";
-import { face, withinArc } from "./support";
+import { operatorOf, face, withinArc } from "./support";
 import { resetBounds } from "./cohesion";
 import { defendHouse } from "./garrison";
 import { pickup, drop } from "./transport";
@@ -202,7 +202,7 @@ export function strategy(g: Battle, t: number) {
       s.house == null &&
       alive(s).length >= 2
     ) {
-      const gunner = alive(s)[0];
+      const gunner = operatorOf(s)!;
       const enemy = contacts.find(
         (u) =>
           !u.vehicle &&

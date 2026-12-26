@@ -7,19 +7,25 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 await mkdir("reports", { recursive: true });
 const wk = process.argv.includes("--webkit");
+const belt = process.argv.includes("--belt");
 const game = new Battle(village(), 0, 1, Math.random, true, false);
 game.seed = 19440802;
 game.next = 999;
 const crew = recruit(0, 0, 15, 6, true);
 game.squads.push(crew);
-order(crew, pt(0, 5), game.blocks);
+if (belt) {
+  crew.setup = 1.6;
+  crew.men[0].pose = 2;
+  crew.men[0].cool = crew.beltTime = 3.7;
+  crew.men[0].reload = 2.6;
+} else order(crew, pt(0, 5), game.blocks);
 for (let i = 0; i < 10; i++) game.step();
-assert.ok(crew.men[0].walk > 1);
+if (!belt) assert.ok(crew.men[0].walk > 1);
 const save = snapshot(game, {
-  x: -0.55,
-  z: 13.3,
+  x: belt ? -1.35 : -0.55,
+  z: belt ? 14.3 : 13.3,
   zoom: 10,
-  yaw: -2.03,
+  yaw: belt ? 2.45 : -2.03,
   selected: [6],
   fog: new Uint8Array(9216),
 });
@@ -67,14 +73,26 @@ try {
   await p.clock.pauseAt(new Date("2026-03-01T00:02:00Z"));
   await p.locator("#manual").dispatchEvent("click");
   await p.clock.runFor(240);
-  assert.match(await p.innerText("#s6"), /Перенос/);
-  await p.screenshot({ path: "reports/carry" + Number(wk) + ".png" });
-  await p.locator("#stop").dispatchEvent("click");
-  for (let i = 0; i < 5; i++) await p.clock.fastForward(420);
+  if (belt) {
+    assert.match(await p.innerText("#s6"), /Лента/);
+    assert.equal(await p.locator("#fireArc.ready").count(), 0);
+    for (let i = 0; i < 3; i++) await p.clock.fastForward(350);
+    await p.screenshot({ path: "reports/belt" + Number(wk) + ".png" });
+    for (let i = 0; i < 6; i++) await p.clock.fastForward(400);
+    await p.clock.runFor(64);
+    assert.equal(await p.locator("#fireArc.ready").count(), 1);
+  } else {
+    assert.match(await p.innerText("#s6"), /Перенос/);
+    await p.screenshot({ path: "reports/carry" + Number(wk) + ".png" });
+    await p.locator("#stop").dispatchEvent("click");
+    for (let i = 0; i < 5; i++) await p.clock.fastForward(420);
+  }
   assert.match(await p.innerText("#s6"), /Готов/);
-  await p.screenshot({ path: "reports/ready" + Number(wk) + ".png" });
+  await p.screenshot({
+    path: (belt ? "reports/loaded" : "reports/ready") + Number(wk) + ".png",
+  });
   assert.deepEqual(errors, []);
-  console.log(b.browserType().name(), "carry OK");
+  console.log(b.browserType().name(), belt ? "belt OK" : "carry OK");
 } finally {
   await b.close();
 }

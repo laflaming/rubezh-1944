@@ -33,6 +33,7 @@ export function recruit(
     gunner: 0,
     setup: 0,
     belt: 24,
+    beltTime: 0,
     burst: 0,
     strength: mg ? 3 : 5,
     byRush: false,

@@ -27,6 +27,12 @@ export function restore(data: Save) {
     s.axis ??= s.men[s.gunner]?.angle ?? (s.team ? 0 : Math.PI);
     s.morale ??= 1;
     s.regroupUntil ??= 0;
+    // Legacy games stored the belt delay on the operator alone.
+    const operator = s.men[s.gunner];
+    s.beltTime ??=
+      s.mg && s.belt === 24 && operator?.reload > 0
+        ? Math.max(0, operator.cool)
+        : 0;
     s.strength ??= s.men.filter((m) => m.hp > 0).length;
     s.byRush ??= false;
     s.bounding ??= false;

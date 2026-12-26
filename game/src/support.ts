@@ -1,19 +1,30 @@
 import type { Squad, Man } from "./units";
 export const supportGun = { range: 23, damage: 15, mag: 24, delay: 1.75 };
-export const setupTime = 1.6;
+export const setupTime = 1.6,
+  beltDuration = 3.7;
+export function operatorOf(s: Squad) {
+  const current = s.men[s.gunner];
+  return current?.hp > 0 ? current : s.men.find((m) => m.hp > 0);
+}
+export function gunReady(s: Squad) {
+  return s.setup >= setupTime && s.beltTime <= 0 && s.men[s.gunner]?.hp > 0;
+}
 export function pack(s: Squad) {
   s.setup = 0;
   s.burst = 0;
 }
 export function deploy(s: Squad, dt: number): Man | undefined {
   if (!s.mg) return;
+  s.beltTime = Math.max(0, s.beltTime - dt);
   const crew = s.men.filter((m) => m.hp > 0);
-  const first = s.men.indexOf(crew[0]);
+  const operator = operatorOf(s);
+  const first = operator ? s.men.indexOf(operator) : -1;
   if (first !== s.gunner) {
     pack(s);
     s.gunner = first;
   }
   if (
+    !operator ||
     crew.length < 2 ||
     s.carrier != null ||
     s.boarding != null ||
@@ -24,14 +35,14 @@ export function deploy(s: Squad, dt: number): Man | undefined {
     return;
   }
   if (s.setup < setupTime) {
-    const m = crew[0],
+    const m = operator,
       delta = s.axis - m.angle;
     m.angle +=
       Math.atan2(Math.sin(delta), Math.cos(delta)) *
       Math.min(1, dt / Math.max(dt, setupTime - s.setup));
   }
   s.setup = Math.min(setupTime, s.setup + dt);
-  return s.setup >= setupTime ? crew[0] : undefined;
+  return gunReady(s) ? operator : undefined;
 }
 
 import { clear, dist, pt, type Block, type Point } from "./map";
@@ -46,8 +57,9 @@ export function withinArc(axis: number, m: Point, p: Point) {
 }
 export function face(s: Squad, p: Point) {
   const crew = s.men.filter((m) => m.hp > 0),
-    m = crew[0];
+    m = operatorOf(s);
   if (
+    !m ||
     !s.mg ||
     crew.length < 2 ||
     s.carrier != null ||
