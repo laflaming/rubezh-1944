@@ -1,3 +1,5 @@
+import { vehicleShadows } from "./contactShadow";
+import { runningGear } from "./suspension";
 import { linkCount, linkPose, pitch, treadTravel } from "./treads";
 import { graspTime, liftTime } from "./retrieve";
 import { gunPose } from "./carry";
@@ -6,6 +8,7 @@ import * as T from "three";
 import { scene, renderer, camera, zoom, detail, movingCamera } from "./view";
 import { height } from "./map";
 import { alive, type Squad } from "./units";
+const shadows = vehicleShadows(scene);
 const geom = [
   new T.BoxGeometry(),
   new T.SphereGeometry(0.5, 9, 7),
@@ -121,9 +124,13 @@ export function models(squads: Squad[], selected: number[]) {
     b.geometry = (distant ? coarse : geom)[i];
     if (i !== 3) b.material = distant ? matte : lit;
   });
+  shadows.begin();
   for (const s of squads)
-    if (s.vehicle && inFrame(s.men[0].x, s.men[0].z, 5))
+    if (s.vehicle && inFrame(s.men[0].x, s.men[0].z, 5)) {
+      shadows.add(s);
       drawTank(s, selected.includes(s.id));
+    }
+  shadows.finish();
   for (const s of squads) {
     const r = s.retrieval;
     if (!r || s.gunner < 0 || s.setup >= graspTime || !inFrame(r.x, r.z, 1.65))
@@ -440,16 +447,26 @@ function drawTank(s: Squad, selected: boolean) {
   const paint = dead ? 0x302922 : s.team ? 0x998765 : 0x555d38,
     steel = dead ? 0x221e1b : 0x343731,
     rubber = 0x201f1d;
-  const x = m.x,
-    z = m.z,
-    dx = Math.sin(m.angle),
-    dz = Math.cos(m.angle);
-  const slope = (u: number, w: number) =>
-    Math.atan((height(x + u, z + w) - height(x - u, z - w)) * 0.5);
+  const gear = runningGear(m.x, m.z, m.angle, v.kind);
   root.scale.setScalar(1);
-  root.position.set(x, height(x, z) + 0.08, z);
-  root.rotation.set(-slope(dx, dz), m.angle, slope(dz, -dx), "YXZ");
+  root.position.set(m.x, gear.y + (v.kind === "light" ? 0.03 : 0.008), m.z);
+  root.rotation.set(gear.pitch, m.angle, gear.roll, "YXZ");
   root.updateMatrix();
+  function turnTurret() {
+    root.rotateY(v.turret - m.angle);
+    if (dead) {
+      root.rotateX(0.18);
+      root.rotateZ(0.16);
+    }
+    root.updateMatrix();
+  }
+  function lowerRun(axle: number, start: number, count: number) {
+    const travel = m.phase - axle * m.angle;
+    for (let i = 0; i < count; i++) {
+      const z = start + i * 0.22 + (((-travel % 0.22) + 0.22) % 0.22);
+      part(0, steel, axle, 0.1 + gear.offset(axle, z), z, 0.48, 0.15, 0.13);
+    }
+  }
   if (selected && !dead)
     part(3, 0x8adcf6, 0, 0.09, 0, 5.7, 5.7, 1, Math.PI / 2);
   if (v.kind === "carrier") {
@@ -473,21 +490,10 @@ function drawTank(s: Squad, selected: boolean) {
       part(0, paint, axle * 1.08, 0.96, -0.84, 0.5, 0.1, 3.07);
       for (const h of [0.075, 0.78])
         part(0, rubber, axle, h, -0.85, 0.44, 0.14, 2.78);
-      if (!distant)
-        for (let i = 0; i < 13; i++)
-          part(
-            0,
-            steel,
-            axle,
-            0.11,
-            -2.18 + i * 0.22 + (m.phase % 0.22),
-            0.48,
-            0.16,
-            0.13,
-          );
+      if (!distant) lowerRun(axle, -2.18, 13);
       for (const a of [-2, -1.41, -0.82, -0.23, 0.36, 1.76]) {
         const w = a > 1 ? 0.97 : 0.66,
-          y = a > 1 ? 0.46 : 0.39;
+          y = (a > 1 ? 0.48 : 0.42) + gear.offset(k, a);
         part(2, rubber, axle, y, a, w, 0.41, w, 0, Math.PI / 2);
         part(
           2,
@@ -507,8 +513,8 @@ function drawTank(s: Squad, selected: boolean) {
             0,
             steel,
             axle + k * 0.25,
-            y + 0.16 * Math.cos((m.phase * 2) / w),
-            a + 0.16 * Math.sin((m.phase * 2) / w),
+            y + 0.16 * Math.cos(((m.phase - axle * m.angle) * 2) / w),
+            a + 0.16 * Math.sin(((m.phase - axle * m.angle) * 2) / w),
             0.04,
             0.07,
             0.07,
@@ -635,8 +641,7 @@ function drawTank(s: Squad, selected: boolean) {
         );
       }
     part(0, steel, 0, 1.92, 0, 0.09, 0.83, 0.09);
-    root.rotation.y = v.turret;
-    root.updateMatrix();
+    turnTurret();
     part(0, steel, 0, 2.28, 0.08, 0.21, 0.19, 0.68);
     part(2, steel, 0, 2.28, 0.93, 0.075, 1.06, 0.075, Math.PI / 2);
     if (s.team) part(0, paint, 0, 2.18, 0.35, 0.87, 0.49, 0.08, -0.24);
@@ -645,7 +650,7 @@ function drawTank(s: Squad, selected: boolean) {
   if (v.kind === "scout" || v.kind === "light") {
     const car = v.kind === "scout",
       base = car ? 1.39 : 1.55;
-    const bob = Math.sin(m.phase * 3) * Math.min(0.036, m.walk * 0.006);
+
     part(0, steel, 0, 0.68, 0, 1.52, 0.62, 3.8);
     part(0, paint, 0, base - 0.34, -0.16, car ? 1.88 : 2.08, 0.67, 3.58);
     part(0, paint, 0, base - 0.5, 1.78, car ? 1.88 : 2.08, 0.86, 0.27, -0.7);
@@ -656,18 +661,7 @@ function drawTank(s: Squad, selected: boolean) {
       if (!car) {
         for (const y of [0.04, 0.87])
           part(0, rubber, axle, y, 0, 0.46, 0.14, 3.73);
-        if (!distant)
-          for (let j = 0; j < 17; j++)
-            part(
-              0,
-              steel,
-              axle,
-              0.1,
-              -1.85 + j * 0.22 + (m.phase % 0.22),
-              0.48,
-              0.15,
-              0.13,
-            );
+        if (!distant) lowerRun(axle, -1.85, 17);
       }
       const axles = car
         ? s.team
@@ -678,7 +672,7 @@ function drawTank(s: Squad, selected: boolean) {
           : [-1.6, -0.94, -0.32, 0.32, 0.94, 1.6];
       for (const z of axles) {
         const size = car ? 0.94 : s.team ? 0.82 : 0.68,
-          y = (car ? 0.45 : 0.41) + bob * Math.sin(z * 4);
+          y = (car ? 0.47 : size * 0.5 + 0.075) + gear.offset(k, z);
         part(2, rubber, axle, y, z, size, 0.41, size, 0, Math.PI / 2);
         part(
           2,
@@ -706,7 +700,8 @@ function drawTank(s: Squad, selected: boolean) {
         );
         if (!distant)
           for (let j = 0; j < 4; j++) {
-            const a = (2 * m.phase) / size + (j * Math.PI) / 2;
+            const a =
+              (2 * (m.phase - axle * m.angle)) / size + (j * Math.PI) / 2;
             part(
               0,
               steel,
@@ -725,13 +720,7 @@ function drawTank(s: Squad, selected: boolean) {
     }
     for (let i = 0; i < 6; i++)
       part(0, steel, 0, base + 0.015, -1.05 - i * 0.13, 1.15, 0.048, 0.077);
-    root.rotation.set(
-      -slope(Math.sin(v.turret), Math.cos(v.turret)) + (dead ? 0.2 : 0),
-      v.turret,
-      dead ? 0.15 : 0,
-      "YXZ",
-    );
-    root.updateMatrix();
+    turnTurret();
     part(2, steel, 0, base + 0.06, 0, 1.58, 0.14, 1.58);
     part(car || !s.team ? 2 : 0, paint, 0, base + 0.43, 0, 1.47, 0.66, 1.53);
     if (car) {
@@ -783,15 +772,32 @@ function drawTank(s: Squad, selected: boolean) {
     let side = k * 1.19;
     const run = treadTravel(m.phase, m.angle, k, root.scale.x, root.scale.z);
     const close = !distant && zoom < 31;
-    for (let h of [0.08, 0.94]) part(0, rubber, side, h, 0, 0.54, 0.15, 4.5);
+    part(0, rubber, side, 0.94, 0, 0.54, 0.15, 4.5);
+    if (!close) part(0, rubber, side, 0.08, 0, 0.54, 0.15, 4.5);
+    else
+      for (let j = 0; j < 6; j++) {
+        const a = -2.16 + 0.72 * j,
+          lo = gear.offset(k, a),
+          hi = gear.offset(k, a + 0.72);
+        part(
+          0,
+          rubber,
+          side,
+          0.08 + (lo + hi) / 2,
+          a + 0.36,
+          0.54,
+          0.12,
+          Math.hypot(0.72, hi - lo) + 0.008,
+          -Math.atan2(hi - lo, 0.72),
+        );
+      }
     let count = s.team ? 8 : 6;
     for (let i = 0; i < count; i++) {
       const a = -1.69 + (3.38 * i) / (count - 1);
       const w = tiger ? 0.79 : s.team ? 0.48 : 0.64;
       if (tiger) side = k * (i % 2 ? 1.25 : 1.13);
       const spin = (run * 2) / w;
-      const hubY =
-        0.43 + Math.min(0.03, m.walk * 0.006) * Math.sin(3 * run + 4 * a);
+      const hubY = w * 0.5 + 0.112 + gear.offset(k, a);
       part(2, rubber, side, hubY, a, w, 0.5, w, 0, Math.PI / 2);
       if (close) {
         for (const sign of [-1, 1]) {
@@ -833,13 +839,15 @@ function drawTank(s: Squad, selected: boolean) {
         Math.PI / 2,
       );
     }
+    side = k * 1.19;
     for (let j of [-1, 1]) {
-      part(2, rubber, side, 0.54, 2.16 * j, 0.97, 0.53, 0.97, 0, Math.PI / 2);
+      const endY = 0.54 + 0.5 * gear.offset(k, j * 2.16);
+      part(2, rubber, side, endY, 2.16 * j, 0.97, 0.53, 0.97, 0, Math.PI / 2);
       part(
         2,
         paint,
         side + 0.26 * k,
-        0.54,
+        endY,
         2.16 * j,
         0.74,
         0.07,
@@ -852,6 +860,7 @@ function drawTank(s: Squad, selected: boolean) {
     if (close) {
       for (let i = 0; i < linkCount; i++) {
         const link = linkPose(i * pitch + run);
+        gear.flex(k, link);
         const damaged = v.tracks && k === 1 && i % 10 === 0;
         part(
           0,
@@ -919,11 +928,7 @@ function drawTank(s: Squad, selected: boolean) {
   }
   if (v.engine || m.hp < 70)
     part(1, 0x19191a, -0.62, 1.63, -1.52, 0.84, 0.15, 0.8);
-  root.rotation.y = v.turret;
-  root.rotation.x =
-    -slope(Math.sin(v.turret), Math.cos(v.turret)) + (dead ? 0.18 : 0);
-  root.rotation.z = dead ? 0.16 : 0;
-  root.updateMatrix();
+  turnTurret();
   part(2, steel, 0, 1.66, 0, 1.92, 0.23, 1.92);
   if (m10) {
     part(2, rubber, 0, 1.79, 0, 1.84, 0.08, 1.88);

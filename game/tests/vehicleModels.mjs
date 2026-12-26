@@ -54,6 +54,9 @@ try {
         )
       )
         throw Error("Instance overflow");
+      const patch = v.scene.getObjectByName("vehicle-contact");
+      if (patch.geometry.drawRange.count !== 360 * n || patch.visible !== n > 0)
+        throw Error("Stale contact shadows");
       v.renderer.render(v.scene, v.camera);
       const result = {
         count: meshes.reduce((a, m) => a + m.count, 0),
@@ -82,6 +85,8 @@ try {
   assert.equal(many.count, single.count * 18);
   assert.equal(many.error, 0);
   assert.ok(far.count < single.count);
+  const empty = await p.evaluate(() => window.display(0, 0));
+  assert.equal(empty.count, 0);
   console.log({ many, single, far });
   assert.deepEqual(errors, []);
 } finally {
