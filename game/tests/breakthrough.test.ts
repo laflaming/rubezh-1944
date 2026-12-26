@@ -84,3 +84,53 @@ test("M10 backs off from a visible heavy tank and stops in its range advantage",
   strategy(g, 0);
   assert.equal(a.men[0].route.length, 0);
 });
+for (const d of [25.8, 26.5, 27.4]) {
+  test(
+    "A stationary M10 closes only to firing range from " + d + " metres",
+    () => {
+      const g = new Battle([], 0, 1, () => 0.5, true, true, true);
+      const [a, b] = g.squads.slice(4);
+      Object.assign(a.men[0], pt(0, 12));
+      Object.assign(b.men[0], pt(0, 12 - d));
+      a.goal = pt(0, 12);
+      strategy(g, 0);
+      assert.equal(a.target, b.id);
+      for (let i = 0; i < 50; i++) {
+        drive(a, [], [a, b], 0.05);
+        assert.ok(dist(a.men[0], b.men[0]) > spec(1, "heavy").range);
+      }
+      assert.ok(dist(a.men[0], b.men[0]) < spec(0, "destroyer").range);
+      fire(g, a, 0.05);
+      assert.equal(g.shells[0]?.kind, "destroyer");
+    },
+  );
+}
+test("A new firing position cancels an earlier reversing order", () => {
+  const g = new Battle([], 0, 1, () => 0.5, true, true, true);
+  const [a, b] = g.squads.slice(4);
+  Object.assign(a.men[0], pt(0, 12));
+  Object.assign(b.men[0], pt(0, -8));
+  strategy(g, 0);
+  assert.ok(a.vehicle!.reverse);
+  Object.assign(b.men[0], pt(0, -15));
+  strategy(g, 0);
+  assert.ok(!a.vehicle!.reverse);
+  assert.ok(a.goal.z < 12 && a.goal.z > 7);
+});
+test("A hidden Tiger cannot attract an M10 through a building", () => {
+  const g = new Battle(
+    [{ x: 0, z: 0, w: 8, d: 6, hp: 300, kind: "house" }],
+    0,
+    1,
+    () => 0.5,
+    true,
+    true,
+    true,
+  );
+  const [a, b] = g.squads.slice(4);
+  Object.assign(a.men[0], pt(0, 13));
+  Object.assign(b.men[0], pt(0, -13));
+  assert.ok(!g.contacts(0).some((s) => s.id === b.id));
+  strategy(g, 0);
+  assert.notEqual(a.target, b.id);
+});

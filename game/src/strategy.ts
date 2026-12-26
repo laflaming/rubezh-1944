@@ -283,7 +283,17 @@ export function strategy(g: Battle, t: number) {
           } else if (d <= stand + 0.6) {
             s.men[0].route = [];
             s.goal = c;
-          } else go(enemy);
+          } else {
+            // Advance only as far as the firing line between AI decisions.
+            order(
+              s,
+              pt(
+                enemy.x + ((c.x - enemy.x) * stand) / d,
+                enemy.z + ((c.z - enemy.z) * stand) / d,
+              ),
+              g.blocks,
+            );
+          }
           s.target = prey.id;
           continue;
         }

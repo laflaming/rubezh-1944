@@ -33,6 +33,14 @@ try {
   const id = wk ? "#s5" : "#s4",
     name = wk ? "Tiger I" : "M10";
   assert.ok((await p.innerText(id)).includes(name));
+  // Save the starting force before combat can destroy the selected vehicle.
+  await p.tap("#pause");
+  assert.equal(await p.locator("#mode").evaluate((e) => e.selectedIndex), 5);
+  await p.tap("#save");
+  await p.waitForSelector("#manual");
+  await p.reload();
+  await p.tap("#manual");
+  assert.ok((await p.innerText(id)).includes(name));
   await p.tap(id);
   await p.tap(id);
   if (wk)
@@ -51,13 +59,6 @@ try {
   assert.ok(await p.innerText("#why"));
   await p.screenshot({ path: "reports/armor" + Number(wk) + ".png" });
   await p.tap("#closeHQ");
-  await p.tap("#pause");
-  assert.equal(await p.locator("#mode").evaluate((e) => e.selectedIndex), 5);
-  await p.tap("#save");
-  await p.waitForSelector("#manual");
-  await p.reload();
-  await p.tap("#manual");
-  assert.ok((await p.innerText(id)).includes(name));
   assert.deepEqual(errors, []);
   console.log(name, "ok");
 } finally {
