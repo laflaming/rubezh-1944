@@ -195,6 +195,7 @@ export function strategy(g: Battle, t: number) {
       if (s.vehicle) s.vehicle.reverse = true;
       continue;
     }
+    if (s.retrieval) continue;
     if (
       s.mg &&
       g.level &&

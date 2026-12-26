@@ -1,3 +1,4 @@
+import { graspTime, liftTime } from "./retrieve";
 import { gunPose } from "./carry";
 import { bipodFoot } from "./bipod";
 import * as T from "three";
@@ -105,6 +106,29 @@ export function models(squads: Squad[], selected: number[]) {
   for (const s of squads)
     if (s.vehicle && inFrame(s.men[0].x, s.men[0].z, 5))
       drawTank(s, selected.includes(s.id));
+  for (const s of squads) {
+    const r = s.retrieval;
+    if (!r || s.gunner < 0 || s.setup >= graspTime || !inFrame(r.x, r.z, 1.65))
+      continue;
+    root.position.set(r.x, height(r.x, r.z) + 0.25, r.z);
+    root.rotation.set(0, r.angle, 0);
+    root.updateMatrix();
+    part(0, 0x383932, 0.083, 0, 0.43, 0.081, 0.104, 0.87);
+    part(0, 0x292e2d, 0.083, 0, 0.45, 0.15, 0.17, 0.48);
+    part(0, 0x64633f, -0.05, -0.09, 0.54, 0.18, 0.21, 0.26);
+    part(2, 0x282622, 0.083, 0.022, 0.94, 0.055, 0.48, 0.055, Math.PI / 2);
+    for (const k of [-1, 1])
+      limb(
+        0x262b26,
+        0.035,
+        0.083 + k * 0.032,
+        0,
+        0.8,
+        0.083 + k * 0.2,
+        -0.22,
+        0.855,
+      );
+  }
   for (let s of squads)
     for (let m of alive(s)) {
       if (s.vehicle || !inFrame(m.x, m.z, 1.65)) continue;
@@ -119,17 +143,36 @@ export function models(squads: Squad[], selected: number[]) {
       const kneel = Math.min(1, m.pose),
         prone = Math.max(0, m.pose - 1);
       const step = Math.sin(m.phase) * Math.min(1, m.walk / 2.6);
-      const operator = s.mg && s.strength >= 2 && m === s.men[s.gunner];
+      const collecting =
+        s.retrieval && m === s.men[s.gunner] && s.setup < graspTime;
+      const operator =
+        !collecting && s.mg && s.strength >= 2 && m === s.men[s.gunner];
       const braced = operator && !m.port && prone > 0.85 && s.setup > 0;
       const loading = Math.sin((Math.PI * m.reload) / 2.6);
       const hip = 0.91 - 0.37 * kneel - 0.34 * prone + 0.045 * Math.abs(step);
       const back = -0.14 * kneel - 0.08 * prone;
-      const pitch = 0.14 + prone * 1.14 + 0.17 * Math.abs(step);
+      const reach =
+        s.retrieval?.lifting && m === s.men[s.gunner]
+          ? Math.max(0, 1 - Math.abs(s.setup - graspTime) / 0.4)
+          : 0;
+      const pitch =
+        0.14 +
+        prone * 1.14 +
+        0.17 * Math.abs(step) +
+        reach * (1 - prone) * 1.14;
       const sy = hip + 0.5 * Math.cos(pitch),
         sz = back + 0.5 * Math.sin(pitch);
-      const gun = operator
-        ? gunPose(m, s.setup, sy, sz, s.beltTime)
-        : undefined;
+      const gun =
+        operator || (collecting && s.retrieval?.lifting && s.setup > 0.4)
+          ? gunPose(
+              m,
+              s.setup,
+              sy,
+              sz,
+              s.beltTime,
+              !!s.retrieval && s.setup < liftTime,
+            )
+          : undefined;
       const lower = gun?.lower ?? (0.5 - 0.29 * prone) * loading,
         pull = gun ? 0 : 0.092 * m.kick;
       const weaponY = gun?.y ?? sy,
@@ -219,6 +262,7 @@ export function models(squads: Squad[], selected: number[]) {
       part(1, pants, -0.025, headY + 0.13, headZ - 0.025, 0.406, 0.279, 0.413);
       if (!compact)
         part(2, pants, -0.025, headY + 0.083, headZ, 0.42, 0.05, 0.445);
+      if (collecting && s.retrieval?.lifting) continue;
       part(
         0,
         operator ? 0x383932 : 0x50351f,

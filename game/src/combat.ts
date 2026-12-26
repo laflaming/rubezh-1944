@@ -1,3 +1,4 @@
+import { retrieve, approach } from "./retrieve";
 import { deploy, beltDuration, supportGun, withinArc } from "./support";
 import { recover, accuracy } from "./cohesion";
 import { houses } from "./garrison";
@@ -110,7 +111,14 @@ export class Battle {
       .filter((s) => s.men.length > 0)
       .map((s) =>
         s.mg
-          ? { ...s, gunner: s.men.indexOf(this.squads[s.id].men[s.gunner]) }
+          ? {
+              ...s,
+              retrieval:
+                s.retrieval && visible(s.retrieval, own, this.blocks)
+                  ? s.retrieval
+                  : undefined,
+              gunner: s.men.indexOf(this.squads[s.id].men[s.gunner]),
+            }
           : s,
       );
   }
@@ -190,6 +198,10 @@ export class Battle {
         continue;
       }
       recover(s, dt, (this.supply?.teams[s.team].rallyUntil ?? 0) > this.time);
+      if (s.mg) {
+        retrieve(s, this.blocks, this.squads);
+        approach(s, dt);
+      }
       const operator = deploy(s, dt),
         foes = this.side(1 - s.team).map((f) => ({ f, men: alive(f) }));
       for (let m of alive(s)) {

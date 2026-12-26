@@ -31,6 +31,7 @@ export function recruit(
     mg,
     axis: team ? 0 : Math.PI,
     gunner: 0,
+    retrieval: undefined as import("./retrieve").Retrieval | undefined,
     setup: 0,
     belt: 24,
     beltTime: 0,

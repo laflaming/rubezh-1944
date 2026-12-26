@@ -11,7 +11,8 @@ let dirty = true,
 import { markup } from "./markup";
 import { L, language, english } from "./lang";
 import { displaySector } from "./sector";
-import { operatorOf, gunReady, face, supportGun } from "./support";
+import { liftTime } from "./retrieve";
+import { pack, operatorOf, gunReady, face, supportGun } from "./support";
 import { slots, save } from "./checkpoint";
 import { badges, beginMarkers, unitMarker, reserveHull } from "./markers";
 import { setupCommand, command } from "./command";
@@ -430,13 +431,15 @@ function update() {
               : s.mg
                 ? alive(s).length < 2
                   ? L("Один", "Solo")
-                  : s.beltTime > 0
-                    ? L("Лента ", "Belt ") + Math.ceil(s.beltTime)
-                    : gunReady(s)
-                      ? L("Готов", "Ready")
-                      : s.setup > 0
-                        ? L("Установка", "Setup")
-                        : L("Перенос", "Packed")
+                  : s.retrieval && s.setup < liftTime
+                    ? L("Подбор", "Pickup")
+                    : s.beltTime > 0
+                      ? L("Лента ", "Belt ") + Math.ceil(s.beltTime)
+                      : gunReady(s)
+                        ? L("Готов", "Ready")
+                        : s.setup > 0
+                          ? L("Установка", "Setup")
+                          : L("Перенос", "Packed")
                 : s.bounding
                   ? L("Рывок", "Bound")
                   : s.morale < 0.38
@@ -806,6 +809,7 @@ el("stop").onclick = () => {
     for (let i of selected) {
       mark = undefined;
       if (!g.squads[i].inside) leave(g.squads[i], blocks);
+      if (g.squads[i].retrieval) pack(g.squads[i]);
       resetBounds(g.squads[i]);
       g.squads[i].boarding = undefined;
       g.squads[i].target = -1;

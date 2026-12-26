@@ -10,12 +10,18 @@ export function gunReady(s: Squad) {
   return s.setup >= setupTime && s.beltTime <= 0 && s.men[s.gunner]?.hp > 0;
 }
 export function pack(s: Squad) {
+  if (s.retrieval) {
+    const m = s.men[s.gunner];
+    if (m) m.route = [];
+    s.retrieval = undefined;
+  }
   s.setup = 0;
   s.burst = 0;
 }
 export function deploy(s: Squad, dt: number): Man | undefined {
   if (!s.mg) return;
   s.beltTime = Math.max(0, s.beltTime - dt);
+  if (s.retrieval && !s.retrieval.lifting) return;
   const crew = s.men.filter((m) => m.hp > 0);
   const operator = operatorOf(s);
   const first = operator ? s.men.indexOf(operator) : -1;
@@ -42,6 +48,7 @@ export function deploy(s: Squad, dt: number): Man | undefined {
       Math.min(1, dt / Math.max(dt, setupTime - s.setup));
   }
   s.setup = Math.min(setupTime, s.setup + dt);
+  if (s.setup >= setupTime) s.retrieval = undefined;
   return gunReady(s) ? operator : undefined;
 }
 
@@ -73,7 +80,7 @@ export function face(s: Squad, p: Point) {
   if (m.port && (dz * m.port.sign <= 0 || Math.abs(dx) >= 3 * Math.abs(dz)))
     return false;
   const axis = Math.atan2(dx, dz);
-  if (Math.cos(axis - s.axis) < 0.999999) pack(s);
+  if (s.retrieval || Math.cos(axis - s.axis) < 0.999999) pack(s);
   s.axis = axis;
   return true;
 }

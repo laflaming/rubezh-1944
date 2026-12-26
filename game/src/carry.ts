@@ -1,3 +1,4 @@
+import { graspTime, liftTime } from "./retrieve";
 import type { Man } from "./units";
 import { setupTime, beltDuration } from "./support";
 
@@ -13,15 +14,21 @@ export function gunPose(
   sy: number,
   sz: number,
   beltTime = (m.reload * beltDuration) / 2.6,
+  lifting = false,
 ) {
   const stride = Math.min(1, m.walk / 2.6);
   const carry = m.port
     ? 0
     : (1 - smooth(setup / (setupTime * 0.38))) * (1 - smooth(m.pose - 1));
   const sway = carry * stride * Math.sin(m.phase);
-  const lower = carry * 0.265 + sway * 0.045;
-  const y = sy - 0.148 * carry + 0.014 * sway;
-  const z = sz - 0.055 * carry - 0.027 * m.kick;
+  const lower = lifting ? 0 : carry * 0.265 + sway * 0.045;
+  const lift = lifting
+    ? 1 -
+      smooth((setup - 0.4) / (graspTime - 0.4)) +
+      smooth((setup - graspTime) / (liftTime - graspTime))
+    : 1;
+  const y = 0.2 + (sy - 0.148 * carry + 0.014 * sway - 0.2) * lift;
+  const z = (sz - 0.055 * carry - 0.027 * m.kick) * lift;
   const sin = Math.sin(lower),
     cos = Math.cos(lower);
   // Unlock, remove the empty box, lift the replacement and close the feed cover.
