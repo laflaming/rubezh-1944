@@ -1,3 +1,4 @@
+import { available, controlGroups } from "./groups";
 import { debrief } from "./debrief";
 import { rank, resetBounds } from "./cohesion";
 import { nearestHouse, occupy, leave } from "./garrison";
@@ -48,6 +49,7 @@ let blocks = village(),
 terrain(blocks);
 let g = new Battle(blocks, 0, 1, Math.random, true),
   selected = [0],
+  groups = controlGroups(),
   paused = true,
   group = false,
   muted = false,
@@ -55,7 +57,7 @@ let g = new Battle(blocks, 0, 1, Math.random, true),
   started = false;
 document.body.insertAdjacentHTML(
   "beforeend",
-  '<div id="hud"><div id="tags"></div><div id="score"></div><div id="fps"></div><button id="pause">II</button><div id="hint"></div><div id="cards"></div><button id="lessonTarget" hidden></button><div id="actions"><div id="maneuvers"><button id="turn" hidden></button><button id="bounds" hidden></button><button id="house" hidden></button><button id="stance" hidden></button><button id="bomb" hidden>По цели</button></div><button id="repair" hidden>Ремонт</button><button id="reverse" hidden>Назад</button><button id="group">Группа</button><button id="stop">Стоп</button><button id="back">Отход</button></div><section id="menu"></section></div>',
+  '<div id="hud"><div id="tags"></div><div id="score"></div><div id="fps"></div><button id="pause">II</button><div id="hint"></div><div id="squadsBar"></div><div id="cards"></div><button id="lessonTarget" hidden></button><div id="actions"><div id="maneuvers"><button id="turn" hidden></button><button id="bounds" hidden></button><button id="house" hidden></button><button id="stance" hidden></button><button id="bomb" hidden>По цели</button></div><button id="repair" hidden>Ремонт</button><button id="reverse" hidden>Назад</button><button id="group">Группа</button><button id="stop">Стоп</button><button id="back">Отход</button></div><section id="menu"></section></div>',
 );
 const el = (id: string) => document.getElementById(id)!;
 const menu = el("menu");
@@ -72,7 +74,7 @@ const label = (s: Squad) =>
 let nextSave = 15;
 function auto() {
   if (started && g.winner < 0)
-    save(g, selected, "auto").catch(() => {
+    save(g, selected, "auto", groups).catch(() => {
       notice = L("Автосохранение недоступно", "Autosave unavailable");
       until = g.time + 3;
     });
@@ -126,7 +128,7 @@ function show() {
     );
     el("mode").dispatchEvent(new Event("change"));
   };
-  slots(g, selected, (game, v) => {
+  slots(g, selected, groups, (game, v) => {
     g = game;
     blocks = g.blocks;
     mapRevision = g.revision;
@@ -139,6 +141,7 @@ function show() {
     fogTime = -1;
     acc = 0;
     selected = v.selected;
+    groups = controlGroups(v.groups);
     started = true;
     group = reverse = aiming = false;
     until = 0;
@@ -234,6 +237,7 @@ function show() {
     fogTime = -1;
     acc = 0;
     selected = [g.player * 2];
+    groups = controlGroups();
     started = true;
     group = false;
     until = 0;
@@ -303,6 +307,23 @@ function update() {
   if (!selected.length && own.length) {
     selected = [own[0].id];
     reverse = aiming = false;
+  }
+  for (const [index, button] of groupKeys.entries()) {
+    const ids = available(g, groups[index]);
+    button.hidden = !group && !ids.length;
+    if (button.hidden) continue;
+    const caption = (group ? (ids.length ? "↻ " : "+ ") : "") + (index + 1);
+    if (button.textContent !== caption) button.textContent = caption;
+    button.title =
+      (group
+        ? L("Назначить группу ", "Assign group ")
+        : L("Выбрать группу ", "Recall group ")) +
+      (index + 1);
+    button.classList.toggle(
+      "active",
+      ids.length === selected.length &&
+        ids.every((id) => selected.includes(id)),
+    );
   }
   if (g.time >= nextMini || miniBlocks !== blocks || g.time < nextMini - 0.1) {
     mini(blocks, shown, g.player, g.supply, g.annihilation, g.shells);
@@ -791,11 +812,66 @@ el("stance").onclick = () => {
   if (paused || !t || t.vehicle || selected.length !== 1) return;
   t.stance = (t.stance + 1) % 3;
 };
+function useGroup(i: number, assign: boolean) {
+  if (paused || g.winner >= 0) return;
+  const ids = available(g, assign ? selected : groups[i]);
+  if (!ids.length) return;
+  if (assign) {
+    groups[i] = ids;
+    notice = L("Группа ", "Group ") + (i + 1) + L(" сохранена", " saved");
+    until = g.time + 2;
+  } else {
+    if (
+      ids.length === selected.length &&
+      ids.every((id) => selected.includes(id))
+    ) {
+      const members = ids.map((id) => center(g.squads[id]));
+      focus.set(
+        members.reduce((a, c) => a + c.x, 0) / ids.length,
+        0,
+        members.reduce((a, c) => a + c.z, 0) / ids.length,
+      );
+      adjust();
+    }
+    selected = ids;
+    until = 0;
+  }
+  turning = -1;
+  targeting = reverse = aiming = group = false;
+  el("group").classList.remove("active");
+}
+const groupKeys = groups.map((_, i) => {
+  const b = document.createElement("button");
+  b.id = "squadKey" + (i + 1);
+  b.hidden = true;
+  b.onclick = () => useGroup(i, group);
+  el("squadsBar").append(b);
+  return b;
+});
+addEventListener("keydown", (e) => {
+  if (
+    paused ||
+    e.repeat ||
+    e.altKey ||
+    e.metaKey ||
+    e.shiftKey ||
+    !/^[123]$/.test(e.key)
+  )
+    return;
+  e.preventDefault();
+  useGroup(Number(e.key) - 1, e.ctrlKey);
+});
 el("group").onclick = () => {
   turning = -1;
   targeting = false;
   if (!paused) {
     group = !group;
+    reverse = aiming = false;
+    notice = L(
+      "Выберите отряды и номер · ↻ заменить",
+      "Pick units and a number · ↻ replace",
+    );
+    until = group ? g.time + 4 : 0;
     el("group").classList.toggle("active", group);
   }
 };

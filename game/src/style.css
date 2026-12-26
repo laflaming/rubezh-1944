@@ -703,3 +703,14 @@ small {
   background-repeat: no-repeat;
   padding-right: 16px;
 }
+#squadsBar {
+  position: absolute;
+  bottom: 64px;
+  display: flex;
+  gap: 5px;
+}
+#squadsBar button {
+  padding: 0 6px;
+  border-bottom: 2px solid var(--gold);
+  font-size: 15px;
+}

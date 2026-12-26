@@ -5,7 +5,12 @@ import { focus, zoom, yaw } from "./view";
 import type { Battle } from "./combat";
 const el = (id: string) => document.getElementById(id)!;
 let version = 0;
-export function save(g: Battle, selected: number[], slot: string) {
+export function save(
+  g: Battle,
+  selected: number[],
+  slot: string,
+  groups: number[][],
+) {
   return storeMatch(
     slot,
     snapshot(g, {
@@ -14,6 +19,7 @@ export function save(g: Battle, selected: number[], slot: string) {
       yaw,
       zoom,
       selected: [...selected],
+      groups: groups.map((ids) => [...ids]),
       fog: explored.slice(),
     }),
   );
@@ -21,6 +27,7 @@ export function save(g: Battle, selected: number[], slot: string) {
 export function slots(
   g: Battle,
   selected: number[],
+  groups: number[][],
   load: (b: Battle, v: Save["view"]) => void,
 ) {
   const token = ++version;
@@ -28,10 +35,10 @@ export function slots(
   if (button)
     button.onclick = async () => {
       try {
-        await save(g, selected, "manual");
+        await save(g, selected, "manual", groups);
         if (version === token) {
           button.textContent = L("Сохранено", "Saved");
-          slots(g, selected, load);
+          slots(g, selected, groups, load);
         }
       } catch {
         button.textContent = L("Ошибка записи", "Save failed");

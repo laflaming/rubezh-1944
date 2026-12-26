@@ -5,6 +5,7 @@ export type ViewState = {
   yaw: number;
   zoom: number;
   selected: number[];
+  groups?: number[][];
   fog: Uint8Array;
 };
 export function snapshot(g: Battle, view: ViewState) {
