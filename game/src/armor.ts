@@ -17,6 +17,7 @@ export type Vehicle = {
   passenger?: number;
   riders?: number;
   aim?: Point;
+  facing?: number;
   speed: number;
   turret: number;
   reverse: boolean;
@@ -57,6 +58,18 @@ export function wrap(a: number) {
 function approach(value: number, desired: number, step: number) {
   return value + Math.max(-step, Math.min(step, desired - value));
 }
+export function faceHull(s: Squad, point: Point) {
+  const v = s.vehicle,
+    m = s.men[0];
+  if (!v || m.hp <= 0 || dist(m, point) < 0.75) return false;
+  m.route = [];
+  s.goal = pt(m.x, m.z);
+  s.target = -1;
+  v.aim = undefined;
+  v.reverse = v.repair = false;
+  v.facing = Math.atan2(point.x - m.x, point.z - m.z);
+  return true;
+}
 export function drive(s: Squad, blocks: Block[], squads: Squad[], dt: number) {
   const v = s.vehicle!,
     m = s.men[0],
@@ -71,6 +84,15 @@ export function drive(s: Squad, blocks: Block[], squads: Squad[], dt: number) {
   while (m.route.length && dist(m, m.route[0]) < 0.19) m.route.shift();
   let q = m.route[0],
     speed = 0;
+  if (!q && v.facing != null && !v.repair && Math.abs(v.speed) < 0.05) {
+    m.angle = approach(
+      m.angle,
+      m.angle + wrap(v.facing - m.angle),
+      cfg.turn * dt * (v.tracks ? 0.42 : 1),
+    );
+  }
+  if (v.facing != null && Math.abs(wrap(v.facing - m.angle)) < 1e-6)
+    v.facing = undefined;
   if (q) {
     const desired =
       Math.atan2(q.x - m.x, q.z - m.z) + (v.reverse ? Math.PI : 0);

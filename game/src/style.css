@@ -714,3 +714,9 @@ small {
   border-bottom: 2px solid var(--gold);
   font-size: 15px;
 }
+#maneuvers:has(#turn.hull) {
+  right: 180px;
+}
+#maneuvers:has(#turn.hull) #bomb:not(.ride) {
+  position: static;
+}

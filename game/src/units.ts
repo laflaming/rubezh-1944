@@ -100,6 +100,7 @@ export function order(s: Squad, p: Point, blocks: Block[], bounds = false) {
   s.target = -1;
   if (s.vehicle) {
     s.vehicle.aim = undefined;
+    s.vehicle.facing = undefined;
     s.vehicle.reverse = s.vehicle.repair = false;
     s.men[0].route = path(s.men[0], p, blocks, hullRadius(s.vehicle.kind));
     return;

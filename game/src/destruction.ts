@@ -58,6 +58,7 @@ export function bombard(s: Squad, p: Point, blocks: Block[]) {
   const hit = impactPoint(m, p, blocks);
   if (dist(m, hit) > spec(s.team, v.kind).range || dist(m, hit) < 3)
     return false;
+  v.facing = undefined;
   v.aim = hit;
   v.repair = v.reverse = false;
   s.target = -1;

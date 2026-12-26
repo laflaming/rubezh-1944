@@ -1,3 +1,4 @@
+import { faceHull } from "./armor";
 import { available, controlGroups } from "./groups";
 import { debrief } from "./debrief";
 import { rank, resetBounds } from "./cohesion";
@@ -491,16 +492,22 @@ function update() {
     if (!own.some((s) => "s" + s.id == b.id)) b.remove();
   const t = selected.length === 1 ? g.squads[selected[0]] : undefined;
   const turn = el("turn");
+  turn.classList.toggle("hull", !!t?.vehicle);
   turn.hidden =
-    !t?.mg ||
-    alive(t).length < 2 ||
-    t.boarding != null ||
-    (t.house != null && !t.inside);
+    !t?.vehicle &&
+    (!t?.mg ||
+      alive(t).length < 2 ||
+      t.boarding != null ||
+      (t.house != null && !t.inside));
   if (turn.hidden || t?.id !== turning) turning = -1;
   if (!turn.hidden)
     turn.textContent =
-      turning >= 0 ? L("Отмена", "Cancel") : L("Сектор", "Arc");
-  turn.classList.toggle("active", turning >= 0);
+      turning >= 0
+        ? L("Отмена", "Cancel")
+        : t?.vehicle
+          ? L("Корпус", "Hull")
+          : L("Сектор", "Arc");
+  turn.classList.toggle("active", turning >= 0 || t?.vehicle?.facing != null);
   displaySector(
     turn.hidden ? undefined : t,
     blocks,
@@ -644,6 +651,7 @@ el("repair").onclick = () => {
     }
     return;
   }
+  s.vehicle.facing = undefined;
   s.vehicle.aim = undefined;
   s.vehicle.repair = !s.vehicle.repair;
   s.men[0].route = [];
@@ -660,6 +668,18 @@ controls((x, y) => {
   if (turning >= 0) {
     const unit = g.squads[turning];
     turning = -1;
+    if (unit.vehicle) {
+      if (faceHull(unit, ground(x, y))) {
+        mark = undefined;
+        notice = L("Разворот корпуса", "Turning hull");
+      } else
+        notice = L(
+          "Укажите точку дальше от машины",
+          "Tap farther from the vehicle",
+        );
+      until = g.time + 1.5;
+      return;
+    }
     if (face(unit, ground(x, y))) {
       resetBounds(unit);
       for (const m of alive(unit)) m.route = [];
@@ -731,6 +751,7 @@ controls((x, y) => {
     if (s) {
       if (squad.vehicle) {
         squad.vehicle.repair = false;
+        squad.vehicle.facing = undefined;
         squad.vehicle.aim = undefined;
       }
       resetBounds(squad);
@@ -892,6 +913,7 @@ el("stop").onclick = () => {
       aiming = reverse = false;
       const v = g.squads[i].vehicle;
       if (v) {
+        v.facing = undefined;
         v.aim = undefined;
         v.repair = false;
       }
@@ -1083,10 +1105,12 @@ function frame(now: number) {
   el("hint").classList.toggle("direction", turning >= 0);
   if (!paused && turning >= 0) {
     el("hint").hidden = false;
-    el("hint").textContent = L(
-      "Коснитесь карты для поворота · 90° / 23 м",
-      "Tap terrain to face · 90° / 23 m",
-    );
+    el("hint").textContent = g.squads[turning].vehicle
+      ? L("Укажите направление лобовой брони", "Tap to face frontal armour")
+      : L(
+          "Коснитесь карты для поворота · 90° / 23 м",
+          "Tap terrain to face · 90° / 23 m",
+        );
   } else if (!paused && (targeting || aiming || g.time < until)) {
     el("hint").hidden = false;
     el("hint").textContent = targeting

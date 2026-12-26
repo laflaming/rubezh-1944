@@ -130,7 +130,7 @@ export function spec(team: number, kind: Chassis = "armor") {
       slew: 0.46,
       delay: 4.7,
       armor: [51, 25, 19],
-      penetration: 116,
+      penetration: 102,
       damage: 51,
       range: 25.5,
     };

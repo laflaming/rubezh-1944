@@ -281,6 +281,7 @@ export function request(
     state.replaced++;
   }
   if (a === "repair" && s?.vehicle) {
+    s.vehicle.facing = undefined;
     s.vehicle.aim = undefined;
     s.vehicle.repair = true;
     s.men[0].route = [];

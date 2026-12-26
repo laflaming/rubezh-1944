@@ -148,6 +148,7 @@ export function strategy(g: Battle, t: number) {
       inf.some((u) => u.boarding === s.id)
     )
       continue;
+    if (s.vehicle) s.vehicle.facing = undefined;
     const c = center(s);
     const closest = contacts
       .slice()
@@ -260,6 +261,36 @@ export function strategy(g: Battle, t: number) {
         );
         if (!exposed.some((m) => withinArc(s.axis, gunner, m)))
           face(s, exposed[0]);
+        continue;
+      }
+    }
+    // Leave room to fire again when the faster destroyer reverses.
+    if (g.level && s.vehicle?.kind === "heavy") {
+      const threat = contacts
+        .filter(
+          (u) =>
+            u.vehicle?.kind === "destroyer" && clear(c, center(u), g.blocks),
+        )
+        .sort((a, b) => dist(c, center(a)) - dist(c, center(b)))[0];
+      if (threat) {
+        const enemy = center(threat),
+          d = dist(c, enemy),
+          stand = spec(t, "heavy").range - 5;
+        if (d > stand + 0.5) {
+          order(
+            s,
+            pt(
+              enemy.x + ((c.x - enemy.x) * stand) / d,
+              enemy.z + ((c.z - enemy.z) * stand) / d,
+            ),
+            g.blocks,
+          );
+        } else {
+          s.men[0].route = [];
+          s.goal = c;
+        }
+        s.vehicle.facing = Math.atan2(enemy.x - c.x, enemy.z - c.z);
+        s.target = threat.id;
         continue;
       }
     }
