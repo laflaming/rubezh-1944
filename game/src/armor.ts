@@ -2,7 +2,14 @@ import { exposure, muzzleHeight, shotOrigin } from "./posture";
 import { avoidFriendlyFire } from "./tactics";
 import { blast, impactPoint } from "./destruction";
 import { type Point, pt, dist, free, path, clear, type Block } from "./map";
-import { hullRadius, battery, spec, ordnance, type Chassis } from "./weapons";
+import {
+  penetrationSpread,
+  hullRadius,
+  battery,
+  spec,
+  ordnance,
+  type Chassis,
+} from "./weapons";
 import { type Squad, type Man, recruit, alive, center, order } from "./units";
 import { cover, type Battle } from "./combat";
 export type Vehicle = {
@@ -141,7 +148,11 @@ export function penetrate(
   const m = target.men[0],
     v = target.vehicle!;
   const armor = spec(target.team, v.kind).armor[armorSide(m, source)];
-  if (power * (0.74 + random() * 0.55) < armor) return false;
+  if (
+    power * (penetrationSpread.min + random() * penetrationSpread.width) <
+    armor
+  )
+    return false;
   m.hp = Math.max(0, m.hp - damage);
   m.hit = 0.45;
   v.repair = false;

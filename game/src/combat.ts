@@ -8,7 +8,7 @@ import { createSupply, logistics, type Supply } from "./supply";
 import { strategy } from "./strategy";
 import { type Point, type Block, pt, clear, dist, inside, nearby } from "./map";
 import { type Squad, alive, center, order, march, recruit } from "./units";
-import { rifles, sight } from "./weapons";
+import { rifles, sight, rocketPower, rocketRange } from "./weapons";
 import { type Shell, fire, resolve, armorAI, penetrate, tank } from "./armor";
 export function cover(m: Point, enemy: Point, blocks: Block[]) {
   const port = (m as import("./units").Man).port;
@@ -213,7 +213,8 @@ export class Battle {
             if (n.hp <= 0 || (automatic && !withinArc(s.axis, m, n))) continue;
             let d = dist(m, n),
               v = d - (s.target == f.id ? 35 : 0);
-            if (f.vehicle && (s.mg || m !== alive(s)[0] || d > 9)) continue;
+            if (f.vehicle && (s.mg || m !== alive(s)[0] || d > rocketRange))
+              continue;
             if (d < gun.range && v < best && clear(m, n, this.blocks)) {
               best = v;
               target = n;
@@ -230,7 +231,7 @@ export class Battle {
         let n = target;
         m.angle = Math.atan2(n.x - m.x, n.z - m.z);
         if (unit.vehicle) {
-          const hit = penetrate(unit, m, 79, 29, this.random);
+          const hit = penetrate(unit, m, rocketPower, 29, this.random);
           this.shots.push({
             from: shotOrigin(m),
             to: pt(n.x, n.z),

@@ -1,8 +1,16 @@
+import { armorSide } from "./armor";
+import { resetBounds } from "./cohesion";
 import { type Battle, cover } from "./combat";
 import { type Squad, alive, center, order } from "./units";
 import { type Point, dist, pt, clear, free } from "./map";
 import { impactPoint } from "./destruction";
-import { rifles } from "./weapons";
+import {
+  rifles,
+  spec,
+  rocketRange,
+  rocketPower,
+  penetrationSpread,
+} from "./weapons";
 
 // Search only the visible part of a contact. A wall is useful only if
 // firing across it is possible and it is on the way to the assigned sector.
@@ -91,4 +99,85 @@ export function avoidFriendlyFire(g: Battle, s: Squad, to: Point) {
         !other.vehicle &&
         alive(other).some((m) => dist(m, impact) < 3.4),
     );
+}
+
+// Consider only contacts passed by strategy, including a tank spotted by a friendly scout.
+export function guardFord(g: Battle, s: Squad, contacts: Squad[], ford: Point) {
+  if (!g.level || s.vehicle || s.mg || s.house != null) return false;
+  const c = center(s),
+    sign = s.team ? -1 : 1;
+  if (dist(c, ford) > 13 || c.z * sign < -2) return false;
+  const men = alive(s),
+    leader = men[0];
+  const threats = contacts.filter((f) => {
+    if (!f.vehicle) return false;
+    const enemy = f.men[0],
+      range = spec(f.team, f.vehicle.kind).range;
+    return (
+      (dist(enemy, ford) < range && clear(enemy, ford, g.blocks)) ||
+      men.some((m) => dist(m, enemy) < range && clear(m, enemy, g.blocks))
+    );
+  });
+  if (!threats.length) return false;
+  const vulnerable = threats.filter(
+    (f) =>
+      spec(f.team, f.vehicle!.kind).armor[armorSide(f.men[0], leader)] <
+      rocketPower * (penetrationSpread.min + penetrationSpread.width),
+  );
+  const close = vulnerable.find(
+    (f) =>
+      dist(leader, f.men[0]) <= rocketRange &&
+      clear(leader, f.men[0], g.blocks),
+  );
+  if (close && leader.cool <= 0.5) {
+    resetBounds(s);
+    for (const m of men) m.route = [];
+    s.goal = c;
+    s.target = close.id;
+    return true;
+  }
+  // Finish a short approach against light armour if a shot is ready on arrival.
+  if (
+    threats.length === 1 &&
+    vulnerable.length &&
+    !close &&
+    leader.cool <= 0.5 &&
+    s.stress < 0.3 &&
+    dist(leader, vulnerable[0].men[0]) < rocketRange + 4 &&
+    dist(ford, vulnerable[0].men[0]) < rocketRange - 1
+  )
+    return false;
+  // Seek a position behind solid cover on our bank. If the house is
+  // gone, prefer distance over the extra walk to a useless corner.
+  let best: Point | undefined,
+    score = -Infinity;
+  for (const x of [23, 28, 18, 12, 32]) {
+    for (const z of [14, 18, 22]) {
+      const p = pt(Math.sign(ford.x) * x, sign * z);
+      if (!free(p, g.blocks, 1.5)) continue;
+      const safety = Math.min(
+        ...threats.map((f) => {
+          const m = f.men[0],
+            d = dist(m, p);
+          return (
+            d +
+            (!clear(m, p, g.blocks)
+              ? 30
+              : d > spec(f.team, f.vehicle!.kind).range
+                ? 12
+                : 0)
+          );
+        }),
+      );
+      const value = safety - dist(p, c) * 1.1;
+      if (value > score) {
+        best = p;
+        score = value;
+      }
+    }
+  }
+  if (!best) return false;
+  order(s, best, g.blocks);
+  s.regroupUntil = g.time + 5;
+  return true;
 }

@@ -41,6 +41,7 @@ export function recruit(
     leg: 0,
     patrol: 0,
     holdUntil: 0,
+    regroupUntil: 0,
     nextHold: 0,
     men: Array.from({ length: mg ? 3 : 5 }, (_, i) => ({
       x: x + (team ? -1 : 1) * ((i % 3) - 1) * 1.35,

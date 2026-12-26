@@ -4,7 +4,7 @@ import { resetBounds } from "./cohesion";
 import { defendHouse } from "./garrison";
 import { pickup, drop } from "./transport";
 import { spec, reinforcement, dangerRadius } from "./weapons";
-import { react } from "./tactics";
+import { react, guardFord } from "./tactics";
 import type { Battle } from "./combat";
 import { clear, dist, pt } from "./map";
 import { alive, center, order, type Squad } from "./units";
@@ -255,8 +255,10 @@ export function strategy(g: Battle, t: number) {
       go(pt(-sign * 2, sign * 10));
       continue;
     }
+    if (g.time < s.regroupUntil) continue;
     const start = openingGoal(g, s);
     if (start) {
+      if (start.index !== 3 && guardFord(g, s, contacts, start.point)) continue;
       if (start.index === 3) coveringBridge = true;
       assigned.set(start.index, (assigned.get(start.index) ?? 0) + 1);
       if (
@@ -331,6 +333,8 @@ export function strategy(g: Battle, t: number) {
     });
     assigned.set(target, (assigned.get(target) ?? 0) + 1);
     const n = map.nodes[target];
+    if ((target === 2 || target === 4) && guardFord(g, s, contacts, n))
+      continue;
     if (defendHouse(g, s, contacts, n)) continue;
     if (react(g, s, contacts, n)) continue;
     if (

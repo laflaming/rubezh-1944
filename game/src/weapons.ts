@@ -1,3 +1,6 @@
+export const rocketRange = 9,
+  rocketPower = 79;
+export const penetrationSpread = { min: 0.74, width: 0.55 };
 export const rifles = [
   { range: 17, delay: 1.6, damage: 29, mag: 8 },
   { range: 17.6, delay: 1.88, damage: 35, mag: 5 },

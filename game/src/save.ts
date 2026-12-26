@@ -26,6 +26,7 @@ export function restore(data: Save) {
   for (const s of g.squads) {
     s.axis ??= s.men[s.gunner]?.angle ?? (s.team ? 0 : Math.PI);
     s.morale ??= 1;
+    s.regroupUntil ??= 0;
     s.strength ??= s.men.filter((m) => m.hp > 0).length;
     s.byRush ??= false;
     s.bounding ??= false;
