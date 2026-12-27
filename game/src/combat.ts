@@ -1,3 +1,4 @@
+import { transportCourseStep, type TransportCourse } from "./transportCourse";
 import type { SupplyCourse } from "./supplyCourse";
 import { courseStep, type ArmorCourse } from "./armorCourse";
 import { retrieve, approach } from "./retrieve";
@@ -58,6 +59,7 @@ export class Battle {
   annihilation = false;
   armorCourse?: ArmorCourse;
   supplyCourse?: SupplyCourse;
+  transportCourse?: TransportCourse;
   tutorial = -1;
   lesson = 0;
   trainee = -1;
@@ -323,6 +325,7 @@ export class Battle {
       }
     }
     transport(this);
+    transportCourseStep(this);
     courseStep(this);
     if (this.supply) return logistics(this, dt);
     if (this.annihilation) {

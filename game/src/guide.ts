@@ -28,8 +28,8 @@ export function showGuide() {
     [
       L("Бронетехника", "Vehicles"),
       L(
-        "«Корпус» задаёт направление лобовой брони. «По цели» открывает прицел с дальностью и препятствиями. Ведите его пальцем и отпустите для выстрела. «Назад» включает задний ход для следующего приказа. В состоянии «Уступает» машина пропускает союзника и продолжает исходный маршрут. Режим «Учебный танк» позволяет отработать команды по шагам.",
-        "Hull sets the direction of frontal armour. Fire here opens the sight with range and obstructions. Drag it and release to fire. Reverse applies to the next movement order. A Yielding vehicle lets an ally pass, then continues its original order. Tank training walks you through the commands.",
+        "«Корпус» задаёт направление лобовой брони. «По цели» открывает прицел с дальностью и препятствиями. Ведите его пальцем и отпустите для выстрела. «Назад» включает задний ход для следующего приказа. В состоянии «Уступает» машина пропускает союзника и продолжает исходный маршрут. Режим «Учебный танк» позволяет отработать команды по шагам. Для БТР «Посадка» отправляет отряд к машине, «Отмена» прерывает посадку, «Высадить» работает после остановки. Пройдите «Учебный БТР» для практики.",
+        "Hull sets the direction of frontal armour. Fire here opens the sight with range and obstructions. Drag it and release to fire. Reverse applies to the next movement order. A Yielding vehicle lets an ally pass, then continues its original order. Tank training walks you through the commands. For half-tracks, Board sends infantry to the vehicle, Cancel interrupts boarding and Unload works after a full stop. Try Transport training to practise.",
       ),
     ],
     [
