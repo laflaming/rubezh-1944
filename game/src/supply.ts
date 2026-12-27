@@ -1,3 +1,4 @@
+import { cancelYield } from "./traffic";
 import { pack, operatorOf } from "./support";
 import { L } from "./lang";
 import type { Battle } from "./combat";
@@ -281,6 +282,7 @@ export function request(
     state.replaced++;
   }
   if (a === "repair" && s?.vehicle) {
+    cancelYield(s);
     s.vehicle.facing = undefined;
     s.vehicle.aim = undefined;
     s.vehicle.repair = true;

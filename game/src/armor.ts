@@ -1,3 +1,4 @@
+import { traffic, cancelYield, type YieldState } from "./traffic";
 import { canCrush, vehicleObstacles, vehiclePath } from "./mobility";
 import { exposure, muzzleHeight, shotOrigin } from "./posture";
 import { avoidFriendlyFire } from "./tactics";
@@ -14,6 +15,8 @@ import {
 import { type Squad, type Man, recruit, alive, center, order } from "./units";
 import { cover, type Battle } from "./combat";
 export type Vehicle = {
+  traffic?: YieldState;
+  trafficDelay?: number;
   kind?: Chassis;
   passenger?: number;
   riders?: number;
@@ -63,6 +66,7 @@ export function faceHull(s: Squad, point: Point) {
   const v = s.vehicle,
     m = s.men[0];
   if (!v || m.hp <= 0 || dist(m, point) < 0.75) return false;
+  cancelYield(s);
   m.route = [];
   s.goal = pt(m.x, m.z);
   s.target = -1;
@@ -82,6 +86,7 @@ export function drive(s: Squad, blocks: Block[], squads: Squad[], dt: number) {
     m.hp = Math.min(100, m.hp + dt * 4);
     if (m.hp >= 100) v.tracks = v.engine = v.gun = v.repair = false;
   }
+  const wait = traffic(s, squads, blocks, dt);
   while (m.route.length && dist(m, m.route[0]) < 0.19) m.route.shift();
   let q = m.route[0],
     speed = 0;
@@ -94,7 +99,7 @@ export function drive(s: Squad, blocks: Block[], squads: Squad[], dt: number) {
   }
   if (v.facing != null && Math.abs(wrap(v.facing - m.angle)) < 1e-6)
     v.facing = undefined;
-  if (q) {
+  if (q && !wait) {
     const desired =
       Math.atan2(q.x - m.x, q.z - m.z) + (v.reverse ? Math.PI : 0);
     const delta = wrap(desired - m.angle);
@@ -147,7 +152,13 @@ export function drive(s: Squad, blocks: Block[], squads: Squad[], dt: number) {
             },
           ]
         : blocks;
-      m.route = vehiclePath(m, s.goal, detour, v.kind, radius);
+      m.route = vehiclePath(
+        m,
+        v.traffic?.phase === "back" ? v.traffic.bay : s.goal,
+        detour,
+        v.kind,
+        radius,
+      );
       v.blocked = 0;
     }
     return [];

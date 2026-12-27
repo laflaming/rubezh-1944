@@ -1,3 +1,4 @@
+import { cancelYield } from "./traffic";
 import {
   placement,
   protectionAt,
@@ -453,13 +454,15 @@ function update() {
           " · " +
           (v.repair
             ? L("Ремонт", "Repair")
-            : v.tracks
-              ? L("Ходовая", "Tracks")
-              : v.engine
-                ? L("Мотор", "Engine")
-                : v.gun
-                  ? L("Башня", "Turret")
-                  : Math.ceil(s.men[0].hp) + "%") +
+            : v.traffic
+              ? L("Уступает", "Yielding")
+              : v.tracks
+                ? L("Ходовая", "Tracks")
+                : v.engine
+                  ? L("Мотор", "Engine")
+                  : v.gun
+                    ? L("Башня", "Turret")
+                    : Math.ceil(s.men[0].hp) + "%") +
           '<i style="background:linear-gradient(90deg,#91caa2 ' +
           s.men[0].hp +
           '%,#454b47 0)"></i>',
@@ -730,6 +733,7 @@ el("repair").onclick = () => {
     }
     return;
   }
+  cancelYield(s);
   s.vehicle.facing = undefined;
   s.vehicle.aim = undefined;
   s.vehicle.repair = !s.vehicle.repair;
@@ -858,6 +862,7 @@ function tapTerrain(x: number, y: number) {
     let squad = g.squads[id];
     if (s) {
       if (squad.vehicle) {
+        cancelYield(squad);
         squad.vehicle.repair = false;
         squad.vehicle.facing = undefined;
         squad.vehicle.aim = undefined;
@@ -1069,6 +1074,7 @@ el("stop").onclick = () => {
       aiming = reverse = false;
       const v = g.squads[i].vehicle;
       if (v) {
+        cancelYield(g.squads[i]);
         v.facing = undefined;
         v.aim = undefined;
         v.repair = false;
@@ -1243,6 +1249,7 @@ function frame(now: number) {
     !selected.some(
       (id) =>
         g.squads[id].vehicle?.aim ||
+        g.squads[id].vehicle?.traffic ||
         alive(g.squads[id]).some((m) => m.route.length),
     )
   )

@@ -1,3 +1,4 @@
+import { cancelYield } from "./traffic";
 import { vehiclePath } from "./mobility";
 import { pack } from "./support";
 import { resetBounds, rotateTeams } from "./cohesion";
@@ -116,6 +117,7 @@ export function order(
   s.goal = p;
   s.target = -1;
   if (s.vehicle) {
+    cancelYield(s);
     s.vehicle.aim = undefined;
     s.vehicle.facing = undefined;
     s.vehicle.reverse = s.vehicle.repair = false;

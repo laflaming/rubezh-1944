@@ -1,3 +1,4 @@
+import { cancelYield } from "./traffic";
 import { type Block, type Point, dist, pt, inside, height, water } from "./map";
 import type { Battle } from "./combat";
 import { spec } from "./weapons";
@@ -70,6 +71,7 @@ export function bombard(s: Squad, p: Point, blocks: Block[]) {
     plan = shotPlan(s, p, blocks);
   if (!v || !plan?.valid) return false;
   const { hit } = plan;
+  cancelYield(s);
   v.facing = undefined;
   v.aim = hit;
   v.repair = v.reverse = false;

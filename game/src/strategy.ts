@@ -154,6 +154,7 @@ export function strategy(g: Battle, t: number) {
       .slice()
       .sort((a, b) => dist(c, center(a)) - dist(c, center(b)))[0];
     function go(p: { x: number; z: number }) {
+      if (s.vehicle?.traffic && dist(s.goal, p) < 1.35) return;
       if (
         dist(s.goal, p) > 1.35 ||
         (!alive(s).some((m) => m.route.length) && dist(c, p) > 4.3)
