@@ -68,7 +68,7 @@
       font-weight: bold;
     }
   </style>
-  <script type="module" crossorigin src="./assets/index-BKh7r8Ry.js"></script>
+  <script type="module" crossorigin src="./assets/index-DzcDSG73.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-B8BxC-RG.css">
 
   <body>
@@ -84,16 +84,6 @@
         const boot = document.getElementById("boot"),
           button = boot.querySelector("button"),
           note = boot.querySelector("p");
-        let en = false;
-        try {
-          en = localStorage.getItem("language") === "en";
-        } catch {}
-        if (en) {
-          boot.querySelector("strong").textContent = "RUBEZH 1944";
-          note.textContent = "Preparing map · Crossing";
-          button.textContent = "Retry";
-          boot.querySelector("progress").setAttribute("aria-label", "Loading");
-        }
         function failed(event) {
           if (
             event?.target instanceof HTMLElement &&
@@ -102,9 +92,8 @@
             return;
           if (!boot.isConnected) return;
           boot.querySelector("progress").hidden = true;
-          note.textContent = en
-            ? "Launch failed. Check the connection and WebGL 2 support."
-            : "Игра не запустилась. Проверьте соединение и поддержку WebGL 2.";
+          note.textContent =
+            "Игра не запустилась. Проверьте соединение и поддержку WebGL 2.";
           button.hidden = false;
         }
         button.onclick = () => location.reload();

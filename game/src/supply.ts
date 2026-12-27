@@ -1,7 +1,7 @@
 import { supplyCourseStep } from "./supplyCourse";
 import { cancelYield } from "./traffic";
 import { pack, operatorOf } from "./support";
-import { L } from "./lang";
+
 import type { Battle } from "./combat";
 import { type Point, pt, dist, slot, free } from "./map";
 import { type Squad, alive, center, recruit } from "./units";
@@ -15,11 +15,11 @@ import {
 import { visible } from "./combat";
 import { tank } from "./armor";
 export const sectorNames = () => [
-  L("Южный склад", "South depot"),
-  L("Северный склад", "North depot"),
-  L("Брод W", "West ford"),
-  L("Мост", "Bridge"),
-  L("Брод E", "East ford"),
+  "Южный склад",
+  "Северный склад",
+  "Брод З",
+  "Мост",
+  "Брод В",
 ];
 export const bases = [pt(0, 30), pt(0, -30)];
 export const sectorRadius = 4.4;
@@ -142,7 +142,7 @@ export function population(g: Battle, t: number) {
   );
 }
 export function check(g: Battle, t: number, a: Action, s?: Squad) {
-  if (!g.supply || g.winner >= 0) return L("Бой завершён", "Match over");
+  if (!g.supply || g.winner >= 0) return "Бой завершён";
   const state = g.supply.teams[t],
     price = costs[a];
   if (
@@ -156,52 +156,39 @@ export function check(g: Battle, t: number, a: Action, s?: Squad) {
     a === "light"
   ) {
     if ((a === "heavy" || a === "destroyer") && a !== reinforcement(t))
-      return L("Другая армия", "Wrong faction");
-    if (state.queue) return L("Штаб занят", "HQ busy");
-    if (population(g, t) + charge[a] > popCap)
-      return L("Лимит армии", "Army limit");
+      return "Другая армия";
+    if (state.queue) return "Штаб занят";
+    if (population(g, t) + charge[a] > popCap) return "Лимит армии";
     if (
       a !== "mg" &&
       a !== "infantry" &&
       g.side(t).filter((u) => u.vehicle).length >= 2
     )
-      return L("Максимум две машины", "Two vehicles maximum");
+      return "Максимум две машины";
   }
   if (a === "replace" || a === "repair") {
-    if (!s || s.team !== t || !alive(s).length)
-      return L("Выберите подразделение", "Select a unit");
-    if (a === "replace" && s.house != null)
-      return L("Покиньте дом", "Leave building");
+    if (!s || s.team !== t || !alive(s).length) return "Выберите подразделение";
+    if (a === "replace" && s.house != null) return "Покиньте дом";
     if (a === "replace" && (s.vehicle || alive(s).length === s.men.length))
-      return L("Нужен неполный отряд", "Select a depleted squad");
+      return "Нужен неполный отряд";
     if (
       a === "repair" &&
       (!s.vehicle || s.men[0].hp >= 100 || s.vehicle.repair)
     )
-      return L("Ремонт не требуется", "No repair needed");
+      return "Ремонт не требуется";
     if (!supplied(g.supply, t, center(s)))
-      return L(
-        "Нужна база или связанный сектор",
-        "Move to base or a connected sector",
-      );
+      return "Нужна база или связанный сектор";
   }
   if (a === "barrage" && (state.nextBarrage ?? 0) > g.time)
     return (
-      L("Орудия заняты", "Battery busy") +
-      " · " +
-      Math.ceil(state.nextBarrage - g.time) +
-      L(" с", " s")
+      "Орудия заняты" + " · " + Math.ceil(state.nextBarrage - g.time) + " с"
     );
   if (a === "rally" && state.nextRally > g.time)
-    return L("Связь восстанавливается", "Rally cooling down");
-  if (a === "drill" && state.trained)
-    return L("Подготовка завершена", "Training complete");
-  if (state.men < price.men)
-    return L("Не хватает резервов", "Insufficient manpower");
-  if (state.ammo < price.ammo)
-    return L("Не хватает боеприпасов", "Insufficient ammo");
-  if (state.fuel < price.fuel)
-    return L("Не хватает топлива", "Insufficient fuel");
+    return "Связь восстанавливается";
+  if (a === "drill" && state.trained) return "Подготовка завершена";
+  if (state.men < price.men) return "Не хватает резервов";
+  if (state.ammo < price.ammo) return "Не хватает боеприпасов";
+  if (state.fuel < price.fuel) return "Не хватает топлива";
   return "";
 }
 export function request(
@@ -222,7 +209,7 @@ export function request(
       Math.max(Math.abs(target.x), Math.abs(target.z)) > 35 ||
       !visible(target, g.side(t), g.blocks)
     )
-      return L("Нужна видимая цель", "Target must be visible");
+      return "Нужна видимая цель";
     state.nextBarrage = g.time + battery.cooldown;
     // A simultaneous fire mission must not consume the other battery's draws.
     if (!state.fireSeed)

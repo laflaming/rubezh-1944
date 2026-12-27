@@ -72,8 +72,7 @@ try {
     );
     await p.screenshot({ path: "reports/result50-" + mode + ".png" });
     if (mode === 0) {
-      await p.tap("#language");
-      assert.match(await p.innerText("#debrief"), /Infantry remaining/);
+      assert.match(await p.innerText("#debrief"), /Бойцов осталось/);
     }
   }
   assert.deepEqual(errors, []);

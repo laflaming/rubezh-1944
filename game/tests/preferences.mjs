@@ -47,12 +47,11 @@ try {
   assert.equal(await quality(p), 4);
   await p.selectOption("#quality", { index: 0 });
   await p.tap("#mute");
-  await p.tap("#language");
   await p.reload();
   await p.waitForSelector("#new");
   assert.equal(await quality(p), 0);
-  assert.equal(await p.innerText("#mute"), "Muted");
-  assert.equal(await p.locator("html").getAttribute("lang"), "en");
+  assert.equal(await p.innerText("#mute"), "Без звука");
+  assert.equal(await p.locator("html").getAttribute("lang"), "ru");
   assert(
     (await p
       .locator("canvas")
@@ -65,7 +64,7 @@ try {
   await p.tap("#pause");
   await p.tap("#save");
   await p.waitForFunction(
-    () => document.querySelector("#save").textContent === "Saved",
+    () => document.querySelector("#save").textContent === "Сохранено",
   );
   // Global preferences override neither the saved battle nor its simulation.
   await p.selectOption("#quality", { index: 3 });
@@ -73,7 +72,7 @@ try {
   await p.reload();
   await p.waitForSelector("#manual:not([hidden])");
   assert.equal(await quality(p), 3);
-  assert.equal(await p.innerText("#mute"), "Sound on");
+  assert.equal(await p.innerText("#mute"), "Звук вкл.");
   assert(
     (await p
       .locator("canvas")
@@ -90,7 +89,7 @@ try {
   await p.reload();
   await p.waitForSelector("#new");
   assert.equal(await quality(p), 4);
-  assert.equal(await p.innerText("#mute"), "Muted");
+  assert.equal(await p.innerText("#mute"), "Без звука");
   await p.screenshot({ path: `reports/preferences53-${Number(wk)}.png` });
   await p.evaluate(() =>
     localStorage.setItem("rubezh.preferences.v1", "broken"),
@@ -98,14 +97,13 @@ try {
   await p.reload();
   await p.waitForSelector("#new");
   assert.equal(await quality(p), 4);
-  assert.equal(await p.innerText("#mute"), "Sound on");
+  assert.equal(await p.innerText("#mute"), "Звук вкл.");
   await p.close();
   const denied = await setup(true);
   await denied.selectOption("#quality", { index: 0 });
   await denied.tap("#mute");
-  await denied.tap("#language");
   assert.equal(await quality(denied), 0);
-  assert.equal(await denied.innerText("#mute"), "Muted");
+  assert.equal(await denied.innerText("#mute"), "Без звука");
   await denied.tap("#new");
   await denied.tap("#pause");
   assert.equal(await quality(denied), 0);

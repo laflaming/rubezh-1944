@@ -58,9 +58,8 @@ try {
   await p.screenshot({ path: "reports/guide47.png" });
   await p.tap("#controlsGuide button");
   await p.waitForSelector("#controlsGuide", { state: "detached" });
-  await p.tap("#language");
   await p.tap("#help");
-  assert.equal(await p.innerText("#guideTitle"), "Controls");
+  assert.equal(await p.innerText("#guideTitle"), "Управление");
   await p.keyboard.press("Escape");
   await p.waitForSelector("#controlsGuide", { state: "detached" });
   await p.tap("#new");
@@ -70,7 +69,7 @@ try {
   await p.waitForSelector("#resume");
   assert.deepEqual(errors, []);
   console.log(
-    "guide translations, scrolling, close, keyboard and paused match passed",
+    "Russian guide, scrolling, close, keyboard and paused match passed",
   );
 } finally {
   await b.close();

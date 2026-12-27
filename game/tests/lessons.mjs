@@ -20,9 +20,27 @@ try {
     if (m.type() === "error") errors.push(m.text());
   });
   p.setDefaultTimeout(45000);
+  await p.addInitScript(() => localStorage.setItem("language", "en"));
   await p.goto(process.env.GAME_URL ?? "http://localhost:3000");
   await p.waitForSelector("#new");
   await p.selectOption("#quality", { index: 0 });
+  assert.equal(await p.locator("html").getAttribute("lang"), "ru");
+  assert.equal(await p.locator("#language").count(), 0);
+  assert.equal(
+    await p.evaluate(
+      async () => (await (await fetch("./app.webmanifest")).json()).lang,
+    ),
+    "ru",
+  );
+  for (const id of ["mode", "side", "level", "lesson", "quality"]) {
+    assert.ok(
+      await p
+        .locator("#" + id + " option")
+        .evaluateAll((options) =>
+          options.every((option) => /[А-Яа-яЁё]/.test(option.textContent)),
+        ),
+    );
+  }
   assert.equal(await p.locator("#mode option").count(), 6);
   assert(await p.locator("#lesson").isHidden());
   await p.selectOption("#level", { index: 2 });
@@ -43,18 +61,17 @@ try {
   assert(await p.locator("#lesson").isHidden());
   assert.equal(await p.locator("#level").evaluate((e) => e.selectedIndex), 2);
   await p.selectOption("#mode", { index: 4 });
-  await p.tap("#language");
   assert.equal(await p.inputValue("#lesson"), "transport");
   assert.equal(await p.locator("#side").evaluate((e) => e.selectedIndex), 1);
   assert.equal(
     await p.locator("#lesson").getAttribute("aria-label"),
-    "Training topic",
+    "Тема обучения",
   );
-  assert.match(await p.innerText("#brief"), /half-track/);
+  assert.match(await p.innerText("#brief"), /БТР/);
   for (const width of [640, 844, 740]) {
     await p.setViewportSize({ width, height: 360 });
     await p.waitForTimeout(150);
-    for (const id of ["mode", "side", "lesson", "language", "new"])
+    for (const id of ["mode", "side", "lesson", "mute", "new"])
       assert.ok(
         await p.locator("#" + id).evaluate((e) => {
           const r = e.getBoundingClientRect();
@@ -77,7 +94,7 @@ try {
   assert(await p.locator("#level").isHidden());
   await p.tap("#save");
   await p.waitForFunction(
-    () => document.querySelector("#save").textContent === "Saved",
+    () => document.querySelector("#save").textContent === "Сохранено",
   );
   await p.reload();
   await p.waitForSelector("#manual:not([hidden])");
@@ -85,13 +102,12 @@ try {
   await p.tap("#pause");
   assert.equal(await p.inputValue("#lesson"), "transport");
   assert.equal(await p.locator("#mode").evaluate((e) => e.selectedIndex), 4);
-  await p.tap("#language");
   assert.equal(await p.inputValue("#lesson"), "transport");
   assert.match(await p.innerText("#brief"), /БТР/);
   assert.deepEqual(errors, []);
   console.log(
     b.browserType().name(),
-    "grouped training topics, descriptions, language, layout and saved lesson passed",
+    "grouped Russian training topics, descriptions, layout and saved lesson passed",
   );
 } finally {
   await b.close();

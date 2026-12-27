@@ -32,7 +32,6 @@ try {
     await p.selectOption("#mode", { index: 4 });
     await p.selectOption("#lesson", "armor");
     await p.selectOption("#side", { index: side });
-    if (side) await p.tap("#language");
     await p.tap("#new");
     await hint("1 / 5");
     await p.tap(side ? "#s5" : "#s4");
@@ -47,10 +46,7 @@ try {
     await hint("3 / 5");
     await p.tap("#reverse");
     await p.waitForSelector("#lessonTarget:not([hidden])");
-    assert.equal(
-      await p.innerText("#lessonTarget"),
-      side ? "Position" : "Позиция",
-    );
+    assert.equal(await p.innerText("#lessonTarget"), "Позиция");
     for (const width of [640, 844, 740]) {
       await p.setViewportSize({ width, height: 360 });
       await p.waitForTimeout(100);
@@ -105,10 +101,7 @@ try {
     await hint("4 / 5");
     await p.tap("#bomb");
     await p.waitForSelector("#lessonTarget:not([hidden])");
-    assert.equal(
-      await p.innerText("#lessonTarget"),
-      side ? "Target" : "Мишень",
-    );
+    assert.equal(await p.innerText("#lessonTarget"), "Мишень");
     await p.tap("#lessonTarget");
     await hint("5 / 5");
     await p.screenshot({

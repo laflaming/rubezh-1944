@@ -13,7 +13,7 @@ import {
 } from "./map";
 import { alive, center, type Squad } from "./units";
 import type { Battle } from "./combat";
-import { L } from "./lang";
+
 export function nearestHouse(g: Battle, s: Squad) {
   const c = center(s);
   return g.blocks
@@ -34,22 +34,22 @@ export function occupy(g: Battle, s: Squad, h: Block) {
     s.house != null ||
     !alive(s).length
   )
-    return L("Вход недоступен", "Cannot enter");
+    return "Вход недоступен";
   if (
     g.squads.some(
       (u) => u.house === idx && alive(u).length && u.team === s.team,
     )
   )
-    return L("Дом занят", "Occupied");
+    return "Дом занят";
   const c = center(s);
   const sign = [1, -1]
     .filter((k) => free(door(h, k), g.blocks))
     .sort((a, b) => dist(c, door(h, a)) - dist(c, door(h, b)))[0];
-  if (!sign) return L("Вход закрыт", "Door blocked");
+  if (!sign) return "Вход закрыт";
   const dest = door(h, sign);
   const routes = alive(s).map((m) => path(m, dest, g.blocks));
   if (routes.some((r, i) => dist(r.at(-1) ?? alive(s)[i], dest) > 1.3))
-    return L("Нет пути", "No route");
+    return "Нет пути";
   resetBounds(s);
   if (s.mg) pack(s);
   s.boarding = undefined;

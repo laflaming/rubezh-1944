@@ -72,8 +72,7 @@ try {
   await p.waitForSelector("#debrief", { timeout: 60000 });
   assert.match(await p.innerText("#debrief"), /Первый приказ ИИ/);
   await p.screenshot({ path: "reports/result18" + Number(wk) + ".png" });
-  await p.tap("#language");
-  assert.match(await p.innerText("#debrief"), /AI opening/);
+  assert.match(await p.innerText("#debrief"), /Первый приказ ИИ/);
   await p.tap("#new");
   await p.waitForSelector("#menu", { state: "hidden" });
   assert.deepEqual(errors, []);

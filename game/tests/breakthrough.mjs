@@ -31,7 +31,7 @@ try {
   await p.selectOption("#level", { index: 1 });
   await p.tap("#new");
   const id = wk ? "#s5" : "#s4",
-    name = wk ? "Tiger I" : "M10";
+    name = wk ? "Тигр I" : "M10";
   assert.ok((await p.innerText(id)).includes(name));
   // Save the starting force before combat can destroy the selected vehicle.
   await p.tap("#pause");

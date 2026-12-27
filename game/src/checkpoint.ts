@@ -1,5 +1,5 @@
 import type { Report } from "./recon";
-import { L } from "./lang";
+
 import { readMatch, storeMatch, snapshot, restore, type Save } from "./save";
 import { explored } from "./fog";
 import { focus, zoom, yaw } from "./view";
@@ -41,12 +41,11 @@ export function slots(
       try {
         await save(g, selected, "manual", groups, reports);
         if (version === token) {
-          button.textContent = L("Сохранено", "Saved");
+          button.textContent = "Сохранено";
           slots(g, selected, groups, reports, load);
         }
       } catch {
-        if (version === token)
-          button.textContent = L("Ошибка записи", "Save failed");
+        if (version === token) button.textContent = "Ошибка записи";
       }
     };
   for (const slot of ["manual", "auto"]) {
@@ -56,23 +55,22 @@ export function slots(
         if (!data || version !== token) return;
         b.hidden = false;
         b.textContent =
-          (slot === "auto" ? L("Авто", "Auto") : L("Загрузить", "Load")) +
+          (slot === "auto" ? "Авто" : "Загрузить") +
           " · " +
-          (data.state.player ? L("ГЕР", "GER") : L("США", "USA")) +
+          (data.state.player ? "ГЕР" : "США") +
           " " +
           Math.floor(data.state.time) +
-          L(" с", " s");
+          " с";
         b.onclick = () => {
           try {
             load(restore(data), data.view);
           } catch {
-            b.textContent = L("Ошибка чтения", "Load failed");
+            b.textContent = "Ошибка чтения";
           }
         };
       })
       .catch(() => {
-        if (button && version === token)
-          button.textContent = L("Нет доступа", "Unavailable");
+        if (button && version === token) button.textContent = "Нет доступа";
       });
   }
 }

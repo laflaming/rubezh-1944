@@ -97,7 +97,7 @@ const fleet = {
       range: 18,
     },
     {
-      name: "Luchs",
+      name: "Лукс",
       speed: 7.1,
       turn: 1.46,
       slew: 1.75,
@@ -112,7 +112,7 @@ const fleet = {
 export function spec(team: number, kind: Chassis = "armor") {
   if (kind === "heavy")
     return {
-      name: "Tiger I",
+      name: "Тигр I",
       speed: 3.85,
       turn: 0.68,
       slew: 0.65,

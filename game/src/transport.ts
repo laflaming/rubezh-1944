@@ -1,7 +1,7 @@
 import type { Battle } from "./combat";
 import { dist, free, pt, type Point } from "./map";
 import { alive, center, order, type Squad } from "./units";
-import { L } from "./lang";
+
 import { hullRadius } from "./weapons";
 
 // Crossing a low fence is legal for a sight line but not for a passenger.
@@ -27,10 +27,10 @@ export function pickup(g: Battle, car: Squad, inf: Squad) {
     v.passenger != null ||
     v.repair
   )
-    return L("Посадка недоступна", "Cannot board");
+    return "Посадка недоступна";
   if (g.squads.some((u) => u !== inf && u.boarding === car.id))
-    return L("Уже идёт посадка", "Already boarding");
-  if (inf.stress > 0.75) return L("Отряд подавлен", "Squad pinned");
+    return "Уже идёт посадка";
+  if (inf.stress > 0.75) return "Отряд подавлен";
   const m = car.men[0];
   m.route = [];
   car.goal = pt(m.x, m.z);
@@ -42,12 +42,12 @@ export function pickup(g: Battle, car: Squad, inf: Squad) {
 }
 export function drop(g: Battle, car: Squad) {
   const v = car.vehicle;
-  if (v?.passenger == null) return L("Нет пассажиров", "No passengers");
+  if (v?.passenger == null) return "Нет пассажиров";
   const m = car.men[0],
     wreck = m.hp <= 0,
     s = g.squads[v.passenger];
   if (!wreck && (Math.abs(v.speed) > 0.1 || m.route.length))
-    return L("Сначала остановитесь", "Stop first");
+    return "Сначала остановитесь";
   const men = s.men.filter((n) => n.hp > 0);
   const places: Point[] = [];
   const others = g.squads.filter((u) => u !== car && u !== s);
@@ -76,8 +76,7 @@ export function drop(g: Battle, car: Squad) {
       places.push(p);
     }
   }
-  if (!wreck && places.length < men.length)
-    return L("Нет места для высадки", "No room to unload");
+  if (!wreck && places.length < men.length) return "Нет места для высадки";
   delete v.passenger;
   delete v.riders;
   s.carrier = undefined;

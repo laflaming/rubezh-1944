@@ -1,5 +1,5 @@
 import { shotPlan } from "./destruction";
-import { L } from "./lang";
+
 import { type Block, type Point, pt, dist } from "./map";
 import type { Squad } from "./units";
 import { spec } from "./weapons";
@@ -91,17 +91,14 @@ export function sight(
       : "",
   );
   if (!target) return;
-  if (!gun)
-    return invalid
-      ? L("Слишком близко", "Too close")
-      : L("Отпустите для разворота", "Release to pivot");
-  if (!plan) return L("За границей карты", "Outside map");
+  if (!gun) return invalid ? "Слишком близко" : "Отпустите для разворота";
+  if (!plan) return "За границей карты";
   const label = invalid
     ? plan.distance < 3
-      ? L("Слишком близко", "Too close")
-      : L("Вне дальности", "Out of range")
+      ? "Слишком близко"
+      : "Вне дальности"
     : plan.blocked
-      ? L("Преграда", "Obstruction")
-      : L("До цели", "Target");
-  return label + " · " + plan.distance.toFixed(1) + L(" м", " m");
+      ? "Преграда"
+      : "До цели";
+  return label + " · " + plan.distance.toFixed(1) + " м";
 }

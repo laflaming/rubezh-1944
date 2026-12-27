@@ -27,7 +27,7 @@ let targeting = false;
 let dirty = true,
   lost = false;
 import { markup } from "./markup";
-import { L, language, english } from "./lang";
+
 import { displaySector } from "./sector";
 import { liftTime } from "./retrieve";
 import { pack, operatorOf, gunReady, face, supportGun } from "./support";
@@ -92,15 +92,15 @@ const label = (s: Squad) =>
   s.vehicle
     ? spec(s.team, s.vehicle.kind).name
     : s.mg
-      ? L("ПЛ", "MG") + (s.id - 4)
+      ? "ПЛ" + (s.id - 4)
       : s.id < 4
-        ? [L("А", "A"), L("Б", "B")][s.id % 2]
-        : L("П", "R") + (s.id - 4);
+        ? ["А", "Б"][s.id % 2]
+        : "П" + (s.id - 4);
 let nextSave = 15;
 function auto() {
   if (started && g.winner < 0)
     save(g, selected, "auto", groups, reports).catch(() => {
-      notice = L("Автосохранение недоступно", "Autosave unavailable");
+      notice = "Автосохранение недоступно";
       until = g.time + 3;
     });
 }
@@ -112,51 +112,34 @@ function show() {
   targeting = false;
   dirty = true;
   for (const [id, r] of [
-    ["bomb", L("По цели", "Fire here")],
-    ["repair", L("Ремонт", "Repair")],
-    ["reverse", L("Назад", "Reverse")],
-    ["group", L("Группа", "Group")],
-    ["stop", L("Стоп", "Stop")],
-    ["back", L("Отход", "Retreat")],
+    ["bomb", "По цели"],
+    ["repair", "Ремонт"],
+    ["reverse", "Назад"],
+    ["group", "Группа"],
+    ["stop", "Стоп"],
+    ["back", "Отход"],
   ])
     el(id).textContent = r;
   paused = true;
   menu.hidden = false;
-  menu.innerHTML = `<small>${L("РУБЕЖ 1944 · НОРМАНДИЯ", "RUBEZH 1944 · NORMANDY")}</small><h1>${g.winner < 0 ? L("Переправа", "Crossing") : g.winner === 2 ? L("Ничья", "Draw") : g.winner == g.player ? L("Победа", "Victory") : L("Поражение", "Defeat")}</h1><p id="brief">${
+  menu.innerHTML = `<small>РУБЕЖ 1944 · НОРМАНДИЯ</small><h1>${g.winner < 0 ? "Переправа" : g.winner === 2 ? "Ничья" : g.winner == g.player ? "Победа" : "Поражение"}</h1><p id="brief">${
     g.winner < 0
-      ? L(
-          "Займите круг у моста. Удерживайте его 90 секунд или уничтожьте врага. Нажмите на стену, чтобы укрыться.",
-          "Hold the bridge for 90 seconds or eliminate the enemy. Tap a wall to take cover.",
-        )
+      ? "Займите круг у моста. Удерживайте его 90 секунд или уничтожьте врага. Нажмите на стену, чтобы укрыться."
       : Math.floor(g.time) +
-        L(" с боя · Выжило ", " s · Survivors ") +
+        " с боя · Выжило " +
         g.squads
           .filter((s) => s.team === g.player && !s.vehicle)
           .flatMap((s) => s.men)
           .filter((m) => m.hp > 0).length +
         (g.supply
-          ? L(" бойцов · Захватов ", " · Captures ") +
-            g.supply.teams[g.player].captured
-          : L(" из 10", " of 10"))
+          ? " бойцов · Захватов " + g.supply.teams[g.player].captured
+          : " из 10")
   }</p>${debrief(g)}
-<div><select id="mode" aria-label="${L("Режим", "Mode")}"><option>${L("Пехота и танки", "Combined arms")}</option><option>${L("Только пехота", "Infantry")}</option><option>${L("Снабжение", "Supply lines")}</option><option>${L("Уничтожение", "Annihilation")}</option><option>${L("Обучение", "Training")}</option><option>${L("Прорыв", "Breakthrough")}</option></select><select id="side" aria-label="${L("Сторона", "Faction")}"><option>${L("США", "USA")}</option><option>${L("Германия", "Germany")}</option></select><select id="level" aria-label="${L("Сложность", "Difficulty")}"><option>${L("Новичок", "Rookie")}</option><option>${L("Тактик", "Tactician")}</option><option>${L("Ветеран", "Veteran")}</option></select><select id="lesson" hidden aria-label="${L("Тема обучения", "Training topic")}"><option value="infantry">${L("Пехота", "Infantry")}</option><option value="armor">${L("Танк", "Tank")}</option><option value="supply">${L("Снабжение", "Supply")}</option><option value="transport">${L("БТР", "Transport")}</option></select></div>
-<div><button id="language"></button><button id="mute">${muted ? L("Без звука", "Muted") : L("Звук вкл.", "Sound on")}</button><select id="quality"><option>${L("Низкое", "Low")}</option><option>${L("Среднее", "Medium")}</option><option>${L("Высокое", "High")}</option><option>${L("Ультра", "Ultra")}</option><option>${L("Авто", "Auto")}</option></select><button id="help" aria-label="${L("Управление", "Controls")}" title="${L("Управление", "Controls")}">?</button></div>
-<div>${started && g.winner < 0 ? '<button id="resume">' + L("Продолжить", "Resume") + "</button>" : ""}<button class="gold" id="new">${started ? L("Новый бой", "New match") : L("Начать бой", "Start battle")}</button></div>
-<div id="saves">${started && g.winner < 0 ? '<button id="save">' + L("Сохранить", "Save") + "</button>" : ""}<button hidden id="manual"></button><button hidden id="auto"></button></div>`;
+<div><select id="mode" aria-label="Режим"><option>Пехота и танки</option><option>Только пехота</option><option>Снабжение</option><option>Уничтожение</option><option>Обучение</option><option>Прорыв</option></select><select id="side" aria-label="Сторона"><option>США</option><option>Германия</option></select><select id="level" aria-label="Сложность"><option>Новичок</option><option>Тактик</option><option>Ветеран</option></select><select id="lesson" hidden aria-label="Тема обучения"><option value="infantry">Пехота</option><option value="armor">Танк</option><option value="supply">Снабжение</option><option value="transport">БТР</option></select></div>
+<div><button id="mute">${muted ? "Без звука" : "Звук вкл."}</button><select id="quality"><option>Низкое</option><option>Среднее</option><option>Высокое</option><option>Ультра</option><option>Авто</option></select><button id="help" aria-label="Управление" title="Управление">?</button></div>
+<div>${started && g.winner < 0 ? '<button id="resume">' + "Продолжить" + "</button>" : ""}<button class="gold" id="new">${started ? "Новый бой" : "Начать бой"}</button></div>
+<div id="saves">${started && g.winner < 0 ? '<button id="save">' + "Сохранить" + "</button>" : ""}<button hidden id="manual"></button><button hidden id="auto"></button></div>`;
   el("help").onclick = showGuide;
-  el("language").textContent = english ? "Русский" : "English";
-  el("language").onclick = () => {
-    const ids = ["mode", "side", "level", "lesson"],
-      old = ids.map((id) => (el(id) as HTMLSelectElement).selectedIndex);
-    language(!english);
-    for (const id of ["openHQ", "sites", "hq"]) el(id).remove();
-    setupCommand(targetBattery);
-    show();
-    ids.forEach(
-      (id, i) => ((el(id) as HTMLSelectElement).selectedIndex = old[i]),
-    );
-    el("mode").dispatchEvent(new Event("change"));
-  };
   slots(g, selected, groups, reports, (game, v) => {
     g = game;
     blocks = g.blocks;
@@ -198,40 +181,23 @@ function show() {
     el("level").hidden = training;
     if (g.winner >= 0) return;
     const lessons = {
-      infantry: L(
+      infantry:
         "Освойте стрельбу с колена и перебежки к стене. Когда будете готовы, отправьте отряд к мосту.",
-        "Practice kneeling and bounding to cover. When ready, send your squad to the bridge.",
-      ),
-      armor: L(
+      armor:
         "Освойте разворот лобовой брони, задний ход и прицельный выстрел. До конца урока враг удерживает свой берег.",
-        "Practice facing frontal armour, reversing and aimed fire. The enemy holds its bank until the lesson ends.",
-      ),
-      supply: L(
+      supply:
         "Закажите стрелков, дождитесь подкрепления и захватите связанный мост. До окончания урока враг удерживает свой берег.",
-        "Order rifles, wait for reinforcements and capture the connected bridge. The enemy holds its bank until the lesson ends.",
-      ),
-      transport: L(
+      transport:
         "Посадите пехоту в подготовленный БТР, перевезите к метке и высадите после остановки. До конца урока враг удерживает свой берег.",
-        "Board the prepared half-track, drive to the marker and unload after stopping. The enemy holds its bank until the lesson ends.",
-      ),
     };
     el("brief").textContent = training
       ? lessons[lesson.value as Lesson]
       : mode.selectedIndex === 5
-        ? L(
-            "Снабжение с M10 против Tiger I. США — бейте в борт с дистанции. Германия — держите лоб к противнику. Удерживайте переправы и склад.",
-            "Supply lines with M10 vs Tiger I. USA — flank at range. Germany — face the enemy. Hold crossings and your depot.",
-          )
+        ? "Снабжение с M10 против Тигр I. США — бейте в борт с дистанции. Германия — держите лоб к противнику. Удерживайте переправы и склад."
         : mode.selectedIndex === 3
-          ? L(
-              "Уничтожьте все вражеские подразделения. Счётчик врага показывает видимые отряды. Знак «?» отмечает последнюю позицию на 9 секунд.",
-              "Eliminate every enemy unit. The enemy count shows visible units. A ? marks the last sighting for 9 seconds.",
-            )
+          ? "Уничтожьте все вражеские подразделения. Счётчик врага показывает видимые отряды. Знак «?» отмечает последнюю позицию на 9 секунд."
           : mode.selectedIndex === 2
-            ? L(
-                "Захватите переправы и удерживайте свой склад. Перевес по связанным флагам снимает очки противника. Заказывайте войска в штабе.",
-                "Hold your depot and capture crossings. More connected flags drain enemy points. Order units at HQ.",
-              )
+            ? "Захватите переправы и удерживайте свой склад. Перевес по связанным флагам снимает очки противника. Заказывайте войска в штабе."
             : quick;
   }
   mode.onchange = lesson.onchange = brief;
@@ -239,9 +205,7 @@ function show() {
   el("mute").onclick = () => {
     muted = !muted;
     savePreferences({ quality, muted });
-    el("mute").textContent = muted
-      ? L("Без звука", "Muted")
-      : L("Звук вкл.", "Sound on");
+    el("mute").textContent = muted ? "Без звука" : "Звук вкл.";
   };
   el("quality").onchange = () => {
     quality = (el("quality") as HTMLSelectElement).selectedIndex;
@@ -362,10 +326,7 @@ function update() {
     const caption = (group ? (ids.length ? "↻ " : "+ ") : "") + (index + 1);
     if (button.textContent !== caption) button.textContent = caption;
     button.title =
-      (group
-        ? L("Назначить группу ", "Assign group ")
-        : L("Выбрать группу ", "Recall group ")) +
-      (index + 1);
+      (group ? "Назначить группу " : "Выбрать группу ") + (index + 1);
     button.classList.toggle(
       "active",
       ids.length === selected.length &&
@@ -425,7 +386,7 @@ function update() {
           )
             return "";
           const fade = Math.min(1, (lifetime - g.time + r.time) / 3);
-          return `<div class="memory ${r.vehicle ? "armoured" : ""}" aria-label="${L("Последняя позиция", "Last sighting")}" style="left:${Math.round(p.x)}px;top:${Math.round(p.z)}px;opacity:${fade.toFixed(1)}"><b>?</b></div>`;
+          return `<div class="memory ${r.vehicle ? "armoured" : ""}" aria-label="Последняя позиция" style="left:${Math.round(p.x)}px;top:${Math.round(p.z)}px;opacity:${fade.toFixed(1)}"><b>?</b></div>`;
         })
         .join("") +
       (mark
@@ -436,7 +397,7 @@ function update() {
           'px">⌖</div>'
         : ""),
   );
-  let names = [L("США", "USA"), L("ГЕР", "GER")];
+  let names = ["США", "ГЕР"];
   if (g.annihilation)
     markup(
       el("score"),
@@ -445,18 +406,18 @@ function update() {
         "　" +
         own.length +
         "</span><small>" +
-        L("ОТРЯДЫ", "UNITS") +
+        "ОТРЯДЫ" +
         "</small><span>" +
         names[1 - g.player] +
         "　" +
-        L("видно ", "seen ") +
+        "видно " +
         contacts.length +
         "</span>",
     );
   else if (!g.supply)
     markup(
       el("score"),
-      `<span>${names[g.player]}　${Math.ceil(g.score[g.player])}</span><small>${L("МОСТ", "BRIDGE")}　${g.zone == 0 ? "◇" : names[g.zone > 0 ? 0 : 1] + " " + Math.round(Math.abs(g.zone) * 100) + "%"}</small><span>${Math.ceil(g.score[1 - g.player])}　${names[1 - g.player]}</span>`,
+      `<span>${names[g.player]}　${Math.ceil(g.score[g.player])}</span><small>МОСТ　${g.zone == 0 ? "◇" : names[g.zone > 0 ? 0 : 1] + " " + Math.round(Math.abs(g.zone) * 100) + "%"}</small><span>${Math.ceil(g.score[1 - g.player])}　${names[1 - g.player]}</span>`,
     );
   const enemies = shown.filter((a) => a.team !== g.player).flatMap(alive);
   for (let s of own) {
@@ -494,15 +455,15 @@ function update() {
           (v.passenger != null ? " + " + label(g.squads[v.passenger]) : "") +
           " · " +
           (v.repair
-            ? L("Ремонт", "Repair")
+            ? "Ремонт"
             : v.traffic
-              ? L("Уступает", "Yielding")
+              ? "Уступает"
               : v.tracks
-                ? L("Ходовая", "Tracks")
+                ? "Ходовая"
                 : v.engine
-                  ? L("Мотор", "Engine")
+                  ? "Мотор"
                   : v.gun
-                    ? L("Башня", "Turret")
+                    ? "Башня"
                     : Math.ceil(s.men[0].hp) + "%") +
           '<i style="background:linear-gradient(90deg,#91caa2 ' +
           s.men[0].hp +
@@ -520,45 +481,45 @@ function update() {
         "　" +
         (s.house != null
           ? s.inside
-            ? L("В доме", "Inside")
-            : L("К дому", "Entering")
+            ? "В доме"
+            : "К дому"
           : s.boarding != null
-            ? L("Посадка", "Boarding")
+            ? "Посадка"
             : s.stress > 0.5
-              ? L("Подавлен", "Pinned")
+              ? "Подавлен"
               : s.mg
                 ? alive(s).length < 2
-                  ? L("Один", "Solo")
+                  ? "Один"
                   : s.retrieval && s.setup < liftTime
-                    ? L("Подбор", "Pickup")
+                    ? "Подбор"
                     : s.beltTime > 0
-                      ? L("Лента ", "Belt ") + Math.ceil(s.beltTime)
+                      ? "Лента " + Math.ceil(s.beltTime)
                       : gunReady(s)
-                        ? L("Готов", "Ready")
+                        ? "Готов"
                         : s.setup > 0
-                          ? L("Установка", "Setup")
-                          : L("Перенос", "Packed")
+                          ? "Установка"
+                          : "Перенос"
                 : s.bounding
-                  ? L("Рывок", "Bound")
+                  ? "Рывок"
                   : s.morale < 0.38
-                    ? L("Дух низок", "Shaken")
+                    ? "Дух низок"
                     : safe
                       ? heavy
-                        ? L("Тяж. ", "Hard ") +
+                        ? "Тяж. " +
                           heavy +
                           (safe > heavy ? " + " + (safe - heavy) : "")
-                        : L("Лёгк. ", "Light ") + safe
+                        : "Лёгк. " + safe
                       : alive(s).some((m) => m.fatigue > 0.6)
-                        ? L("Усталость", "Tired")
-                        : L("Стрелки", "Rifles")) +
+                        ? "Усталость"
+                        : "Стрелки") +
         '<i style="background:linear-gradient(90deg,#91caa2 ' +
         alive(s).reduce((a, m) => a + m.hp, 0) / s.men.length +
         '%,#454b47 0)"></i>' +
         '<small class="spirit">' +
-        L("Дух ", "Morale ") +
+        "Дух " +
         Math.round(s.morale * 100) +
         "%　" +
-        L("Опыт ", "XP ") +
+        "Опыт " +
         s.xp +
         (rank(s) ? " · " + ["", "I", "II"][rank(s)] : "") +
         "</small>",
@@ -579,11 +540,7 @@ function update() {
   if (turn.hidden || t?.id !== turning) turning = -1;
   if (!turn.hidden)
     turn.textContent =
-      turning >= 0
-        ? L("Отмена", "Cancel")
-        : t?.vehicle
-          ? L("Корпус", "Hull")
-          : L("Сектор", "Arc");
+      turning >= 0 ? "Отмена" : t?.vehicle ? "Корпус" : "Сектор";
   turn.classList.toggle("active", turning >= 0 || t?.vehicle?.facing != null);
   displaySector(
     turn.hidden ? undefined : t,
@@ -601,16 +558,16 @@ function update() {
     (!t.inside && t.house == null && !nearestHouse(g, t));
   if (!house.hidden && t)
     house.textContent = t.inside
-      ? L("Выйти", "Leave")
+      ? "Выйти"
       : t.house != null
-        ? L("Отмена", "Cancel")
-        : L("Занять дом", "Garrison");
+        ? "Отмена"
+        : "Занять дом";
   stance.hidden = t?.house != null || !t || !!t.vehicle || t.boarding != null;
   if (!stance.hidden && t) {
     stance.textContent = [
-      L("Поза · авто", "Pose · auto"),
-      L("С колена", "Kneel"),
-      L("Лёжа ", "Prone ") +
+      "Поза · авто",
+      "С колена",
+      "Лёжа " +
         alive(t).filter((m) => m.pose > 1.8).length +
         "/" +
         alive(t).length,
@@ -621,10 +578,10 @@ function update() {
   bound.hidden = stance.hidden || !t || alive(t).length < 2;
   if (!bound.hidden && t) {
     bound.textContent = t.bounding
-      ? L("Вместе", "Together")
+      ? "Вместе"
       : t.byRush
-        ? L("Отменить", "Cancel")
-        : L("Перебежки", "Bound");
+        ? "Отменить"
+        : "Перебежки";
     bound.classList.toggle("active", t.byRush || t.bounding);
   }
   const boarding =
@@ -637,11 +594,11 @@ function update() {
   el("bomb").hidden = t?.house != null || (!t?.vehicle && !boarding);
   const labelAction = boarding
     ? t?.vehicle?.passenger != null
-      ? L("Высадить", "Unload")
+      ? "Высадить"
       : t?.boarding != null
-        ? L("Отмена", "Cancel")
-        : L("Посадка", "Board")
-    : L("По цели", "Fire here");
+        ? "Отмена"
+        : "Посадка"
+    : "По цели";
   if (el("bomb").textContent !== labelAction)
     el("bomb").textContent = labelAction;
   el("bomb").classList.toggle("ride", !!boarding && !t?.vehicle);
@@ -651,10 +608,8 @@ function update() {
   el("reverse").classList.toggle("active", reverse && !!t?.vehicle);
   el("hint").hidden =
     !!g.supply || paused || g.time > 5 || viewportHeight < 450 || !!t?.vehicle;
-  el("hint").textContent = L(
-    "Касание — приказ · Удерживайте для проверки укрытия",
-    "Tap to order · Hold to preview infantry cover",
-  );
+  el("hint").textContent =
+    "Касание — приказ · Удерживайте для проверки укрытия";
 }
 let aimPoint: Point | undefined;
 let placing: { squads: Squad[]; p: Point } | undefined;
@@ -689,16 +644,16 @@ function showPlacement() {
       })
       .join("") ?? "",
   );
-  if (!plan) return L("Здесь нельзя построиться", "Cannot form up here");
+  if (!plan) return "Здесь нельзя построиться";
   const hard = plan.filter((p) => p.quality >= 0.5).length,
     light = plan.filter((p) => p.quality > 0 && p.quality < 0.5).length;
   return (
-    (enemies.length ? L("От врага", "Vs enemy") : L("С фронта", "From front")) +
-    L(" · Тяж. ", " · Hard ") +
+    (enemies.length ? "От врага" : "С фронта") +
+    " · Тяж. " +
     hard +
-    L(" · Лёгк. ", " · Light ") +
+    " · Лёгк. " +
     light +
-    L(" · Открыто ", " · Open ") +
+    " · Открыто " +
     (plan.length - hard - light)
   );
 }
@@ -738,22 +693,21 @@ el("bomb").onclick = () => {
     if (unit.boarding != null) {
       unit.boarding = undefined;
       for (const m of alive(unit)) m.route = [];
-      notice = L("Посадка отменена", "Boarding cancelled");
+      notice = "Посадка отменена";
     } else if (car.vehicle!.passenger != null) {
       const id = car.vehicle!.passenger!;
       notice = drop(g, car);
       if (!notice) {
         selected = [id];
-        notice = L("Отряд высажен", "Squad deployed");
+        notice = "Отряд высажен";
       }
     } else {
       const infantry = unit.vehicle
         ? near.find((u) => !u.vehicle && u.boarding == null && u.house == null)
         : unit;
       notice = infantry
-        ? pickup(g, car, infantry) ||
-          L("К машине · ", "Boarding · ") + label(infantry)
-        : L("Нет свободного отряда", "No available squad");
+        ? pickup(g, car, infantry) || "К машине · " + label(infantry)
+        : "Нет свободного отряда";
     }
     until = g.time + 2.5;
     return;
@@ -826,12 +780,8 @@ function tapTerrain(x: number, y: number) {
       if (faceHull(unit, ground(x, y))) {
         courseCommand(g, unit.id, "hull", ground(x, y));
         mark = undefined;
-        notice = L("Разворот корпуса", "Turning hull");
-      } else
-        notice = L(
-          "Укажите точку дальше от машины",
-          "Tap farther from the vehicle",
-        );
+        notice = "Разворот корпуса";
+      } else notice = "Укажите точку дальше от машины";
       until = g.time + 1.5;
       return;
     }
@@ -843,11 +793,8 @@ function tapTerrain(x: number, y: number) {
       mark = undefined;
     } else {
       notice = !unit.inside
-        ? L("Укажите точку дальше от расчёта", "Tap farther from the crew")
-        : L(
-            "Выберите направление перед окном",
-            "Choose a direction in front of the window",
-          );
+        ? "Укажите точку дальше от расчёта"
+        : "Выберите направление перед окном";
       until = g.time + 2;
     }
     return;
@@ -858,7 +805,7 @@ function tapTerrain(x: number, y: number) {
     targeting = false;
     notice =
       request(g, g.player, "barrage", undefined, pt(p.x, p.z)) ||
-      L("Батарея открывает огонь", "Battery firing");
+      "Батарея открывает огонь";
     until = g.time + 2;
     return;
   }
@@ -869,10 +816,7 @@ function tapTerrain(x: number, y: number) {
       mark = tank.vehicle!.aim;
       courseCommand(g, tank.id, "fire", ground(x, y));
     } else {
-      notice = L(
-        "Цель вне допустимой дальности",
-        "Target outside firing range",
-      );
+      notice = "Цель вне допустимой дальности";
       until = g.time + 2;
     }
     return;
@@ -888,7 +832,7 @@ function tapTerrain(x: number, y: number) {
     const u = g.squads[selected[0]],
       h = blocks.find((b) => b.kind === "house" && b.hp > 0 && inside(p, b));
     if (h && !u.vehicle && u.house == null) {
-      notice = occupy(g, u, h) || L("К боковому входу", "Moving to doorway");
+      notice = occupy(g, u, h) || "К боковому входу";
       mark = u.goal;
       until = g.time + 2;
       return;
@@ -1017,7 +961,7 @@ el("house").onclick = () => {
   }
   const h = nearestHouse(g, t);
   if (!h) return;
-  notice = occupy(g, t, h) || L("К боковому входу", "Moving to doorway");
+  notice = occupy(g, t, h) || "К боковому входу";
   until = g.time + 2;
   mark = t.goal;
 };
@@ -1033,7 +977,7 @@ el("bounds").onclick = () => {
   t.byRush = !t.byRush;
   if (!t.byRush) until = 0;
   if (t.byRush && g.tutorial < 0) {
-    notice = L("Укажите цель перебежек", "Tap a destination");
+    notice = "Укажите цель перебежек";
     until = g.time + 2;
   }
 };
@@ -1049,7 +993,7 @@ function useGroup(i: number, assign: boolean) {
   if (!ids.length) return;
   if (assign) {
     groups[i] = ids;
-    notice = L("Группа ", "Group ") + (i + 1) + L(" сохранена", " saved");
+    notice = "Группа " + (i + 1) + " сохранена";
     until = g.time + 2;
   } else {
     if (
@@ -1098,10 +1042,7 @@ el("group").onclick = () => {
   if (!paused) {
     group = !group;
     reverse = aiming = false;
-    notice = L(
-      "Выберите отряды и номер · ↻ заменить",
-      "Pick units and a number · ↻ replace",
-    );
+    notice = "Выберите отряды и номер · ↻ заменить";
     until = group ? g.time + 4 : 0;
     el("group").classList.toggle("active", group);
   }
@@ -1206,10 +1147,8 @@ function practice() {
       car = g.squads[ride.carrier];
     if (!inf.men.some((m) => m.hp > 0) || !alive(car).length) {
       highlightLesson();
-      hint.textContent = L(
-        "Учебный отряд или БТР потерян. Начните новый урок через паузу.",
-        "Training squad or half-track lost. Start a new lesson from pause.",
-      );
+      hint.textContent =
+        "Учебный отряд или БТР потерян. Начните новый урок через паузу.";
       return;
     }
     if (
@@ -1220,14 +1159,8 @@ function practice() {
       const selectedCar = selected.length === 1 && u?.id === car.id;
       highlightLesson(selectedCar ? "bomb" : "s" + car.id);
       hint.textContent = selectedCar
-        ? L(
-            "Высадите другой отряд, чтобы освободить учебный БТР",
-            "Unload the other squad to free the training half-track",
-          )
-        : L(
-            "Выберите учебный БТР. В нём другой отряд.",
-            "Select the training half-track. Another squad is aboard.",
-          );
+        ? "Высадите другой отряд, чтобы освободить учебный БТР"
+        : "Выберите учебный БТР. В нём другой отряд.";
       return;
     }
     const required = ride.step <= 2 ? inf : car;
@@ -1240,43 +1173,19 @@ function practice() {
           : undefined,
     );
     hint.textContent = [
-      L(
-        "1 / 5　Выберите выделенную карточку стрелков",
-        "1 / 5　Select the highlighted rifle squad",
-      ),
-      L(
-        "2 / 5　Нажмите «Посадка». Отряд подойдёт к БТР.",
-        "2 / 5　Tap Board. The squad will approach the half-track.",
-      ),
-      L(
-        "2 / 5　Дождитесь посадки. «Отмена» прерывает её.",
-        "2 / 5　Wait for boarding. Cancel interrupts it.",
-      ),
-      L(
-        "3 / 5　Нажмите метку «Позиция» для перевозки",
-        "3 / 5　Tap Position to transport the squad",
-      ),
-      L(
-        "3 / 5　Дождитесь прибытия и остановки БТР",
-        "3 / 5　Wait for arrival and a full stop",
-      ),
-      L("4 / 5　Нажмите «Высадить»", "4 / 5　Tap Unload"),
-      L(
-        "5 / 5　Урок пройден. Пехота высажена. Продолжайте бой за мост.",
-        "5 / 5　Lesson complete. Infantry unloaded. Continue the bridge battle.",
-      ),
+      "1 / 5　Выберите выделенную карточку стрелков",
+      "2 / 5　Нажмите «Посадка». Отряд подойдёт к БТР.",
+      "2 / 5　Дождитесь посадки. «Отмена» прерывает её.",
+      "3 / 5　Нажмите метку «Позиция» для перевозки",
+      "3 / 5　Дождитесь прибытия и остановки БТР",
+      "4 / 5　Нажмите «Высадить»",
+      "5 / 5　Урок пройден. Пехота высажена. Продолжайте бой за мост.",
     ][ride.step];
     if (ride.step > 0 && ride.step < 6 && !correct) {
       hint.textContent =
         required === car
-          ? L(
-              "Выберите выделенную карточку БТР",
-              "Select the highlighted half-track",
-            )
-          : L(
-              "Выберите выделенную карточку стрелков",
-              "Select the highlighted rifle squad",
-            );
+          ? "Выберите выделенную карточку БТР"
+          : "Выберите выделенную карточку стрелков";
       return;
     }
     if (ride.step === 3 && correct) {
@@ -1284,7 +1193,7 @@ function practice() {
         pos = screen(point);
       target.hidden = false;
       target.classList.remove("wallTarget");
-      target.textContent = L("Позиция", "Position");
+      target.textContent = "Позиция";
       target.style.left =
         Math.max(70, Math.min(viewportWidth - 90, pos.x)) + "px";
       target.style.top =
@@ -1314,35 +1223,14 @@ function practice() {
             : undefined,
     );
     hint.textContent = [
-      L("1 / 6　Откройте выделенный «Штаб»", "1 / 6　Open the highlighted HQ"),
-      L(
-        "2 / 6　Закажите «Стрелки» за 115 резервов",
-        "2 / 6　Order Rifles for 115 manpower",
-      ),
-      L(
-        "3 / 6　Дождитесь производства. Резервы уже списаны.",
-        "3 / 6　Wait for production. Manpower has been spent.",
-      ),
-      L(
-        "4 / 6　Выберите выделенную карточку подкрепления",
-        "4 / 6　Select the highlighted reinforcement card",
-      ),
-      L(
-        "5 / 6　Нажмите «Мост», чтобы отправить подкрепление",
-        "5 / 6　Tap Bridge to send your reinforcements",
-      ),
-      L(
-        "5 / 6　Войдите в круг и дождитесь захвата моста",
-        "5 / 6　Enter the circle and wait for bridge capture",
-      ),
-      L(
-        "6 / 6　Мост связан со складом. Наблюдайте за очками врага.",
-        "6 / 6　The bridge is linked to your depot. Watch enemy points.",
-      ),
-      L(
-        "6 / 6　Урок пройден. Связанные флаги дают доход и снимают очки. Удерживайте склад.",
-        "6 / 6　Lesson complete. Linked flags provide income and drain points. Hold your depot.",
-      ),
+      "1 / 6　Откройте выделенный «Штаб»",
+      "2 / 6　Закажите «Стрелки» за 115 резервов",
+      "3 / 6　Дождитесь производства. Резервы уже списаны.",
+      "4 / 6　Выберите выделенную карточку подкрепления",
+      "5 / 6　Нажмите «Мост», чтобы отправить подкрепление",
+      "5 / 6　Войдите в круг и дождитесь захвата моста",
+      "6 / 6　Мост связан со складом. Наблюдайте за очками врага.",
+      "6 / 6　Урок пройден. Связанные флаги дают доход и снимают очки. Удерживайте склад.",
     ][c.step];
     if (!hq.hidden && c.step <= 2) {
       const text = el("hqLesson");
@@ -1351,38 +1239,28 @@ function practice() {
       hint.hidden = true;
     }
     if (c.step === 1 && hq.hidden)
-      hint.textContent = L(
-        "2 / 6　Откройте штаб и закажите «Стрелки»",
-        "2 / 6　Open HQ and order Rifles",
-      );
+      hint.textContent = "2 / 6　Откройте штаб и закажите «Стрелки»";
     if (c.step === 3) hq.hidden = true;
     if (c.step >= 3 && c.step < 7 && !alive(g.squads[c.unit]).length) {
       highlightLesson();
-      hint.textContent = L(
-        "Подкрепление потеряно. Начните новый урок через паузу.",
-        "Reinforcements lost. Start a new lesson from pause.",
-      );
+      hint.textContent =
+        "Подкрепление потеряно. Начните новый урок через паузу.";
       return;
     }
     if (c.step >= 4 && c.step <= 5) {
       const unit = g.squads[c.unit];
       if (!unit || !alive(unit).length) {
-        hint.textContent = L(
-          "Подкрепление потеряно. Начните новый урок через паузу.",
-          "Reinforcements lost. Start a new lesson from pause.",
-        );
+        hint.textContent =
+          "Подкрепление потеряно. Начните новый урок через паузу.";
       } else if (selected.length !== 1 || u?.id !== c.unit) {
         highlightLesson("s" + c.unit);
-        hint.textContent = L(
-          "Выберите карточку учебного подкрепления",
-          "Select the training reinforcement card",
-        );
+        hint.textContent = "Выберите карточку учебного подкрепления";
       } else if (hq.hidden) {
         const point = g.supply!.nodes[3],
           pos = screen(point, 0.6);
         target.hidden = false;
         target.classList.remove("wallTarget");
-        target.textContent = L("Мост", "Bridge");
+        target.textContent = "Мост";
         target.style.left =
           Math.max(70, Math.min(viewportWidth - 90, pos.x)) + "px";
         target.style.top =
@@ -1402,45 +1280,22 @@ function practice() {
   if (course && course.step < 7) {
     const tank = g.squads[course.unit];
     if (tank.men[0].hp <= 0) {
-      hint.textContent = L(
-        "Учебный танк потерян. Начните новый урок через паузу.",
-        "Training tank lost. Start a new lesson from pause.",
-      );
+      hint.textContent =
+        "Учебный танк потерян. Начните новый урок через паузу.";
       return;
     }
     if (course.step === 0 || selected.length !== 1 || u?.id !== course.unit) {
-      hint.textContent = L(
-        "1 / 5　Выберите карточку танка",
-        "1 / 5　Tap the tank card",
-      );
+      hint.textContent = "1 / 5　Выберите карточку танка";
       return;
     }
     hint.textContent = [
       "",
-      L(
-        "2 / 5　Нажмите «Корпус», затем метку «Направление»",
-        "2 / 5　Tap Hull, then Face here",
-      ),
-      L(
-        "2 / 5　Дождитесь разворота лобовой брони",
-        "2 / 5　Wait for the hull to turn",
-      ),
-      L(
-        "3 / 5　Нажмите «Назад», затем метку «Позиция»",
-        "3 / 5　Tap Reverse, then Position",
-      ),
-      L(
-        "3 / 5　Танк отходит, сохраняя лоб к угрозе",
-        "3 / 5　The tank reverses with its front towards the threat",
-      ),
-      L(
-        "4 / 5　Нажмите «По цели», затем метку «Мишень»",
-        "4 / 5　Tap Fire here, then Target",
-      ),
-      L(
-        "4 / 5　Дождитесь поворота башни и выстрела",
-        "4 / 5　Wait for the turret and the shot",
-      ),
+      "2 / 5　Нажмите «Корпус», затем метку «Направление»",
+      "2 / 5　Дождитесь разворота лобовой брони",
+      "3 / 5　Нажмите «Назад», затем метку «Позиция»",
+      "3 / 5　Танк отходит, сохраняя лоб к угрозе",
+      "4 / 5　Нажмите «По цели», затем метку «Мишень»",
+      "4 / 5　Дождитесь поворота башни и выстрела",
     ][course.step];
     const action =
       course.step === 1 && turning === course.unit
@@ -1457,10 +1312,10 @@ function practice() {
       target.classList.remove("wallTarget");
       target.textContent =
         action === "hull"
-          ? L("Направление", "Face here")
+          ? "Направление"
           : action === "reverse"
-            ? L("Позиция", "Position")
-            : L("Мишень", "Target");
+            ? "Позиция"
+            : "Мишень";
       target.style.left =
         Math.max(70, Math.min(viewportWidth - 90, pos.x)) + "px";
       target.style.top =
@@ -1475,23 +1330,13 @@ function practice() {
     return;
   }
   if (course?.step === 7) {
-    hint.textContent = L(
-      "5 / 5　Урок пройден. Подведите пехоту и танк к мосту.",
-      "5 / 5　Lesson complete. Bring infantry and your tank to the bridge.",
-    );
+    hint.textContent = "5 / 5　Урок пройден. Подведите пехоту и танк к мосту.";
     return;
   }
   if (g.tutorial === 1 && u) {
-    if (u.house != null)
-      hint.textContent = L(
-        "Выйдите из дома, чтобы продолжить",
-        "Leave the house to continue",
-      );
+    if (u.house != null) hint.textContent = "Выйдите из дома, чтобы продолжить";
     else if (selected.length !== 1 || alive(u).length < 2)
-      hint.textContent = L(
-        "Выберите один полный отряд",
-        "Select one full squad",
-      );
+      hint.textContent = "Выберите один полный отряд";
     else {
       const cover = pt(-6 * sign, 6 * sign);
       if (u.id !== g.trainee) {
@@ -1512,20 +1357,11 @@ function practice() {
                 ? 1
                 : 0;
       hint.textContent = [
-        L(
-          "2 / 6　Нажмите «Поза · авто», чтобы встать на колено",
-          "2 / 6　Tap Pose · auto to kneel",
-        ),
-        L("3 / 6　Нажмите «Перебежки»", "3 / 6　Tap Bound"),
-        L("4 / 6　Нажмите метку «Стена»", "4 / 6　Tap Wall"),
-        L(
-          "4 / 6　Одна группа бежит, вторая прикрывает",
-          "4 / 6　One team moves, the other covers",
-        ),
-        L(
-          "5 / 6　За стеной есть защита. Нажмите «Мост»",
-          "5 / 6　The wall protects you. Tap Bridge",
-        ),
+        "2 / 6　Нажмите «Поза · авто», чтобы встать на колено",
+        "3 / 6　Нажмите «Перебежки»",
+        "4 / 6　Нажмите метку «Стена»",
+        "4 / 6　Одна группа бежит, вторая прикрывает",
+        "5 / 6　За стеной есть защита. Нажмите «Мост»",
       ][step];
       if (g.lesson === 2 && !u.bounding && dist(center(u), cover) >= 2.7)
         g.lesson = 1;
@@ -1534,8 +1370,7 @@ function practice() {
           pos = screen(point, 0.6);
         target.hidden = false;
         target.classList.toggle("wallTarget", step === 2);
-        target.textContent =
-          step === 2 ? L("Стена", "Wall") : L("Мост", "Bridge");
+        target.textContent = step === 2 ? "Стена" : "Мост";
         target.style.left =
           Math.max(
             50,
@@ -1558,13 +1393,10 @@ function practice() {
   }
   hint.textContent =
     g.tutorial === 0
-      ? L("1 / 6　Выберите карточку стрелков", "1 / 6　Tap a rifle squad card")
+      ? "1 / 6　Выберите карточку стрелков"
       : g.tutorial === 2
-        ? L("6 / 6　Войдите в круг у моста", "6 / 6　Enter the bridge circle")
-        : L(
-            "Удерживайте мост. Подведите второй отряд.",
-            "Hold the bridge. Bring up your second squad.",
-          );
+        ? "6 / 6　Войдите в круг у моста"
+        : "Удерживайте мост. Подведите второй отряд.";
 }
 const profiling = new URLSearchParams(location.search).has("profile");
 const samples: number[][] = [];
@@ -1628,22 +1460,16 @@ function frame(now: number) {
   if (!paused && turning >= 0) {
     el("hint").hidden = false;
     el("hint").textContent = g.squads[turning].vehicle
-      ? L("Укажите направление лобовой брони", "Tap to face frontal armour")
-      : L(
-          "Коснитесь карты для поворота · 90° / 23 м",
-          "Tap terrain to face · 90° / 23 m",
-        );
+      ? "Укажите направление лобовой брони"
+      : "Коснитесь карты для поворота · 90° / 23 м";
   } else if (!paused && (targeting || aiming || g.time < until)) {
     el("hint").hidden = false;
     el("hint").textContent = targeting
-      ? L(
-          "Укажите видимую точку · Стоп для отмены",
-          "Tap visible ground · Stop to cancel",
-        )
+      ? "Укажите видимую точку · Стоп для отмены"
       : aiming
-        ? L("Ведите прицел · 3–", "Drag to aim · 3–") +
+        ? "Ведите прицел · 3–" +
           spec(g.player, g.squads[selected[0]]?.vehicle?.kind).range +
-          L(" м", " m")
+          " м"
         : notice;
   }
   if (guide) el("hint").textContent = guide;
@@ -1690,8 +1516,8 @@ function frame(now: number) {
   if (now - stamp >= 1500) {
     el("fps").textContent =
       ((frames * 1000) / (now - stamp)).toFixed(1) +
-      " FPS" +
-      (quality === 4 ? " · A" + (adaptive.level + 1) : "");
+      " кадр/с" +
+      (quality === 4 ? " · Авто " + (adaptive.level + 1) : "");
     frames = 0;
     stamp = now;
   }
@@ -1705,5 +1531,5 @@ if (location.protocol === "https:" || location.hostname === "localhost") {
   )
     navigator.serviceWorker
       .register("./sw.js")
-      .catch((e) => console.warn("Offline", e));
+      .catch((e) => console.warn("Автономная загрузка", e));
 }

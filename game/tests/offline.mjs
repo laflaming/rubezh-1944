@@ -29,8 +29,7 @@ try {
     new URL("sw.js", url).href,
   );
   await p.selectOption("#mode", { index: 2 });
-  await p.tap("#language");
-  assert.match(await p.innerText("#brief"), /depot/);
+  assert.match(await p.innerText("#brief"), /склад/);
   await p.tap("#new");
   await p.tap("#pause");
   await p.tap("#save");
@@ -41,11 +40,10 @@ try {
   await p.tap("#manual");
   await p.tap("#openHQ");
   await p.tap("#buy-infantry");
-  assert.match(await p.innerText("#why"), /ordered/);
+  assert.match(await p.innerText("#why"), /заказ принят/);
   await p.screenshot({ path: "reports/offline.png" });
   await p.tap("#closeHQ");
   await p.tap("#pause");
-  await p.tap("#language");
   assert.match(await p.innerText("#resume"), /Продолжить/);
   assert.deepEqual(errors, []);
 } finally {

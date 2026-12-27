@@ -1,5 +1,5 @@
 import { markup } from "./markup";
-import { L } from "./lang";
+
 import { siteMarker } from "./markers";
 import * as T from "three";
 import type { Battle } from "./combat";
@@ -21,19 +21,19 @@ import { ring } from "./fx";
 const el = (id: string) => document.getElementById(id)!;
 function names(): Record<Action, string> {
   return {
-    heavy: L("Тяжёлый Tiger I", "Tiger I heavy"),
-    destroyer: L("ПТ-САУ M10", "M10 tank destroyer"),
-    carrier: L("БТР", "Half-track"),
-    scout: L("Бронеавтомобиль", "Scout car"),
-    light: L("Лёгкий танк", "Light tank"),
-    barrage: L("Артобстрел", "Barrage"),
-    mg: L("Пулемёт · 3", "MG team · 3"),
-    infantry: L("Стрелки", "Rifles"),
-    armor: L("Средний танк", "Medium tank"),
-    drill: L("Меткость +12%", "Accuracy +12%"),
-    replace: L("Пополнение +1", "Reinforce +1"),
-    repair: L("Ремонт", "Repair"),
-    rally: L("Снять подавление", "Rally"),
+    heavy: "Тяжёлый Тигр I",
+    destroyer: "ПТ-САУ M10",
+    carrier: "БТР",
+    scout: "Бронеавтомобиль",
+    light: "Лёгкий танк",
+    barrage: "Артобстрел",
+    mg: "Пулемёт · 3",
+    infantry: "Стрелки",
+    armor: "Средний танк",
+    drill: "Меткость +12%",
+    replace: "Пополнение +1",
+    repair: "Ремонт",
+    rally: "Снять подавление",
   };
 }
 const actions: Action[] = [
@@ -90,11 +90,11 @@ export function setupCommand(targetBattery: () => void) {
 <button id="openHQ"></button>
 <div id="sites"></div>
 <section hidden id="hq">
-<div class="head"><strong>${L("Штаб", "HQ")}</strong><b id="limit"></b><button id="closeHQ">${L("Закрыть", "Close")}</button></div>
+<div class="head"><strong>Штаб</strong><b id="limit"></b><button id="closeHQ">Закрыть</button></div>
 <p id="hqLesson" hidden></p>
 <div id="holdings"></div><div id="income"></div><div id="queue"></div>
 <div id="orders"></div>
-<p id="why">${L("Удерживайте склад и переправы. Серый сектор отрезан.", "Hold the depot and crossings. Gray sectors are cut off.")}</p>
+<p id="why">Удерживайте склад и переправы. Серый сектор отрезан.</p>
 <nav id="jumps"></nav>
 </section>`,
   );
@@ -111,10 +111,10 @@ export function setupCommand(targetBattery: () => void) {
       names()[a] +
         "<span>" +
         [
-          c.men ? c.men + L(" рез.", " MP") : "",
-          c.ammo ? c.ammo + L(" боеп.", " ammo") : "",
-          c.fuel ? c.fuel + L(" топл.", " fuel") : "",
-          c.time ? c.time + L(" с", " s") : "",
+          c.men ? c.men + " рез." : "",
+          c.ammo ? c.ammo + " боеп." : "",
+          c.fuel ? c.fuel + " топл." : "",
+          c.time ? c.time + " с" : "",
         ]
           .filter(Boolean)
           .join(" · ") +
@@ -136,25 +136,14 @@ export function setupCommand(targetBattery: () => void) {
       el("why").textContent =
         err ||
         (a === "mg"
-          ? L(
-              "Заказ принят. Остановите двух или трёх бойцов на 1,6 с для огня очередями.",
-              "Ordered. Stop two or three crew for 1.6 s to fire bursts.",
-            )
-          : names()[a] +
-            (c.time
-              ? L(" — заказ принят", " ordered")
-              : L(" — выполнено", " complete")));
+          ? "Заказ принят. Остановите двух или трёх бойцов на 1,6 с для огня очередями."
+          : names()[a] + (c.time ? " — заказ принят" : " — выполнено"));
     };
     el("orders").append(b);
   }
   for (let i of [5, 0, 2, 3, 4, 1]) {
     let b = document.createElement("button");
-    b.textContent =
-      i === 5
-        ? L("База", "Base")
-        : [L("Юг", "South"), L("Сев.", "North"), "W", L("Мост", "Bridge"), "E"][
-            i
-          ];
+    b.textContent = i === 5 ? "База" : ["Юг", "Сев.", "З", "Мост", "В"][i];
     b.id = "go-" + i;
     b.onclick = () =>
       jump(i === 5 ? bases[game.player] : game.supply!.nodes[i]);
@@ -178,10 +167,8 @@ export function command(
     lastGame = g;
     el("buy-heavy").hidden = g.player !== 1;
     el("buy-destroyer").hidden = g.player !== 0;
-    el("why").textContent = L(
-      "Удерживайте склад и переправы. Серый сектор отрезан.",
-      "Hold the depot and crossings. Gray sectors are cut off.",
-    );
+    el("why").textContent =
+      "Удерживайте склад и переправы. Серый сектор отрезан.";
     discs.forEach((d, i) => {
       d.visible = !!s;
       if (!s) return;
@@ -206,17 +193,15 @@ export function command(
   markup(
     el("openHQ"),
     "<b>" +
-      L("ШТАБ", "HQ") +
-      (q
-        ? " · " + Math.max(0, Math.ceil(q.due - g.time)) + L(" с", " s")
-        : "") +
+      "ШТАБ" +
+      (q ? " · " + Math.max(0, Math.ceil(q.due - g.time)) + " с" : "") +
       "</b><span>" +
       Math.floor(bank.men) +
-      L(" Р　", " M　") +
+      " Р　" +
       Math.floor(bank.ammo) +
-      L(" Б　", " A　") +
+      " Б　" +
       Math.floor(bank.fuel) +
-      L(" Т", " F") +
+      " Т" +
       "</span>",
   );
   markup(
@@ -224,7 +209,7 @@ export function command(
     "<span>" +
       Math.ceil(g.score[t]) +
       "</span><small>" +
-      L("ФЛАГИ", "FLAGS") +
+      "ФЛАГИ" +
       "　" +
       own.flags +
       " / " +
@@ -246,10 +231,10 @@ export function command(
       "px;top:" +
       p.z +
       'px">' +
-      (team === t ? L("Залп", "Salvo") : L("Обстрел", "Incoming")) +
+      (team === t ? "Залп" : "Обстрел") +
       " · " +
       Math.ceil(f.duration - f.age) +
-      L(" с", " s") +
+      " с" +
       "</b>";
   }
   discs.forEach((d, i) => {
@@ -260,8 +245,8 @@ export function command(
 
     const n = s.nodes[i],
       pct = n ? Math.floor(Math.abs(n.progress) * 100) : 0;
-    let desc = i >= 5 ? L("База", "Base") : sectorNames()[i];
-    if (n?.contested) desc += L(" · бой", " · contested");
+    let desc = i >= 5 ? "База" : sectorNames()[i];
+    if (n?.contested) desc += " · бой";
     else if (pct > 0 && pct < 100) desc += " " + pct + "%";
     else if (color === 3) desc += " ×";
     const a = siteMarker(anchor, desc);
@@ -279,31 +264,27 @@ export function command(
   });
   markup(el("sites"), tags);
   if (el("hq").hidden) return;
-  el("limit").textContent =
-    L("Армия ", "Army ") + population(g, t) + " / " + popCap;
+  el("limit").textContent = "Армия " + population(g, t) + " / " + popCap;
   el("holdings").textContent =
-    L("Резервы ", "Manpower ") +
+    "Резервы " +
     Math.floor(bank.men) +
-    L("　 Боеприпасы ", "　 Ammo ") +
+    "　 Боеприпасы " +
     Math.floor(bank.ammo) +
-    L("　 Топливо ", "　 Fuel ") +
+    "　 Топливо " +
     Math.floor(bank.fuel);
   el("income").textContent =
-    L("В минуту　+", "Per min　+") +
+    "В минуту　+" +
     Math.round(own.men * 60) +
-    L(" резервов　+", " MP　+") +
+    " резервов　+" +
     Math.round(own.ammo * 60) +
-    L(" боепр.　+", " ammo　+") +
+    " боепр.　+" +
     Math.round(own.fuel * 60) +
-    L(" топлива", " fuel");
+    " топлива";
   el("queue").textContent = q
-    ? names()[q.unit] +
-      " · " +
-      Math.max(0, Math.ceil(q.due - g.time)) +
-      L(" с", " s")
+    ? names()[q.unit] + " · " + Math.max(0, Math.ceil(q.due - g.time)) + " с"
     : bank.trained
-      ? L("Подготовка завершена", "Training complete")
-      : L("Производство свободно", "Production available");
+      ? "Подготовка завершена"
+      : "Производство свободно";
   for (const a of actions) {
     const err = check(
       g,

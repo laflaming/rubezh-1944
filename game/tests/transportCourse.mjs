@@ -32,7 +32,6 @@ try {
     await p.selectOption("#mode", { index: 4 });
     await p.selectOption("#lesson", "transport");
     await p.selectOption("#side", { index: side });
-    if (side) await p.tap("#language");
     await p.tap("#new");
     await hint("1 / 5");
     const infantry = "#s" + side * 2;
@@ -103,13 +102,13 @@ try {
     await p.tap("#pause");
     await p.tap("#save");
     await p.waitForFunction(() =>
-      /Сохранено|Saved/.test(document.querySelector("#save").textContent),
+      /Сохранено/.test(document.querySelector("#save").textContent),
     );
     await p.reload();
     await p.waitForSelector("#manual:not([hidden])");
     await p.tap("#manual");
     await hint("4 / 5");
-    assert.equal(await p.innerText("#bomb"), side ? "Unload" : "Высадить");
+    assert.equal(await p.innerText("#bomb"), "Высадить");
     await p.tap("#bomb");
     await hint("5 / 5");
     await p.waitForSelector(infantry + ".active");
@@ -119,7 +118,7 @@ try {
     await p.tap("#pause");
     await p.tap("#save");
     await p.waitForFunction(() =>
-      /Сохранено|Saved/.test(document.querySelector("#save").textContent),
+      /Сохранено/.test(document.querySelector("#save").textContent),
     );
     const state = await p.evaluate(
       () =>

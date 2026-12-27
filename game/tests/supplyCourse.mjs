@@ -44,7 +44,7 @@ try {
     await p.tap("#pause");
     await p.tap("#save");
     await p.waitForFunction(() =>
-      /Сохранено|Saved/.test(document.querySelector("#save").textContent),
+      /Сохранено/.test(document.querySelector("#save").textContent),
     );
     return saved();
   };
@@ -52,7 +52,6 @@ try {
     await p.selectOption("#mode", { index: 4 });
     await p.selectOption("#lesson", "supply");
     await p.selectOption("#side", { index: side });
-    if (side) await p.tap("#language");
     await p.tap("#new");
     await p.waitForSelector("#openHQ.lessonFocus");
     await p.tap("#openHQ");
@@ -116,7 +115,7 @@ try {
     await p.waitForSelector(card + ".lessonFocus");
     await p.tap(card);
     await p.waitForSelector("#lessonTarget:not([hidden])");
-    assert.equal(await p.innerText("#lessonTarget"), side ? "Bridge" : "Мост");
+    assert.equal(await p.innerText("#lessonTarget"), "Мост");
     await p.screenshot({
       path: `reports/supply52-bridge-${Number(wk)}-${side}.png`,
     });
