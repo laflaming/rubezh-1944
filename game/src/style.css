@@ -880,3 +880,7 @@ small {
   font-size: 12px;
   line-height: 1.5;
 }
+
+#menu #lesson {
+  flex: 1.6;
+}

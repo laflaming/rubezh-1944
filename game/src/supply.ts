@@ -1,3 +1,4 @@
+import { recoveryCourseStep } from "./recoveryCourse";
 import { supplyCourseStep } from "./supplyCourse";
 import { cancelYield } from "./traffic";
 import { pack, operatorOf } from "./support";
@@ -357,6 +358,7 @@ export function logistics(g: Battle, dt: number) {
     if (margin > 0) g.score[t] = Math.max(0, g.score[t] - dt * margin);
   }
   supplyCourseStep(g);
+  recoveryCourseStep(g);
   g.zone = supply.nodes[3].progress;
   const lost = [0, 1].map(
     (t) => g.score[t] <= 0 || (!g.side(t).length && !supply.teams[t].queue),

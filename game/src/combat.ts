@@ -1,3 +1,4 @@
+import type { RecoveryCourse } from "./recoveryCourse";
 import { transportCourseStep, type TransportCourse } from "./transportCourse";
 import type { SupplyCourse } from "./supplyCourse";
 import { courseStep, type ArmorCourse } from "./armorCourse";
@@ -59,6 +60,7 @@ export class Battle {
   annihilation = false;
   armorCourse?: ArmorCourse;
   supplyCourse?: SupplyCourse;
+  recoveryCourse?: RecoveryCourse;
   transportCourse?: TransportCourse;
   tutorial = -1;
   lesson = 0;

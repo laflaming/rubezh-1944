@@ -52,6 +52,7 @@ try {
     ["infantry", "перебежки"],
     ["armor", "лобовой"],
     ["supply", "Закажите"],
+    ["recovery", "Пополните"],
     ["transport", "БТР"],
   ]) {
     await p.selectOption("#lesson", topic);
@@ -68,6 +69,7 @@ try {
     "Тема обучения",
   );
   assert.match(await p.innerText("#brief"), /БТР/);
+  await p.selectOption("#lesson", "recovery");
   for (const width of [640, 844, 740]) {
     await p.setViewportSize({ width, height: 360 });
     await p.waitForTimeout(150);
@@ -88,6 +90,7 @@ try {
       );
   }
   await p.screenshot({ path: `reports/lessons57-${Number(wk)}.png` });
+  await p.selectOption("#lesson", "transport");
   await p.tap("#new");
   await p.tap("#pause");
   assert.equal(await p.inputValue("#lesson"), "transport");

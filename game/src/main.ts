@@ -1,3 +1,4 @@
+import { recoveryPoint } from "./recoveryCourse";
 import { newMatch, matchMode, matchLesson, type Lesson } from "./modes";
 import { transportPoint } from "./transportCourse";
 import { readPreferences, savePreferences } from "./preferences";
@@ -135,7 +136,7 @@ function show() {
           ? " бойцов · Захватов " + g.supply.teams[g.player].captured
           : " из 10")
   }</p>${debrief(g)}
-<div><select id="mode" aria-label="Режим"><option>Пехота и танки</option><option>Только пехота</option><option>Снабжение</option><option>Уничтожение</option><option>Обучение</option><option>Прорыв</option></select><select id="side" aria-label="Сторона"><option>США</option><option>Германия</option></select><select id="level" aria-label="Сложность"><option>Новичок</option><option>Тактик</option><option>Ветеран</option></select><select id="lesson" hidden aria-label="Тема обучения"><option value="infantry">Пехота</option><option value="armor">Танк</option><option value="supply">Снабжение</option><option value="transport">БТР</option></select></div>
+<div><select id="mode" aria-label="Режим"><option>Пехота и танки</option><option>Только пехота</option><option>Снабжение</option><option>Уничтожение</option><option>Обучение</option><option>Прорыв</option></select><select id="side" aria-label="Сторона"><option>США</option><option>Германия</option></select><select id="level" aria-label="Сложность"><option>Новичок</option><option>Тактик</option><option>Ветеран</option></select><select id="lesson" hidden aria-label="Тема обучения"><option value="infantry">Пехота</option><option value="armor">Танк</option><option value="supply">Снабжение</option><option value="transport">БТР</option><option value="recovery">Восстановление</option></select></div>
 <div><button id="mute">${muted ? "Без звука" : "Звук вкл."}</button><select id="quality"><option>Низкое</option><option>Среднее</option><option>Высокое</option><option>Ультра</option><option>Авто</option></select><button id="help" aria-label="Управление" title="Управление">?</button></div>
 <div>${started && g.winner < 0 ? '<button id="resume">' + "Продолжить" + "</button>" : ""}<button class="gold" id="new">${started ? "Новый бой" : "Начать бой"}</button></div>
 <div id="saves">${started && g.winner < 0 ? '<button id="save">' + "Сохранить" + "</button>" : ""}<button hidden id="manual"></button><button hidden id="auto"></button></div>`;
@@ -181,6 +182,8 @@ function show() {
     el("level").hidden = training;
     if (g.winner >= 0) return;
     const lessons = {
+      recovery:
+        "Пополните неполный отряд и отремонтируйте танк у связанного склада. Пополнение стоит 19 резервов, ремонт — 12 топлива. До конца урока враг удерживает свой берег.",
       infantry:
         "Освойте стрельбу с колена и перебежки к стене. Когда будете готовы, отправьте отряд к мосту.",
       armor:
@@ -274,13 +277,18 @@ function choose(s: Squad) {
     g.armorCourse.step = 1;
   if (g.supplyCourse?.step === 3 && s.id === g.supplyCourse.unit)
     g.supplyCourse.step = 4;
+  if (g.recoveryCourse?.step === 0 && s.id === g.recoveryCourse.infantry)
+    g.recoveryCourse.step = 1;
+  if (g.recoveryCourse?.step === 4 && s.id === g.recoveryCourse.armor)
+    g.recoveryCourse.step = 5;
   if (g.transportCourse?.step === 0 && s.id === g.transportCourse.infantry)
     g.transportCourse.step = 1;
   if (
     g.tutorial === 0 &&
     !g.armorCourse &&
     !g.supplyCourse &&
-    !g.transportCourse
+    !g.transportCourse &&
+    !g.recoveryCourse
   ) {
     g.tutorial = 1;
     g.trainee = s.id;
@@ -888,7 +896,8 @@ function tapTerrain(x: number, y: number) {
         g.tutorial >= 0 &&
         !g.armorCourse &&
         !g.supplyCourse &&
-        !g.transportCourse
+        !g.transportCourse &&
+        !g.recoveryCourse
       ) {
         const sign = g.player ? -1 : 1;
         if (squad.byRush && dist(p, pt(-6 * sign, 6 * sign)) < 3.8) {
@@ -1128,6 +1137,7 @@ function highlightLesson(id?: string) {
   lessonFocus?.classList.remove("lessonFocus");
   next?.classList.add("lessonFocus");
   lessonFocus = next;
+  if (id?.startsWith("buy-")) next?.scrollIntoView({ block: "center" });
 }
 function practice() {
   const target = el("lessonTarget");
@@ -1135,12 +1145,85 @@ function practice() {
   const hint = el("hint");
   hint.classList.toggle("practice", g.tutorial >= 0);
   el("hqLesson").hidden = true;
-  if (paused || (!g.supplyCourse && !g.transportCourse)) highlightLesson();
+  if (paused || (!g.supplyCourse && !g.transportCourse && !g.recoveryCourse))
+    highlightLesson();
   if (paused || g.tutorial < 0) return;
   hint.hidden = false;
   const u = g.squads[selected[0]],
     sign = g.player ? -1 : 1;
 
+  const recovery = g.recoveryCourse;
+  if (recovery) {
+    const c = recovery,
+      inf = g.squads[c.infantry],
+      car = g.squads[c.armor],
+      hq = el("hq");
+    if (c.step < 9 && (!inf.men.some((m) => m.hp > 0) || !alive(car).length)) {
+      highlightLesson();
+      hint.textContent =
+        "Учебное подразделение потеряно. Начните новый урок через паузу.";
+      return;
+    }
+    const required = c.step <= 3 ? inf : car;
+    const correct = selected.length === 1 && u?.id === required.id;
+    hint.textContent = [
+      "1 / 6　Выберите выделенный неполный отряд",
+      "2 / 6　Нажмите «К складу», чтобы подвести стрелков",
+      "2 / 6　Дождитесь прибытия стрелков к складу",
+      "3 / 6　Откройте штаб. «Пополнение +1» стоит 19 резервов.",
+      "4 / 6　Выберите выделенную карточку повреждённого танка",
+      "4 / 6　Нажмите «К складу», чтобы подвести танк",
+      "4 / 6　Дождитесь прибытия и остановки танка",
+      "5 / 6　Нажмите «Ремонт». Будет списано 12 топлива.",
+      "5 / 6　Дождитесь ремонта · " + Math.ceil(car.men[0].hp) + "%",
+      "6 / 6　Урок пройден. Отряд пополнен, танк исправен. Удерживайте связь со складом.",
+    ][c.step];
+    if (c.step === 4) hq.hidden = true;
+    if (c.step === 0 || c.step === 4 || (c.step < 9 && !correct)) {
+      hq.hidden = true;
+      highlightLesson("s" + required.id);
+      if (c.step > 0 && c.step !== 4)
+        hint.textContent =
+          required === inf
+            ? "Выберите выделенный неполный отряд"
+            : "Выберите выделенную карточку танка";
+      return;
+    }
+    highlightLesson(
+      c.step === 3
+        ? hq.hidden
+          ? "openHQ"
+          : "buy-replace"
+        : c.step === 7
+          ? "repair"
+          : undefined,
+    );
+    if (c.step === 3 && !hq.hidden) {
+      el("hqLesson").hidden = false;
+      el("hqLesson").textContent = hint.textContent;
+      hint.hidden = true;
+    }
+    if ((c.step === 1 || c.step === 5) && hq.hidden) {
+      const point = recoveryPoint(g, c.step === 1 ? "infantry" : "armor"),
+        pos = screen(point, 0.6);
+      target.hidden = false;
+      target.classList.remove("wallTarget");
+      target.textContent = "К складу";
+      target.style.left =
+        Math.max(70, Math.min(viewportWidth - 90, pos.x)) + "px";
+      target.style.top =
+        Math.max(119, Math.min(viewportHeight - 184, pos.z)) + "px";
+      target.onclick = () => {
+        if (paused || selected.length !== 1 || selected[0] !== required.id)
+          return;
+        order(required, point, blocks);
+        mark = point;
+        focus.set(point.x, 0, point.z + 4 * sign);
+        adjust();
+      };
+    }
+    return;
+  }
   const ride = g.transportCourse;
   if (ride) {
     const inf = g.squads[ride.infantry],

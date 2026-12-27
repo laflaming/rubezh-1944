@@ -1,9 +1,10 @@
+import { beginRecoveryCourse } from "./recoveryCourse";
 import { Battle } from "./combat";
 import type { Block } from "./map";
 import { beginCourse } from "./armorCourse";
 import { beginSupplyCourse } from "./supplyCourse";
 import { beginTransportCourse } from "./transportCourse";
-export type Lesson = "infantry" | "armor" | "supply" | "transport";
+export type Lesson = "infantry" | "armor" | "supply" | "transport" | "recovery";
 export function matchMode(g: Battle) {
   return g.breakthrough
     ? 5
@@ -18,13 +19,15 @@ export function matchMode(g: Battle) {
             : 1;
 }
 export function matchLesson(g: Battle): Lesson {
-  return g.transportCourse
-    ? "transport"
-    : g.supplyCourse
-      ? "supply"
-      : g.armorCourse
-        ? "armor"
-        : "infantry";
+  return g.recoveryCourse
+    ? "recovery"
+    : g.transportCourse
+      ? "transport"
+      : g.supplyCourse
+        ? "supply"
+        : g.armorCourse
+          ? "armor"
+          : "infantry";
 }
 export function newMatch(
   blocks: Block[],
@@ -40,7 +43,7 @@ export function newMatch(
     level,
     Math.random,
     mode !== 1 && (!training || lesson !== "infantry"),
-    mode === 2 || (training && lesson === "supply"),
+    mode === 2 || (training && (lesson === "supply" || lesson === "recovery")),
     mode === 5,
   );
   g.annihilation = mode === 3;
@@ -50,6 +53,7 @@ export function newMatch(
     if (lesson === "armor") beginCourse(g);
     if (lesson === "supply") beginSupplyCourse(g);
     if (lesson === "transport") beginTransportCourse(g);
+    if (lesson === "recovery") beginRecoveryCourse(g);
   }
   return g;
 }

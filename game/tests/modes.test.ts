@@ -28,7 +28,13 @@ test("hidden lesson choices cannot change ordinary match rules", () => {
     assert(!g.supplyCourse && !g.armorCourse && !g.transportCourse);
   }
 });
-for (const lesson of ["infantry", "armor", "supply", "transport"] as Lesson[])
+for (const lesson of [
+  "infantry",
+  "armor",
+  "supply",
+  "transport",
+  "recovery",
+] as Lesson[])
   test(`training topic ${lesson} launches and survives loading for both sides`, () => {
     for (const side of [0, 1]) {
       const g = newMatch(village(), side, 2, 4, lesson);
@@ -37,7 +43,7 @@ for (const lesson of ["infantry", "armor", "supply", "transport"] as Lesson[])
       assert.equal(g.level, 0);
       assert.equal(g.tutorial, 0);
       assert.equal(g.mechanized, lesson !== "infantry");
-      assert.equal(!!g.supply, lesson === "supply");
+      assert.equal(!!g.supply, lesson === "supply" || lesson === "recovery");
       assert.equal(
         g.squads.filter((s) => s.vehicle?.kind === "carrier").length,
         lesson === "transport" ? 1 : 0,
