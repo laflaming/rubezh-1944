@@ -1,0 +1,55 @@
+import { Battle } from "./combat";
+import type { Block } from "./map";
+import { beginCourse } from "./armorCourse";
+import { beginSupplyCourse } from "./supplyCourse";
+import { beginTransportCourse } from "./transportCourse";
+export type Lesson = "infantry" | "armor" | "supply" | "transport";
+export function matchMode(g: Battle) {
+  return g.breakthrough
+    ? 5
+    : g.tutorial >= 0
+      ? 4
+      : g.annihilation
+        ? 3
+        : g.supply
+          ? 2
+          : g.mechanized
+            ? 0
+            : 1;
+}
+export function matchLesson(g: Battle): Lesson {
+  return g.transportCourse
+    ? "transport"
+    : g.supplyCourse
+      ? "supply"
+      : g.armorCourse
+        ? "armor"
+        : "infantry";
+}
+export function newMatch(
+  blocks: Block[],
+  player: number,
+  level: number,
+  mode: number,
+  lesson: Lesson,
+) {
+  const training = mode === 4;
+  const g = new Battle(
+    blocks,
+    player,
+    level,
+    Math.random,
+    mode !== 1 && (!training || lesson !== "infantry"),
+    mode === 2 || (training && lesson === "supply"),
+    mode === 5,
+  );
+  g.annihilation = mode === 3;
+  g.tutorial = training ? 0 : -1;
+  if (training) {
+    g.level = 0;
+    if (lesson === "armor") beginCourse(g);
+    if (lesson === "supply") beginSupplyCourse(g);
+    if (lesson === "transport") beginTransportCourse(g);
+  }
+  return g;
+}

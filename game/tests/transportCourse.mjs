@@ -29,7 +29,8 @@ try {
       text,
     );
   for (const side of [0, 1]) {
-    await p.selectOption("#mode", { index: 8 });
+    await p.selectOption("#mode", { index: 4 });
+    await p.selectOption("#lesson", "transport");
     await p.selectOption("#side", { index: side });
     if (side) await p.tap("#language");
     await p.tap("#new");
@@ -150,7 +151,8 @@ try {
         .length,
       5,
     );
-    assert.equal(await p.locator("#mode").evaluate((e) => e.selectedIndex), 8);
+    assert.equal(await p.locator("#mode").evaluate((e) => e.selectedIndex), 4);
+    assert.equal(await p.inputValue("#lesson"), "transport");
   }
   assert.deepEqual(errors, []);
   console.log(

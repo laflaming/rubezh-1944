@@ -28,8 +28,8 @@ export function showGuide() {
     [
       L("Бронетехника", "Vehicles"),
       L(
-        "«Корпус» задаёт направление лобовой брони. «По цели» открывает прицел с дальностью и препятствиями. Ведите его пальцем и отпустите для выстрела. «Назад» включает задний ход для следующего приказа. В состоянии «Уступает» машина пропускает союзника и продолжает исходный маршрут. Режим «Учебный танк» позволяет отработать команды по шагам. Для БТР «Посадка» отправляет отряд к машине, «Отмена» прерывает посадку, «Высадить» работает после остановки. Пройдите «Учебный БТР» для практики.",
-        "Hull sets the direction of frontal armour. Fire here opens the sight with range and obstructions. Drag it and release to fire. Reverse applies to the next movement order. A Yielding vehicle lets an ally pass, then continues its original order. Tank training walks you through the commands. For half-tracks, Board sends infantry to the vehicle, Cancel interrupts boarding and Unload works after a full stop. Try Transport training to practise.",
+        "«Корпус» задаёт направление лобовой брони. «По цели» открывает прицел с дальностью и препятствиями. Ведите его пальцем и отпустите для выстрела. «Назад» включает задний ход для следующего приказа. В состоянии «Уступает» машина пропускает союзника и продолжает исходный маршрут. Тема «Танк» в «Обучении» позволяет отработать команды по шагам. Для БТР «Посадка» отправляет отряд к машине, «Отмена» прерывает посадку, «Высадить» работает после остановки. Для практики выберите «Обучение → БТР».",
+        "Hull sets the direction of frontal armour. Fire here opens the sight with range and obstructions. Drag it and release to fire. Reverse applies to the next movement order. A Yielding vehicle lets an ally pass, then continues its original order. Training → Tank walks you through the commands. For half-tracks, Board sends infantry to the vehicle, Cancel interrupts boarding and Unload works after a full stop. Try Training → Transport to practise.",
       ),
     ],
     [
@@ -42,8 +42,8 @@ export function showGuide() {
     [
       L("Снабжение и подкрепления", "Supply and reinforcements"),
       L(
-        "Штаб показывает ресурсы, доход, лимит армии и очередь производства. Заказ списывает ресурсы сразу, отряд появляется на базе после отсчёта. Связанные со своим складом переправы дают доход и снимают очки при перевесе по флагам. В сером отрезанном секторе нельзя пополняться. Пройдите «Учебное снабжение», чтобы освоить заказ и захват моста.",
-        "HQ shows resources, income, army capacity and the production queue. Orders spend resources immediately. Units arrive at your base after the countdown. Crossings linked to your depot provide income and drain points when you hold more flags. Gray cut-off sectors cannot reinforce troops. Supply training teaches ordering and bridge capture.",
+        "Штаб показывает ресурсы, доход, лимит армии и очередь производства. Заказ списывает ресурсы сразу, отряд появляется на базе после отсчёта. Связанные со своим складом переправы дают доход и снимают очки при перевесе по флагам. В сером отрезанном секторе нельзя пополняться. Выберите «Обучение → Снабжение», чтобы освоить заказ и захват моста.",
+        "HQ shows resources, income, army capacity and the production queue. Orders spend resources immediately. Units arrive at your base after the countdown. Crossings linked to your depot provide income and drain points when you hold more flags. Gray cut-off sectors cannot reinforce troops. Training → Supply teaches ordering and bridge capture.",
       ),
     ],
     [

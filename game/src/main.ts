@@ -1,7 +1,7 @@
-import { beginTransportCourse, transportPoint } from "./transportCourse";
+import { newMatch, matchMode, matchLesson, type Lesson } from "./modes";
+import { transportPoint } from "./transportCourse";
 import { readPreferences, savePreferences } from "./preferences";
-import { beginSupplyCourse } from "./supplyCourse";
-import { beginCourse, coursePoint, courseCommand } from "./armorCourse";
+import { coursePoint, courseCommand } from "./armorCourse";
 import { showGuide } from "./guide";
 import { revealSelection } from "./cardRail";
 import { cancelYield } from "./traffic";
@@ -139,14 +139,14 @@ function show() {
             g.supply.teams[g.player].captured
           : L(" из 10", " of 10"))
   }</p>${debrief(g)}
-<div><select id="mode"><option>${L("Пехота и танки", "Combined arms")}</option><option>${L("Только пехота", "Infantry")}</option><option>${L("Снабжение", "Supply lines")}</option><option>${L("Уничтожение", "Annihilation")}</option><option>${L("Обучение", "Training")}</option><option>${L("Прорыв", "Breakthrough")}</option><option>${L("Учебный танк", "Tank training")}</option><option>${L("Учебное снабжение", "Supply training")}</option><option>${L("Учебный БТР", "Transport training")}</option></select><select id="side"><option>${L("США", "USA")}</option><option>${L("Германия", "Germany")}</option></select><select id="level"><option>${L("Новичок", "Rookie")}</option><option>${L("Тактик", "Tactician")}</option><option>${L("Ветеран", "Veteran")}</option></select></div>
+<div><select id="mode" aria-label="${L("Режим", "Mode")}"><option>${L("Пехота и танки", "Combined arms")}</option><option>${L("Только пехота", "Infantry")}</option><option>${L("Снабжение", "Supply lines")}</option><option>${L("Уничтожение", "Annihilation")}</option><option>${L("Обучение", "Training")}</option><option>${L("Прорыв", "Breakthrough")}</option></select><select id="side" aria-label="${L("Сторона", "Faction")}"><option>${L("США", "USA")}</option><option>${L("Германия", "Germany")}</option></select><select id="level" aria-label="${L("Сложность", "Difficulty")}"><option>${L("Новичок", "Rookie")}</option><option>${L("Тактик", "Tactician")}</option><option>${L("Ветеран", "Veteran")}</option></select><select id="lesson" hidden aria-label="${L("Тема обучения", "Training topic")}"><option value="infantry">${L("Пехота", "Infantry")}</option><option value="armor">${L("Танк", "Tank")}</option><option value="supply">${L("Снабжение", "Supply")}</option><option value="transport">${L("БТР", "Transport")}</option></select></div>
 <div><button id="language"></button><button id="mute">${muted ? L("Без звука", "Muted") : L("Звук вкл.", "Sound on")}</button><select id="quality"><option>${L("Низкое", "Low")}</option><option>${L("Среднее", "Medium")}</option><option>${L("Высокое", "High")}</option><option>${L("Ультра", "Ultra")}</option><option>${L("Авто", "Auto")}</option></select><button id="help" aria-label="${L("Управление", "Controls")}" title="${L("Управление", "Controls")}">?</button></div>
 <div>${started && g.winner < 0 ? '<button id="resume">' + L("Продолжить", "Resume") + "</button>" : ""}<button class="gold" id="new">${started ? L("Новый бой", "New match") : L("Начать бой", "Start battle")}</button></div>
 <div id="saves">${started && g.winner < 0 ? '<button id="save">' + L("Сохранить", "Save") + "</button>" : ""}<button hidden id="manual"></button><button hidden id="auto"></button></div>`;
   el("help").onclick = showGuide;
   el("language").textContent = english ? "Русский" : "English";
   el("language").onclick = () => {
-    const ids = ["mode", "side", "level"],
+    const ids = ["mode", "side", "level", "lesson"],
       old = ids.map((id) => (el(id) as HTMLSelectElement).selectedIndex);
     language(!english);
     for (const id of ["openHQ", "sites", "hq"]) el(id).remove();
@@ -183,73 +183,58 @@ function show() {
   });
   for (let [id, i] of [
     ["side", g.player],
-    [
-      "mode",
-      g.transportCourse
-        ? 8
-        : g.supplyCourse
-          ? 7
-          : g.armorCourse
-            ? 6
-            : g.breakthrough
-              ? 5
-              : g.tutorial >= 0
-                ? 4
-                : g.annihilation
-                  ? 3
-                  : g.supply
-                    ? 2
-                    : g.mechanized
-                      ? 0
-                      : 1,
-    ],
+    ["mode", matchMode(g)],
     ["level", g.level],
     ["quality", quality],
   ] as const)
     (el(id) as HTMLSelectElement).selectedIndex = i;
   const mode = el("mode") as HTMLSelectElement;
+  const lesson = el("lesson") as HTMLSelectElement;
+  lesson.value = matchLesson(g);
   const quick = el("brief").textContent;
   function brief() {
-    if (g.winner < 0)
-      el("brief").textContent =
-        mode.selectedIndex === 8
+    const training = mode.selectedIndex === 4;
+    lesson.hidden = !training;
+    el("level").hidden = training;
+    if (g.winner >= 0) return;
+    const lessons = {
+      infantry: L(
+        "Освойте стрельбу с колена и перебежки к стене. Когда будете готовы, отправьте отряд к мосту.",
+        "Practice kneeling and bounding to cover. When ready, send your squad to the bridge.",
+      ),
+      armor: L(
+        "Освойте разворот лобовой брони, задний ход и прицельный выстрел. До конца урока враг удерживает свой берег.",
+        "Practice facing frontal armour, reversing and aimed fire. The enemy holds its bank until the lesson ends.",
+      ),
+      supply: L(
+        "Закажите стрелков, дождитесь подкрепления и захватите связанный мост. До окончания урока враг удерживает свой берег.",
+        "Order rifles, wait for reinforcements and capture the connected bridge. The enemy holds its bank until the lesson ends.",
+      ),
+      transport: L(
+        "Посадите пехоту в подготовленный БТР, перевезите к метке и высадите после остановки. До конца урока враг удерживает свой берег.",
+        "Board the prepared half-track, drive to the marker and unload after stopping. The enemy holds its bank until the lesson ends.",
+      ),
+    };
+    el("brief").textContent = training
+      ? lessons[lesson.value as Lesson]
+      : mode.selectedIndex === 5
+        ? L(
+            "Снабжение с M10 против Tiger I. США — бейте в борт с дистанции. Германия — держите лоб к противнику. Удерживайте переправы и склад.",
+            "Supply lines with M10 vs Tiger I. USA — flank at range. Germany — face the enemy. Hold crossings and your depot.",
+          )
+        : mode.selectedIndex === 3
           ? L(
-              "Посадите пехоту в подготовленный БТР, перевезите к метке и высадите после остановки. До конца урока враг удерживает свой берег.",
-              "Board the prepared half-track, drive to the marker and unload after stopping. The enemy holds its bank until the lesson ends.",
+              "Уничтожьте все вражеские подразделения. Счётчик врага показывает видимые отряды. Знак «?» отмечает последнюю позицию на 9 секунд.",
+              "Eliminate every enemy unit. The enemy count shows visible units. A ? marks the last sighting for 9 seconds.",
             )
-          : mode.selectedIndex === 7
+          : mode.selectedIndex === 2
             ? L(
-                "Закажите стрелков, дождитесь подкрепления и захватите связанный мост. До окончания урока враг удерживает свой берег.",
-                "Order rifles, wait for reinforcements and capture the connected bridge. The enemy holds its bank until the lesson ends.",
+                "Захватите переправы и удерживайте свой склад. Перевес по связанным флагам снимает очки противника. Заказывайте войска в штабе.",
+                "Hold your depot and capture crossings. More connected flags drain enemy points. Order units at HQ.",
               )
-            : mode.selectedIndex === 6
-              ? L(
-                  "Освойте разворот лобовой брони, задний ход и прицельный выстрел. До конца урока враг удерживает свой берег.",
-                  "Practice facing frontal armour, reversing and aimed fire. The enemy holds its bank until the lesson ends.",
-                )
-              : mode.selectedIndex === 5
-                ? L(
-                    "Снабжение с M10 против Tiger I. США — бейте в борт с дистанции. Германия — держите лоб к противнику. Удерживайте переправы и склад.",
-                    "Supply lines with M10 vs Tiger I. USA — flank at range. Germany — face the enemy. Hold crossings and your depot.",
-                  )
-                : mode.selectedIndex === 4
-                  ? L(
-                      "Освойте стрельбу с колена и перебежки к стене. Когда будете готовы, отправьте отряд к мосту.",
-                      "Practice kneeling and bounding to cover. When ready, send your squad to the bridge.",
-                    )
-                  : mode.selectedIndex === 3
-                    ? L(
-                        "Уничтожьте все вражеские подразделения. Счётчик врага показывает видимые отряды. Знак «?» отмечает последнюю позицию на 9 секунд.",
-                        "Eliminate every enemy unit. The enemy count shows visible units. A ? marks the last sighting for 9 seconds.",
-                      )
-                    : mode.selectedIndex === 2
-                      ? L(
-                          "Захватите переправы и удерживайте свой склад. Перевес по связанным флагам снимает очки противника. Заказывайте войска в штабе.",
-                          "Hold your depot and capture crossings. More connected flags drain enemy points. Order units at HQ.",
-                        )
-                      : quick;
+            : quick;
   }
-  mode.onchange = brief;
+  mode.onchange = lesson.onchange = brief;
   brief();
   el("mute").onclick = () => {
     muted = !muted;
@@ -271,21 +256,13 @@ function show() {
     rebuild(blocks);
     invalidate();
     mapRevision = 0;
-    g = new Battle(
+    g = newMatch(
       blocks,
       (el("side") as HTMLSelectElement).selectedIndex,
       (el("level") as HTMLSelectElement).selectedIndex,
-      Math.random,
-      ![1, 4].includes(mode.selectedIndex),
-      mode.selectedIndex === 2 || mode.selectedIndex === 7,
-      mode.selectedIndex === 5,
+      mode.selectedIndex,
+      lesson.value as Lesson,
     );
-    g.annihilation = mode.selectedIndex === 3;
-    g.tutorial = mode.selectedIndex === 4 ? 0 : -1;
-    if (g.tutorial >= 0) g.level = 0;
-    if (mode.selectedIndex === 6) beginCourse(g);
-    if (mode.selectedIndex === 7) beginSupplyCourse(g);
-    if (mode.selectedIndex === 8) beginTransportCourse(g);
     nextSave = 15;
     el("cards").replaceChildren();
     mark = undefined;

@@ -49,7 +49,8 @@ try {
     return saved();
   };
   for (const side of [0, 1]) {
-    await p.selectOption("#mode", { index: 7 });
+    await p.selectOption("#mode", { index: 4 });
+    await p.selectOption("#lesson", "supply");
     await p.selectOption("#side", { index: side });
     if (side) await p.tap("#language");
     await p.tap("#new");
@@ -143,7 +144,8 @@ try {
     assert.equal(done.supply.nodes[3].owner, side);
     assert(done.score[1 - side] < 119);
     assert.equal(done.supply.teams[side].produced, 1);
-    assert.equal(await p.locator("#mode").evaluate((e) => e.selectedIndex), 7);
+    assert.equal(await p.locator("#mode").evaluate((e) => e.selectedIndex), 4);
+    assert.equal(await p.inputValue("#lesson"), "supply");
   }
   assert.deepEqual(errors, []);
   console.log(

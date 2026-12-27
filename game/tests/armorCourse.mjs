@@ -29,7 +29,8 @@ try {
       text,
     );
   for (const side of [0, 1]) {
-    await p.selectOption("#mode", { index: 6 });
+    await p.selectOption("#mode", { index: 4 });
+    await p.selectOption("#lesson", "armor");
     await p.selectOption("#side", { index: side });
     if (side) await p.tap("#language");
     await p.tap("#new");
@@ -114,7 +115,8 @@ try {
       path: `reports/course51-done-${Number(wk)}-${side}.png`,
     });
     await p.tap("#pause");
-    assert.equal(await p.locator("#mode").evaluate((e) => e.selectedIndex), 6);
+    assert.equal(await p.locator("#mode").evaluate((e) => e.selectedIndex), 4);
+    assert.equal(await p.inputValue("#lesson"), "armor");
   }
   assert.deepEqual(errors, []);
   console.log(
