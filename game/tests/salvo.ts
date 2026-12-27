@@ -63,7 +63,10 @@ try {
   p.on("console", (m) => {
     if (m.type() === "error") errors.push(m.text());
   });
-  await p.goto("http://localhost:3000/?profile");
+  await p.addInitScript("window.__name = fn => fn");
+  const url = new URL(process.env.GAME_URL ?? "http://localhost:3000");
+  url.searchParams.set("profile", "1");
+  await p.goto(url.href);
   await p.waitForSelector("#new");
   await p.evaluate(
     (data) =>

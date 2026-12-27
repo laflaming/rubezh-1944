@@ -614,6 +614,10 @@ function update() {
         60,
       );
   }
+  if (groupKeys.some((button) => !button.hidden)) {
+    const r = el("squadsBar").getBoundingClientRect();
+    reservePanel(pt(r.x + r.width / 2, r.y + r.height / 2), r.width, r.height);
+  }
   if (g.shells.some((f) => f.kind === "barrage")) {
     // Controls can move when the selected unit or viewport changes. Read
     // their current boxes only while a warning needs space on screen.

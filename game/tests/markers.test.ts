@@ -70,3 +70,43 @@ test("warning reservations clear with the frame and remain inside viewport edges
   assert.equal(warningMarker(1, pt(-100, 150)), undefined);
   assert.equal(warningBadges.size, 0);
 });
+
+test("edge warnings find room around group shortcuts and dense controls", () => {
+  beginMarkers(568, 320);
+  const panels = [
+    { x: 88, z: 221, w: 148, h: 46 },
+    { x: 53, z: 125, w: 78, h: 78 },
+    { x: 284, z: 285, w: 540, h: 46 },
+    { x: 461, z: 225, w: 186, h: 46 },
+    { x: 390, z: 173, w: 328, h: 46 },
+  ];
+  for (const p of panels) reservePanel(p, p.w, p.h);
+  const a = warningMarker(0, pt(16.5, 223.8)),
+    b = warningMarker(1, pt(16.5, 223.8));
+  assert(a && b);
+  for (const warning of [a, b]) {
+    assert(
+      warning.x >= 66 &&
+        warning.x <= 502 &&
+        warning.z >= 15 &&
+        warning.z <= 305,
+    );
+    for (const p of panels)
+      assert(
+        Math.abs(warning.x - p.x) >= (132 + p.w) / 2 ||
+          Math.abs(warning.z - p.z) >= (30 + p.h) / 2,
+      );
+  }
+  assert(Math.abs(a.x - b.x) >= 132 || Math.abs(a.z - b.z) >= 30);
+});
+test("unit labels respect visible group shortcuts without an artillery warning", () => {
+  beginMarkers(740, 360);
+  const panel = { x: 88, z: 261, w: 148, h: 46 };
+  reservePanel(panel, panel.w, panel.h);
+  const p = unitMarker(0, pt(88, 274), false);
+  assert(p);
+  assert(
+    Math.abs(p.x - panel.x) >= (50 + panel.w) / 2 ||
+      Math.abs(p.z - panel.z) >= (23 + panel.h) / 2,
+  );
+});
