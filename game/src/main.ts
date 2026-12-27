@@ -1,3 +1,4 @@
+import { beginCourse, coursePoint, courseCommand } from "./armorCourse";
 import { showGuide } from "./guide";
 import { revealSelection } from "./cardRail";
 import { cancelYield } from "./traffic";
@@ -128,7 +129,7 @@ function show() {
             g.supply.teams[g.player].captured
           : L(" из 10", " of 10"))
   }</p>${debrief(g)}
-<div><select id="mode"><option>${L("Пехота и танки", "Combined arms")}</option><option>${L("Только пехота", "Infantry")}</option><option>${L("Снабжение", "Supply lines")}</option><option>${L("Уничтожение", "Annihilation")}</option><option>${L("Обучение", "Training")}</option><option>${L("Прорыв", "Breakthrough")}</option></select><select id="side"><option>${L("США", "USA")}</option><option>${L("Германия", "Germany")}</option></select><select id="level"><option>${L("Новичок", "Rookie")}</option><option>${L("Тактик", "Tactician")}</option><option>${L("Ветеран", "Veteran")}</option></select></div>
+<div><select id="mode"><option>${L("Пехота и танки", "Combined arms")}</option><option>${L("Только пехота", "Infantry")}</option><option>${L("Снабжение", "Supply lines")}</option><option>${L("Уничтожение", "Annihilation")}</option><option>${L("Обучение", "Training")}</option><option>${L("Прорыв", "Breakthrough")}</option><option>${L("Учебный танк", "Tank training")}</option></select><select id="side"><option>${L("США", "USA")}</option><option>${L("Германия", "Germany")}</option></select><select id="level"><option>${L("Новичок", "Rookie")}</option><option>${L("Тактик", "Tactician")}</option><option>${L("Ветеран", "Veteran")}</option></select></div>
 <div><button id="language"></button><button id="mute">${muted ? L("Без звука", "Muted") : L("Звук вкл.", "Sound on")}</button><select id="quality"><option>${L("Низкое", "Low")}</option><option>${L("Среднее", "Medium")}</option><option>${L("Высокое", "High")}</option><option>${L("Ультра", "Ultra")}</option><option>${L("Авто", "Auto")}</option></select><button id="help" aria-label="${L("Управление", "Controls")}" title="${L("Управление", "Controls")}">?</button></div>
 <div>${started && g.winner < 0 ? '<button id="resume">' + L("Продолжить", "Resume") + "</button>" : ""}<button class="gold" id="new">${started ? L("Новый бой", "New match") : L("Начать бой", "Start battle")}</button></div>
 <div id="saves">${started && g.winner < 0 ? '<button id="save">' + L("Сохранить", "Save") + "</button>" : ""}<button hidden id="manual"></button><button hidden id="auto"></button></div>`;
@@ -174,17 +175,19 @@ function show() {
     ["side", g.player],
     [
       "mode",
-      g.breakthrough
-        ? 5
-        : g.tutorial >= 0
-          ? 4
-          : g.annihilation
-            ? 3
-            : g.supply
-              ? 2
-              : g.mechanized
-                ? 0
-                : 1,
+      g.armorCourse
+        ? 6
+        : g.breakthrough
+          ? 5
+          : g.tutorial >= 0
+            ? 4
+            : g.annihilation
+              ? 3
+              : g.supply
+                ? 2
+                : g.mechanized
+                  ? 0
+                  : 1,
     ],
     ["level", g.level],
     ["quality", quality],
@@ -195,27 +198,32 @@ function show() {
   function brief() {
     if (g.winner < 0)
       el("brief").textContent =
-        mode.selectedIndex === 5
+        mode.selectedIndex === 6
           ? L(
-              "Снабжение с M10 против Tiger I. США — бейте в борт с дистанции. Германия — держите лоб к противнику. Удерживайте переправы и склад.",
-              "Supply lines with M10 vs Tiger I. USA — flank at range. Germany — face the enemy. Hold crossings and your depot.",
+              "Освойте разворот лобовой брони, задний ход и прицельный выстрел. До конца урока враг удерживает свой берег.",
+              "Practice facing frontal armour, reversing and aimed fire. The enemy holds its bank until the lesson ends.",
             )
-          : mode.selectedIndex === 4
+          : mode.selectedIndex === 5
             ? L(
-                "Освойте стрельбу с колена и перебежки к стене. Когда будете готовы, отправьте отряд к мосту.",
-                "Practice kneeling and bounding to cover. When ready, send your squad to the bridge.",
+                "Снабжение с M10 против Tiger I. США — бейте в борт с дистанции. Германия — держите лоб к противнику. Удерживайте переправы и склад.",
+                "Supply lines with M10 vs Tiger I. USA — flank at range. Germany — face the enemy. Hold crossings and your depot.",
               )
-            : mode.selectedIndex === 3
+            : mode.selectedIndex === 4
               ? L(
-                  "Уничтожьте все вражеские подразделения. Счётчик врага показывает видимые отряды. Знак «?» отмечает последнюю позицию на 9 секунд.",
-                  "Eliminate every enemy unit. The enemy count shows visible units. A ? marks the last sighting for 9 seconds.",
+                  "Освойте стрельбу с колена и перебежки к стене. Когда будете готовы, отправьте отряд к мосту.",
+                  "Practice kneeling and bounding to cover. When ready, send your squad to the bridge.",
                 )
-              : mode.selectedIndex === 2
+              : mode.selectedIndex === 3
                 ? L(
-                    "Захватите переправы и удерживайте свой склад. Перевес по связанным флагам снимает очки противника. Заказывайте войска в штабе.",
-                    "Hold your depot and capture crossings. More connected flags drain enemy points. Order units at HQ.",
+                    "Уничтожьте все вражеские подразделения. Счётчик врага показывает видимые отряды. Знак «?» отмечает последнюю позицию на 9 секунд.",
+                    "Eliminate every enemy unit. The enemy count shows visible units. A ? marks the last sighting for 9 seconds.",
                   )
-                : quick;
+                : mode.selectedIndex === 2
+                  ? L(
+                      "Захватите переправы и удерживайте свой склад. Перевес по связанным флагам снимает очки противника. Заказывайте войска в штабе.",
+                      "Hold your depot and capture crossings. More connected flags drain enemy points. Order units at HQ.",
+                    )
+                  : quick;
   }
   mode.onchange = brief;
   brief();
@@ -249,6 +257,7 @@ function show() {
     g.annihilation = mode.selectedIndex === 3;
     g.tutorial = mode.selectedIndex === 4 ? 0 : -1;
     if (g.tutorial >= 0) g.level = 0;
+    if (mode.selectedIndex === 6) beginCourse(g);
     nextSave = 15;
     el("cards").replaceChildren();
     mark = undefined;
@@ -292,7 +301,9 @@ function resume() {
 function choose(s: Squad) {
   turning = -1;
   targeting = false;
-  if (g.tutorial === 0) {
+  if (g.armorCourse?.step === 0 && s.id === g.armorCourse.unit)
+    g.armorCourse.step = 1;
+  if (g.tutorial === 0 && !g.armorCourse) {
     g.tutorial = 1;
     g.trainee = s.id;
   }
@@ -789,6 +800,7 @@ function tapTerrain(x: number, y: number) {
     turning = -1;
     if (unit.vehicle) {
       if (faceHull(unit, ground(x, y))) {
+        courseCommand(g, unit.id, "hull", ground(x, y));
         mark = undefined;
         notice = L("Разворот корпуса", "Turning hull");
       } else
@@ -829,8 +841,10 @@ function tapTerrain(x: number, y: number) {
   if (aiming && selected.length === 1 && g.squads[selected[0]].vehicle) {
     const tank = g.squads[selected[0]];
     aiming = false;
-    if (bombard(tank, ground(x, y), blocks)) mark = tank.vehicle!.aim;
-    else {
+    if (bombard(tank, ground(x, y), blocks)) {
+      mark = tank.vehicle!.aim;
+      courseCommand(g, tank.id, "fire", ground(x, y));
+    } else {
       notice = L(
         "Цель вне допустимой дальности",
         "Target outside firing range",
@@ -901,7 +915,7 @@ function tapTerrain(x: number, y: number) {
         squad.target = s.id;
       }
     } else {
-      if (g.tutorial <= 1 && g.tutorial >= 0) {
+      if (g.tutorial <= 1 && g.tutorial >= 0 && !g.armorCourse) {
         const sign = g.player ? -1 : 1;
         if (squad.byRush && dist(p, pt(-6 * sign, 6 * sign)) < 3.8) {
           g.tutorial = 1;
@@ -912,7 +926,10 @@ function tapTerrain(x: number, y: number) {
       until = 0;
       mark = pt(p.x, p.z);
       order(squad, pt(p.x + 3 * i, p.z), blocks, squad.byRush, reserved);
-      if (squad.vehicle) squad.vehicle.reverse = reverse;
+      if (squad.vehicle) {
+        squad.vehicle.reverse = reverse;
+        if (reverse) courseCommand(g, squad.id, "reverse", p);
+      }
     }
   }
   reverse = aiming = false;
@@ -1143,6 +1160,89 @@ function practice() {
   const u = g.squads[selected[0]],
     sign = g.player ? -1 : 1;
 
+  const course = g.armorCourse;
+  if (course && course.step < 7) {
+    const tank = g.squads[course.unit];
+    if (tank.men[0].hp <= 0) {
+      hint.textContent = L(
+        "Учебный танк потерян. Начните новый урок через паузу.",
+        "Training tank lost. Start a new lesson from pause.",
+      );
+      return;
+    }
+    if (course.step === 0 || selected.length !== 1 || u?.id !== course.unit) {
+      hint.textContent = L(
+        "1 / 5　Выберите карточку танка",
+        "1 / 5　Tap the tank card",
+      );
+      return;
+    }
+    hint.textContent = [
+      "",
+      L(
+        "2 / 5　Нажмите «Корпус», затем метку «Направление»",
+        "2 / 5　Tap Hull, then Face here",
+      ),
+      L(
+        "2 / 5　Дождитесь разворота лобовой брони",
+        "2 / 5　Wait for the hull to turn",
+      ),
+      L(
+        "3 / 5　Нажмите «Назад», затем метку «Позиция»",
+        "3 / 5　Tap Reverse, then Position",
+      ),
+      L(
+        "3 / 5　Танк отходит, сохраняя лоб к угрозе",
+        "3 / 5　The tank reverses with its front towards the threat",
+      ),
+      L(
+        "4 / 5　Нажмите «По цели», затем метку «Мишень»",
+        "4 / 5　Tap Fire here, then Target",
+      ),
+      L(
+        "4 / 5　Дождитесь поворота башни и выстрела",
+        "4 / 5　Wait for the turret and the shot",
+      ),
+    ][course.step];
+    const action =
+      course.step === 1 && turning === course.unit
+        ? "hull"
+        : course.step === 3 && reverse
+          ? "reverse"
+          : course.step === 5 && aiming
+            ? "fire"
+            : undefined;
+    if (action) {
+      const point = coursePoint(g, action),
+        pos = screen(point);
+      target.hidden = false;
+      target.classList.remove("wallTarget");
+      target.textContent =
+        action === "hull"
+          ? L("Направление", "Face here")
+          : action === "reverse"
+            ? L("Позиция", "Position")
+            : L("Мишень", "Target");
+      target.style.left =
+        Math.max(70, Math.min(viewportWidth - 90, pos.x)) + "px";
+      target.style.top =
+        Math.max(119, Math.min(viewportHeight - 184, pos.z)) + "px";
+      target.onclick = () => {
+        if (paused || selected.length !== 1 || selected[0] !== course.unit)
+          return;
+        const p = screen(point);
+        tapTerrain(p.x, p.z);
+      };
+    }
+    return;
+  }
+  if (course?.step === 7) {
+    hint.textContent = L(
+      "5 / 5　Урок пройден. Подведите пехоту и танк к мосту.",
+      "5 / 5　Lesson complete. Bring infantry and your tank to the bridge.",
+    );
+    return;
+  }
   if (g.tutorial === 1 && u) {
     if (u.house != null)
       hint.textContent = L(

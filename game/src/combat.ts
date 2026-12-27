@@ -1,3 +1,4 @@
+import { courseStep, type ArmorCourse } from "./armorCourse";
 import { retrieve, approach } from "./retrieve";
 import { deploy, beltDuration, supportGun, withinArc } from "./support";
 import { recover, accuracy } from "./cohesion";
@@ -54,6 +55,7 @@ export type Shot = {
 export class Battle {
   supply?: Supply;
   annihilation = false;
+  armorCourse?: ArmorCourse;
   tutorial = -1;
   lesson = 0;
   trainee = -1;
@@ -319,6 +321,7 @@ export class Battle {
       }
     }
     transport(this);
+    courseStep(this);
     if (this.supply) return logistics(this, dt);
     if (this.annihilation) {
       const a = this.side(0).length,

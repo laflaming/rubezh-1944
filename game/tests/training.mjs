@@ -24,7 +24,7 @@ try {
     if (m.type() === "error") errors.push(m.text());
   });
   p.setDefaultTimeout(55000);
-  await p.goto("http://localhost:3000");
+  await p.goto(process.env.GAME_URL ?? "http://localhost:3000");
   await p.selectOption("#mode", { index: 4 });
   await p.selectOption("#side", { index: wk ? 1 : 0 });
   await p.selectOption("#quality", { index: 2 });
