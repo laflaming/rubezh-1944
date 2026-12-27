@@ -1,3 +1,4 @@
+import { revealSelection } from "./cardRail";
 import { cancelYield } from "./traffic";
 import {
   placement,
@@ -445,6 +446,9 @@ function update() {
       safe = protection.filter(Boolean).length,
       heavy = protection.filter((v) => v >= 0.5).length;
     b.classList.toggle("active", selected.includes(s.id));
+    const pressed = String(selected.includes(s.id));
+    if (b.getAttribute("aria-pressed") !== pressed)
+      b.setAttribute("aria-pressed", pressed);
     if (s.vehicle) {
       const v = s.vehicle;
       markup(
@@ -525,6 +529,7 @@ function update() {
   }
   for (let b of [...el("cards").children])
     if (!own.some((s) => "s" + s.id == b.id)) b.remove();
+  revealSelection(el("cards"), selected);
   const t = selected.length === 1 ? g.squads[selected[0]] : undefined;
   const turn = el("turn");
   turn.classList.toggle("hull", !!t?.vehicle);

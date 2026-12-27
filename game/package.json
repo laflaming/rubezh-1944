@@ -1,6 +1,6 @@
 {
   "name": "marne",
-  "version": "0.20.14",
+  "version": "0.20.15",
   "type": "module",
   "scripts": {
     "dev": "vite",
