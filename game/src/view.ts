@@ -145,15 +145,18 @@ export function invalidate(region?: T.Box3) {
   last = "";
   renderer.shadowMap.needsUpdate = true;
 }
+const cameraPose = () => [focus.x, focus.z, yaw, zoom].join();
+// A new match or restored view is a teleport, not an orbit gesture.
+export function settleCamera() {
+  previous = cameraPose();
+  motionUntil = 0;
+}
 export function movingCamera() {
-  return (
-    performance.now() < motionUntil ||
-    previous !== [focus.x, focus.z, yaw, zoom].join()
-  );
+  return performance.now() < motionUntil || previous !== cameraPose();
 }
 export function draw() {
   let { width, height } = renderer.domElement;
-  const pose = [focus.x, focus.z, yaw, zoom].join();
+  const pose = cameraPose();
   const now = performance.now();
   if (previous && pose !== previous) motionUntil = now + 220;
   previous = pose;
@@ -212,4 +215,5 @@ export function draw() {
   renderer.shadowMap.needsUpdate = false;
   renderer.render(scene, camera);
   renderer.shadowMap.needsUpdate = refresh;
+  return moving;
 }

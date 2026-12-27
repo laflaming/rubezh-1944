@@ -40,7 +40,7 @@ const cached = sceneryCache((b) => {
       bounds.union(temp.copy(geometry.boundingBox!).applyMatrix4(piece.matrix));
   }
   return { ...current, bounds };
-});
+}, 256);
 const meshes = new Map<T.BufferGeometry, T.InstancedMesh>();
 const grass = new T.OctahedronGeometry(0.55);
 
@@ -321,8 +321,14 @@ function buildScenery() {
   }
 }
 let previous: ReturnType<typeof cached>[] = [];
+export let propsRevision = 0;
 export function rebuild(blocks: Block[]) {
   const next = blocks.map(cached);
+  if (
+    next.length === previous.length &&
+    next.every((data, i) => data === previous[i])
+  )
+    return;
   const region = new T.Box3();
   for (let i = 0; i < Math.max(next.length, previous.length); i++) {
     if (next[i] === previous[i]) continue;
@@ -409,6 +415,7 @@ export function rebuild(blocks: Block[]) {
       });
     }
   }
+  propsRevision++;
   return region.isEmpty() ? undefined : region;
 }
 export function terrain(blocks: Block[]) {

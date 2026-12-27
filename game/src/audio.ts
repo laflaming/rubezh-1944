@@ -11,11 +11,22 @@ const loops = new Map<number, ReturnType<typeof voice>>();
 let busy = 0,
   ambient = 0,
   clock = -1;
-export function enable() {
+export function prepareAudio() {
   if (!ctx) {
-    ctx = new AudioContext();
-    mix = ctx.createGain();
-    mix.connect(ctx.destination);
+    let candidate: AudioContext | undefined;
+    try {
+      candidate = new AudioContext();
+      const output = candidate.createGain();
+      output.gain.value = 0;
+      output.connect(candidate.destination);
+      ctx = candidate;
+      mix = output;
+      void ctx.suspend().catch(console.warn);
+    } catch (error) {
+      void candidate?.close().catch(console.warn);
+      console.warn(error);
+      return false;
+    }
     for (let name of [
       "rifle",
       "impact",
@@ -34,7 +45,10 @@ export function enable() {
         .catch(console.warn);
     }
   }
-  void ctx.resume();
+  return true;
+}
+export function enable() {
+  if (prepareAudio()) void ctx.resume().catch(console.warn);
 }
 function voice(buffer: AudioBuffer, loop: boolean) {
   const source = ctx.createBufferSource(),

@@ -27,7 +27,7 @@ try {
     }
   });
   page.setDefaultTimeout(60000);
-  await page.goto("http://localhost:3000");
+  await page.goto(process.env.GAME_URL ?? "http://localhost:3000");
   await page.waitForSelector("#new");
   assert.equal(
     await page.locator("#quality").evaluate((e) => e.selectedIndex),
@@ -38,7 +38,7 @@ try {
   await page.tap("#reverse");
   await page.touchscreen.tap(425, 198);
   await page.waitForFunction(() =>
-    document.querySelector("#fps").textContent.includes("· A"),
+    document.querySelector("#fps").textContent.includes("· Авто"),
   );
   await page.tap("#pause");
   await page.tap("#save");

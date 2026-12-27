@@ -54,6 +54,7 @@ import {
   fogMap,
   invalidate,
   draw,
+  settleCamera,
   ground,
   focus,
   camera,
@@ -63,13 +64,13 @@ import {
   resize,
   renderer,
 } from "./view";
-import { terrain, rebuild } from "./terrain";
+import { terrain, rebuild, propsRevision } from "./terrain";
 import { clear, inside, village, pt, height, dist, type Point } from "./map";
 import { order, center, alive, type Squad } from "./units";
 import { models } from "./models";
 import { controls } from "./input";
 import { Battle, visible } from "./combat";
-import { effects, enable, scars, resetTracks } from "./fx";
+import { effects, enable, prepareAudio, scars, resetTracks } from "./fx";
 let blocks = village(),
   mapRevision = 0;
 terrain(blocks);
@@ -99,6 +100,11 @@ const label = (s: Squad) =>
       : s.id < 4
         ? ["А", "Б"][s.id % 2]
         : "П" + (s.id - 4);
+function refreshMatchMap() {
+  const previous = propsRevision;
+  rebuild(blocks);
+  if (propsRevision !== previous) invalidate();
+}
 let nextSave = 15;
 function auto() {
   if (started && g.winner < 0)
@@ -147,8 +153,7 @@ function show() {
     g = game;
     blocks = g.blocks;
     mapRevision = g.revision;
-    rebuild(blocks);
-    invalidate();
+    refreshMatchMap();
     resetTracks();
     el("cards").replaceChildren();
     mark = undefined;
@@ -164,6 +169,7 @@ function show() {
     el("group").className = "";
     focus.set(v.x, 0, v.z);
     adjust(v.yaw - yaw, v.zoom / zoom);
+    settleCamera();
     nextSave = g.time + 15;
     resume();
   });
@@ -209,6 +215,7 @@ function show() {
   brief();
   el("mute").onclick = () => {
     muted = !muted;
+    if (!muted) prepareAudio();
     savePreferences({ quality, muted });
     el("mute").textContent = muted ? "Без звука" : "Звук вкл.";
   };
@@ -222,8 +229,7 @@ function show() {
     blocks = village();
     until = 0;
     // Older saves can have different wall positions even with no damage.
-    rebuild(blocks);
-    invalidate();
+    refreshMatchMap();
     mapRevision = 0;
     g = newMatch(
       blocks,
@@ -248,6 +254,7 @@ function show() {
     el("group").className = "";
     focus.set(0, 0, g.player ? -11 : 11);
     adjust(0.27 + Math.PI * g.player - yaw, 46 / zoom);
+    settleCamera();
     resume();
   };
   if (el("resume")) el("resume").onclick = resume;
@@ -1161,6 +1168,7 @@ renderer.domElement.addEventListener("webglcontextrestored", () => {
 onresize = scale;
 scale();
 show();
+if (!muted) prepareAudio();
 let last = performance.now(),
   acc = 0,
   frames = 0,
@@ -1615,7 +1623,7 @@ function frame(now: number) {
     g.time,
   );
   const prepared = profiling ? performance.now() : 0;
-  draw();
+  const reduced = draw();
   if (firstFrame) {
     firstFrame = false;
     window.dispatchEvent(new Event("game-ready"));
@@ -1629,6 +1637,7 @@ function frame(now: number) {
       rebuildMs,
       g.time,
       now,
+      Number(reduced),
     ]);
   frames++;
   if (now - stamp >= 1500) {
