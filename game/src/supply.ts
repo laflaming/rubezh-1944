@@ -338,7 +338,7 @@ export function logistics(g: Battle, dt: number) {
       (a ? n.progress >= 0 : n.progress <= 0)
     )
       n.owner = -1;
-    if (Math.abs(n.progress) === 1 && n.owner !== t) {
+    if (n.progress === (t === 0 ? 1 : -1) && n.owner !== t) {
       n.owner = t;
       supply.teams[t].captured++;
     }

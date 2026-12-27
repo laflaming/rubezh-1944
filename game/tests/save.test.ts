@@ -43,3 +43,14 @@ test("annihilation ignores score and ends on final kill", () => {
   g.step();
   assert.equal(g.winner, 0);
 });
+test("orders retain their coordinates when the supplied target object changes", () => {
+  const g = new Battle(village(), 0, 1, Math.random, true, true);
+  for (const s of [g.squads[0], g.squads[4]]) {
+    const target = { ...g.supply!.nodes[0] };
+    order(s, target, g.blocks);
+    target.x += 8;
+    target.contested = true;
+    target.owner = 1;
+    assert.deepEqual(s.goal, pt(0, 15));
+  }
+});

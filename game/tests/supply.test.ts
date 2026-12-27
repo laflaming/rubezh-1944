@@ -151,3 +151,23 @@ test("Veteran armour supports the bridge while riflemen pause to fire", () => {
     g.step();
   }
 });
+test("zero elapsed time cannot recapture an opposing depot or preserve its repair link", () => {
+  const g = match(),
+    s = g.squads[4],
+    node = g.supply!.nodes[0];
+  Object.assign(s.men[0], pt(0, 15), { hp: 60 });
+  assert.equal(request(g, 0, "repair", s), "");
+  node.owner = 1;
+  node.progress = -1;
+  logistics(g, 0);
+  assert.equal(node.owner, 1);
+  assert.equal(node.progress, -1);
+  assert.equal(g.supply!.teams[0].captured, 0);
+  assert.equal(s.vehicle!.repair, false);
+  logistics(g, 5);
+  assert.equal(node.owner, -1);
+  assert.equal(node.progress, 0);
+  logistics(g, 5);
+  assert.equal(node.owner, 0);
+  assert.equal(g.supply!.teams[0].captured, 1);
+});

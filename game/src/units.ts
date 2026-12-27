@@ -105,6 +105,7 @@ export function order(
   reserved: Reservation[] = [],
 ) {
   if (s.carrier != null) return;
+  p = pt(p.x, p.z);
   if (s.mg) {
     pack(s);
     const c = center(s);

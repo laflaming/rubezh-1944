@@ -11,6 +11,10 @@ import type { Battle } from "./combat";
 import { clear, dist, pt } from "./map";
 import { alive, center, order, type Squad } from "./units";
 import { costs, bases, request, supplied, connected } from "./supply";
+function damagedSystems(s: Squad) {
+  const v = s.vehicle;
+  return s.men[0].hp < 100 && !!v && (v.engine || v.tracks || v.gun);
+}
 export function strategy(g: Battle, t: number) {
   const map = g.supply!,
     bank = map.teams[t],
@@ -54,7 +58,9 @@ export function strategy(g: Battle, t: number) {
         ? "light"
         : (["carrier", "light", "scout"] as const)[plan];
       const reserve =
-        !connected(map, t, t) || tanks[0].men[0].hp < 70
+        !connected(map, t, t) ||
+        tanks[0].men[0].hp < 70 ||
+        damagedSystems(tanks[0])
           ? costs.repair.fuel
           : 0;
       if (bank.fuel - costs[response].fuel >= reserve) request(g, t, response);
@@ -195,7 +201,8 @@ export function strategy(g: Battle, t: number) {
     if (g.level && supplied(map, t, c)) {
       if (!s.vehicle && alive(s).length < s.men.length)
         request(g, t, "replace", s);
-      if (s.vehicle && s.men[0].hp < 64) request(g, t, "repair", s);
+      if (s.vehicle && (s.men[0].hp < 64 || damagedSystems(s)))
+        request(g, t, "repair", s);
     }
     // A cut supply line or empty manpower pool must not send survivors
     // straight back to the ford while they are waiting for replacements.
@@ -224,7 +231,12 @@ export function strategy(g: Battle, t: number) {
       g.level &&
       own.length > 1 &&
       (s.vehicle
-        ? s.men[0].hp < 32 && bank.fuel >= costs.repair.fuel
+        ? (s.men[0].hp < 32 ||
+            (damagedSystems(s) &&
+              (!closest ||
+                dist(c, center(closest)) >
+                  spec(t, s.vehicle.kind).range + 2))) &&
+          bank.fuel >= costs.repair.fuel
         : depleted) &&
       !supplied(map, t, c)
     ) {
