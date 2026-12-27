@@ -1,3 +1,4 @@
+import { readPreferences, savePreferences } from "./preferences";
 import { beginSupplyCourse } from "./supplyCourse";
 import { beginCourse, coursePoint, courseCommand } from "./armorCourse";
 import { showGuide } from "./guide";
@@ -68,14 +69,15 @@ import { effects, enable, scars, resetTracks } from "./fx";
 let blocks = village(),
   mapRevision = 0;
 terrain(blocks);
+const preferences = readPreferences();
 let g = new Battle(blocks, 0, 1, Math.random, true),
   selected = [0],
   groups = controlGroups(),
   reports = reportBook(),
   paused = true,
   group = false,
-  muted = false,
-  quality = 4,
+  muted = preferences.muted,
+  quality = preferences.quality,
   started = false;
 document.body.insertAdjacentHTML(
   "beforeend",
@@ -243,12 +245,14 @@ function show() {
   brief();
   el("mute").onclick = () => {
     muted = !muted;
+    savePreferences({ quality, muted });
     el("mute").textContent = muted
       ? L("Без звука", "Muted")
       : L("Звук вкл.", "Sound on");
   };
   el("quality").onchange = () => {
     quality = (el("quality") as HTMLSelectElement).selectedIndex;
+    savePreferences({ quality, muted });
     scale();
   };
   el("new").onclick = () => {
