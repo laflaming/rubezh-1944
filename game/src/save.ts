@@ -68,13 +68,40 @@ export function restore(data: Save) {
 }
 let db: Promise<IDBDatabase> | undefined;
 function database() {
-  return (db ??= new Promise<IDBDatabase>((resolve, reject) => {
+  if (db) return db;
+  const pending = new Promise<IDBDatabase>((resolve, reject) => {
+    let failed = false;
     const req = indexedDB.open("pereprava", 1);
+    const fail = (reason: unknown) => {
+      failed = true;
+      reject(reason);
+    };
     req.onupgradeneeded = () => req.result.createObjectStore("matches");
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-    req.onblocked = () => reject(new Error("Хранилище занято"));
-  }));
+    req.onsuccess = () => {
+      const conn = req.result;
+      // A blocked request can succeed after its caller has already retried.
+      if (failed) {
+        conn.close();
+        return;
+      }
+      const invalidate = () => {
+        if (db === pending) db = undefined;
+      };
+      conn.onversionchange = () => {
+        conn.close();
+        invalidate();
+      };
+      conn.onclose = invalidate;
+      resolve(conn);
+    };
+    req.onerror = () => fail(req.error);
+    req.onblocked = () => fail(new Error("Хранилище занято"));
+  });
+  db = pending;
+  void pending.catch(() => {
+    if (db === pending) db = undefined;
+  });
+  return pending;
 }
 export async function storeMatch(slot: string, value: Save) {
   const conn = await database();

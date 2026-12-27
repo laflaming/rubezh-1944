@@ -45,7 +45,8 @@ export function slots(
           slots(g, selected, groups, reports, load);
         }
       } catch {
-        button.textContent = L("Ошибка записи", "Save failed");
+        if (version === token)
+          button.textContent = L("Ошибка записи", "Save failed");
       }
     };
   for (const slot of ["manual", "auto"]) {
@@ -70,7 +71,8 @@ export function slots(
         };
       })
       .catch(() => {
-        if (button) button.textContent = L("Нет доступа", "Unavailable");
+        if (button && version === token)
+          button.textContent = L("Нет доступа", "Unavailable");
       });
   }
 }
