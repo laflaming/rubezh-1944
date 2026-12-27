@@ -10,6 +10,9 @@ export function beginMarkers(w: number, h: number) {
   occupied = [];
   badges.clear();
 }
+export function reservePanel(anchor: Point, w: number, h: number) {
+  occupied.push({ ...anchor, w, h });
+}
 export function reserveHull(anchor: Point, r: number) {
   occupied.push({ ...anchor, w: r * 1.35, h: r });
 }

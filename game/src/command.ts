@@ -91,6 +91,7 @@ export function setupCommand(targetBattery: () => void) {
 <div id="sites"></div>
 <section hidden id="hq">
 <div class="head"><strong>${L("Штаб", "HQ")}</strong><b id="limit"></b><button id="closeHQ">${L("Закрыть", "Close")}</button></div>
+<p id="hqLesson" hidden></p>
 <div id="holdings"></div><div id="income"></div><div id="queue"></div>
 <div id="orders"></div>
 <p id="why">${L("Удерживайте склад и переправы. Серый сектор отрезан.", "Hold the depot and crossings. Gray sectors are cut off.")}</p>

@@ -40,6 +40,13 @@ export function showGuide() {
       ),
     ],
     [
+      L("Снабжение и подкрепления", "Supply and reinforcements"),
+      L(
+        "Штаб показывает ресурсы, доход, лимит армии и очередь производства. Заказ списывает ресурсы сразу, отряд появляется на базе после отсчёта. Связанные со своим складом переправы дают доход и снимают очки при перевесе по флагам. В сером отрезанном секторе нельзя пополняться. Пройдите «Учебное снабжение», чтобы освоить заказ и захват моста.",
+        "HQ shows resources, income, army capacity and the production queue. Orders spend resources immediately. Units arrive at your base after the countdown. Crossings linked to your depot provide income and drain points when you hold more flags. Gray cut-off sectors cannot reinforce troops. Supply training teaches ordering and bridge capture.",
+      ),
+    ],
+    [
       L("Разведка и сохранения", "Recon and saves"),
       L(
         "Знак «?» отмечает последнюю известную позицию врага до 9 игровых секунд. Он не отслеживает скрытое перемещение. Пауза открывает сохранения. Для знакомства с пехотой выберите «Обучение» перед новым боем.",

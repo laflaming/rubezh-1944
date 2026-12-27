@@ -1,3 +1,4 @@
+import type { SupplyCourse } from "./supplyCourse";
 import { courseStep, type ArmorCourse } from "./armorCourse";
 import { retrieve, approach } from "./retrieve";
 import { deploy, beltDuration, supportGun, withinArc } from "./support";
@@ -56,6 +57,7 @@ export class Battle {
   supply?: Supply;
   annihilation = false;
   armorCourse?: ArmorCourse;
+  supplyCourse?: SupplyCourse;
   tutorial = -1;
   lesson = 0;
   trainee = -1;

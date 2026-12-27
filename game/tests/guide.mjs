@@ -18,14 +18,14 @@ try {
   p.on("console", (m) => {
     if (m.type() == "error") errors.push(m.text());
   });
-  await p.goto("http://localhost:3000");
+  await p.goto(process.env.GAME_URL ?? "http://localhost:3000");
   await p.waitForSelector("#new");
   await p.selectOption("#quality", { index: 0 });
   p.setDefaultTimeout(55000);
   await p.tap("#help");
   await p.waitForSelector("#controlsGuide[open]");
   assert.equal(await p.innerText("#guideTitle"), "Управление");
-  assert.equal(await p.locator("#controlsGuide dt").count(), 6);
+  assert.equal(await p.locator("#controlsGuide dt").count(), 7);
   for (const width of [640, 844, 740]) {
     await p.setViewportSize({ width, height: 360 });
     await p.waitForTimeout(100);

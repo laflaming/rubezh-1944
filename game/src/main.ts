@@ -1,3 +1,4 @@
+import { beginSupplyCourse } from "./supplyCourse";
 import { beginCourse, coursePoint, courseCommand } from "./armorCourse";
 import { showGuide } from "./guide";
 import { revealSelection } from "./cardRail";
@@ -29,7 +30,13 @@ import { displaySector } from "./sector";
 import { liftTime } from "./retrieve";
 import { pack, operatorOf, gunReady, face, supportGun } from "./support";
 import { slots, save } from "./checkpoint";
-import { badges, beginMarkers, unitMarker, reserveHull } from "./markers";
+import {
+  badges,
+  beginMarkers,
+  unitMarker,
+  reserveHull,
+  reservePanel,
+} from "./markers";
 import { setupCommand, command } from "./command";
 import { request } from "./supply";
 import { bombard } from "./destruction";
@@ -129,7 +136,7 @@ function show() {
             g.supply.teams[g.player].captured
           : L(" из 10", " of 10"))
   }</p>${debrief(g)}
-<div><select id="mode"><option>${L("Пехота и танки", "Combined arms")}</option><option>${L("Только пехота", "Infantry")}</option><option>${L("Снабжение", "Supply lines")}</option><option>${L("Уничтожение", "Annihilation")}</option><option>${L("Обучение", "Training")}</option><option>${L("Прорыв", "Breakthrough")}</option><option>${L("Учебный танк", "Tank training")}</option></select><select id="side"><option>${L("США", "USA")}</option><option>${L("Германия", "Germany")}</option></select><select id="level"><option>${L("Новичок", "Rookie")}</option><option>${L("Тактик", "Tactician")}</option><option>${L("Ветеран", "Veteran")}</option></select></div>
+<div><select id="mode"><option>${L("Пехота и танки", "Combined arms")}</option><option>${L("Только пехота", "Infantry")}</option><option>${L("Снабжение", "Supply lines")}</option><option>${L("Уничтожение", "Annihilation")}</option><option>${L("Обучение", "Training")}</option><option>${L("Прорыв", "Breakthrough")}</option><option>${L("Учебный танк", "Tank training")}</option><option>${L("Учебное снабжение", "Supply training")}</option></select><select id="side"><option>${L("США", "USA")}</option><option>${L("Германия", "Germany")}</option></select><select id="level"><option>${L("Новичок", "Rookie")}</option><option>${L("Тактик", "Tactician")}</option><option>${L("Ветеран", "Veteran")}</option></select></div>
 <div><button id="language"></button><button id="mute">${muted ? L("Без звука", "Muted") : L("Звук вкл.", "Sound on")}</button><select id="quality"><option>${L("Низкое", "Low")}</option><option>${L("Среднее", "Medium")}</option><option>${L("Высокое", "High")}</option><option>${L("Ультра", "Ultra")}</option><option>${L("Авто", "Auto")}</option></select><button id="help" aria-label="${L("Управление", "Controls")}" title="${L("Управление", "Controls")}">?</button></div>
 <div>${started && g.winner < 0 ? '<button id="resume">' + L("Продолжить", "Resume") + "</button>" : ""}<button class="gold" id="new">${started ? L("Новый бой", "New match") : L("Начать бой", "Start battle")}</button></div>
 <div id="saves">${started && g.winner < 0 ? '<button id="save">' + L("Сохранить", "Save") + "</button>" : ""}<button hidden id="manual"></button><button hidden id="auto"></button></div>`;
@@ -175,19 +182,21 @@ function show() {
     ["side", g.player],
     [
       "mode",
-      g.armorCourse
-        ? 6
-        : g.breakthrough
-          ? 5
-          : g.tutorial >= 0
-            ? 4
-            : g.annihilation
-              ? 3
-              : g.supply
-                ? 2
-                : g.mechanized
-                  ? 0
-                  : 1,
+      g.supplyCourse
+        ? 7
+        : g.armorCourse
+          ? 6
+          : g.breakthrough
+            ? 5
+            : g.tutorial >= 0
+              ? 4
+              : g.annihilation
+                ? 3
+                : g.supply
+                  ? 2
+                  : g.mechanized
+                    ? 0
+                    : 1,
     ],
     ["level", g.level],
     ["quality", quality],
@@ -198,32 +207,37 @@ function show() {
   function brief() {
     if (g.winner < 0)
       el("brief").textContent =
-        mode.selectedIndex === 6
+        mode.selectedIndex === 7
           ? L(
-              "Освойте разворот лобовой брони, задний ход и прицельный выстрел. До конца урока враг удерживает свой берег.",
-              "Practice facing frontal armour, reversing and aimed fire. The enemy holds its bank until the lesson ends.",
+              "Закажите стрелков, дождитесь подкрепления и захватите связанный мост. До окончания урока враг удерживает свой берег.",
+              "Order rifles, wait for reinforcements and capture the connected bridge. The enemy holds its bank until the lesson ends.",
             )
-          : mode.selectedIndex === 5
+          : mode.selectedIndex === 6
             ? L(
-                "Снабжение с M10 против Tiger I. США — бейте в борт с дистанции. Германия — держите лоб к противнику. Удерживайте переправы и склад.",
-                "Supply lines with M10 vs Tiger I. USA — flank at range. Germany — face the enemy. Hold crossings and your depot.",
+                "Освойте разворот лобовой брони, задний ход и прицельный выстрел. До конца урока враг удерживает свой берег.",
+                "Practice facing frontal armour, reversing and aimed fire. The enemy holds its bank until the lesson ends.",
               )
-            : mode.selectedIndex === 4
+            : mode.selectedIndex === 5
               ? L(
-                  "Освойте стрельбу с колена и перебежки к стене. Когда будете готовы, отправьте отряд к мосту.",
-                  "Practice kneeling and bounding to cover. When ready, send your squad to the bridge.",
+                  "Снабжение с M10 против Tiger I. США — бейте в борт с дистанции. Германия — держите лоб к противнику. Удерживайте переправы и склад.",
+                  "Supply lines with M10 vs Tiger I. USA — flank at range. Germany — face the enemy. Hold crossings and your depot.",
                 )
-              : mode.selectedIndex === 3
+              : mode.selectedIndex === 4
                 ? L(
-                    "Уничтожьте все вражеские подразделения. Счётчик врага показывает видимые отряды. Знак «?» отмечает последнюю позицию на 9 секунд.",
-                    "Eliminate every enemy unit. The enemy count shows visible units. A ? marks the last sighting for 9 seconds.",
+                    "Освойте стрельбу с колена и перебежки к стене. Когда будете готовы, отправьте отряд к мосту.",
+                    "Practice kneeling and bounding to cover. When ready, send your squad to the bridge.",
                   )
-                : mode.selectedIndex === 2
+                : mode.selectedIndex === 3
                   ? L(
-                      "Захватите переправы и удерживайте свой склад. Перевес по связанным флагам снимает очки противника. Заказывайте войска в штабе.",
-                      "Hold your depot and capture crossings. More connected flags drain enemy points. Order units at HQ.",
+                      "Уничтожьте все вражеские подразделения. Счётчик врага показывает видимые отряды. Знак «?» отмечает последнюю позицию на 9 секунд.",
+                      "Eliminate every enemy unit. The enemy count shows visible units. A ? marks the last sighting for 9 seconds.",
                     )
-                  : quick;
+                  : mode.selectedIndex === 2
+                    ? L(
+                        "Захватите переправы и удерживайте свой склад. Перевес по связанным флагам снимает очки противника. Заказывайте войска в штабе.",
+                        "Hold your depot and capture crossings. More connected flags drain enemy points. Order units at HQ.",
+                      )
+                    : quick;
   }
   mode.onchange = brief;
   brief();
@@ -251,13 +265,14 @@ function show() {
       (el("level") as HTMLSelectElement).selectedIndex,
       Math.random,
       ![1, 4].includes(mode.selectedIndex),
-      mode.selectedIndex === 2,
+      mode.selectedIndex === 2 || mode.selectedIndex === 7,
       mode.selectedIndex === 5,
     );
     g.annihilation = mode.selectedIndex === 3;
     g.tutorial = mode.selectedIndex === 4 ? 0 : -1;
     if (g.tutorial >= 0) g.level = 0;
     if (mode.selectedIndex === 6) beginCourse(g);
+    if (mode.selectedIndex === 7) beginSupplyCourse(g);
     nextSave = 15;
     el("cards").replaceChildren();
     mark = undefined;
@@ -303,7 +318,9 @@ function choose(s: Squad) {
   targeting = false;
   if (g.armorCourse?.step === 0 && s.id === g.armorCourse.unit)
     g.armorCourse.step = 1;
-  if (g.tutorial === 0 && !g.armorCourse) {
+  if (g.supplyCourse?.step === 3 && s.id === g.supplyCourse.unit)
+    g.supplyCourse.step = 4;
+  if (g.tutorial === 0 && !g.armorCourse && !g.supplyCourse) {
     g.tutorial = 1;
     g.trainee = s.id;
   }
@@ -372,6 +389,16 @@ function update() {
     miniBlocks = blocks;
   }
   beginMarkers(viewportWidth, viewportHeight);
+  if (g.tutorial >= 0 && !paused) {
+    reservePanel(pt(viewportWidth / 2, 80), viewportWidth * 0.8, 64);
+    const target = el("lessonTarget");
+    if (!target.hidden)
+      reservePanel(
+        pt(parseFloat(target.style.left), parseFloat(target.style.top)),
+        155,
+        60,
+      );
+  }
   for (const s of shown)
     if (s.vehicle) {
       const c = center(s);
@@ -915,7 +942,12 @@ function tapTerrain(x: number, y: number) {
         squad.target = s.id;
       }
     } else {
-      if (g.tutorial <= 1 && g.tutorial >= 0 && !g.armorCourse) {
+      if (
+        g.tutorial <= 1 &&
+        g.tutorial >= 0 &&
+        !g.armorCourse &&
+        !g.supplyCourse
+      ) {
         const sign = g.player ? -1 : 1;
         if (squad.byRush && dist(p, pt(-6 * sign, 6 * sign)) < 3.8) {
           g.tutorial = 1;
@@ -1150,16 +1182,125 @@ let last = performance.now(),
   acc = 0,
   frames = 0,
   stamp = last;
+let lessonFocus: HTMLElement | undefined;
+function highlightLesson(id?: string) {
+  const next = id ? el(id) : undefined;
+  if (next === lessonFocus) return;
+  lessonFocus?.classList.remove("lessonFocus");
+  next?.classList.add("lessonFocus");
+  lessonFocus = next;
+}
 function practice() {
   const target = el("lessonTarget");
   target.hidden = true;
   const hint = el("hint");
   hint.classList.toggle("practice", g.tutorial >= 0);
+  el("hqLesson").hidden = true;
+  if (paused || !g.supplyCourse) highlightLesson();
   if (paused || g.tutorial < 0) return;
   hint.hidden = false;
   const u = g.squads[selected[0]],
     sign = g.player ? -1 : 1;
 
+  const supplyLesson = g.supplyCourse;
+  if (supplyLesson) {
+    const c = supplyLesson,
+      hq = el("hq");
+    if (c.step === 0 && !hq.hidden) c.step = 1;
+    highlightLesson(
+      c.step === 0 || (c.step === 1 && hq.hidden)
+        ? "openHQ"
+        : c.step === 1
+          ? "buy-infantry"
+          : c.step === 3
+            ? "s" + c.unit
+            : undefined,
+    );
+    hint.textContent = [
+      L("1 / 6　Откройте выделенный «Штаб»", "1 / 6　Open the highlighted HQ"),
+      L(
+        "2 / 6　Закажите «Стрелки» за 115 резервов",
+        "2 / 6　Order Rifles for 115 manpower",
+      ),
+      L(
+        "3 / 6　Дождитесь производства. Резервы уже списаны.",
+        "3 / 6　Wait for production. Manpower has been spent.",
+      ),
+      L(
+        "4 / 6　Выберите выделенную карточку подкрепления",
+        "4 / 6　Select the highlighted reinforcement card",
+      ),
+      L(
+        "5 / 6　Нажмите «Мост», чтобы отправить подкрепление",
+        "5 / 6　Tap Bridge to send your reinforcements",
+      ),
+      L(
+        "5 / 6　Войдите в круг и дождитесь захвата моста",
+        "5 / 6　Enter the circle and wait for bridge capture",
+      ),
+      L(
+        "6 / 6　Мост связан со складом. Наблюдайте за очками врага.",
+        "6 / 6　The bridge is linked to your depot. Watch enemy points.",
+      ),
+      L(
+        "6 / 6　Урок пройден. Связанные флаги дают доход и снимают очки. Удерживайте склад.",
+        "6 / 6　Lesson complete. Linked flags provide income and drain points. Hold your depot.",
+      ),
+    ][c.step];
+    if (!hq.hidden && c.step <= 2) {
+      const text = el("hqLesson");
+      text.hidden = false;
+      text.textContent = hint.textContent;
+      hint.hidden = true;
+    }
+    if (c.step === 1 && hq.hidden)
+      hint.textContent = L(
+        "2 / 6　Откройте штаб и закажите «Стрелки»",
+        "2 / 6　Open HQ and order Rifles",
+      );
+    if (c.step === 3) hq.hidden = true;
+    if (c.step >= 3 && c.step < 7 && !alive(g.squads[c.unit]).length) {
+      highlightLesson();
+      hint.textContent = L(
+        "Подкрепление потеряно. Начните новый урок через паузу.",
+        "Reinforcements lost. Start a new lesson from pause.",
+      );
+      return;
+    }
+    if (c.step >= 4 && c.step <= 5) {
+      const unit = g.squads[c.unit];
+      if (!unit || !alive(unit).length) {
+        hint.textContent = L(
+          "Подкрепление потеряно. Начните новый урок через паузу.",
+          "Reinforcements lost. Start a new lesson from pause.",
+        );
+      } else if (selected.length !== 1 || u?.id !== c.unit) {
+        highlightLesson("s" + c.unit);
+        hint.textContent = L(
+          "Выберите карточку учебного подкрепления",
+          "Select the training reinforcement card",
+        );
+      } else if (hq.hidden) {
+        const point = g.supply!.nodes[3],
+          pos = screen(point, 0.6);
+        target.hidden = false;
+        target.classList.remove("wallTarget");
+        target.textContent = L("Мост", "Bridge");
+        target.style.left =
+          Math.max(70, Math.min(viewportWidth - 90, pos.x)) + "px";
+        target.style.top =
+          Math.max(119, Math.min(viewportHeight - 184, pos.z)) + "px";
+        target.onclick = () => {
+          if (paused || selected.length !== 1 || selected[0] !== c.unit) return;
+          order(unit, point, blocks);
+          mark = point;
+          focus.set(point.x, 0, point.z + 4 * sign);
+          adjust();
+        };
+      }
+    }
+    return;
+  }
   const course = g.armorCourse;
   if (course && course.step < 7) {
     const tank = g.squads[course.unit];

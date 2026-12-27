@@ -870,3 +870,13 @@ small {
   margin-inline: -18px;
   padding: 14px 18px;
 }
+
+.lessonFocus {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+#hqLesson {
+  color: var(--gold);
+  font-size: 12px;
+  line-height: 1.5;
+}
