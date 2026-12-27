@@ -90,16 +90,17 @@ function buildBlock({ x, z, w, d, kind, hp }: Block) {
           rand(),
           rand() * 3,
         );
+    const wood = kind === "tree" || kind === "fence";
     for (let i = 0; i < (kind === "house" ? 85 : 16); i++)
       part(
-        rock,
-        0x726856,
+        wood ? cube : rock,
+        wood ? 0x786043 : 0x726856,
         x + (rand() - 0.5) * w,
         y + 0.15,
         z + (rand() - 0.5) * d,
-        0.7,
-        0.65 * rand(),
-        0.65,
+        wood ? 0.3 + rand() * 1.1 : 0.7,
+        wood ? 0.1 : 0.65 * rand(),
+        wood ? 0.14 : 0.65,
         rand(),
         rand(),
       );

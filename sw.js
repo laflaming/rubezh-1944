@@ -1,7 +1,7 @@
 const root=new URL(self.registration.scope).pathname
 const prefix='rubezh:'+root+':'
-const name=prefix+"pereprava-597e61f32bf9"
-const files=["/app.webmanifest","/assets/index-BknAhLw3.js","/assets/index-CeHaO1mk.css","/badge-192.png","/badge-512.png","/breeze.wav","/cannon.wav","/crash.wav","/distant.wav","/emblem.svg","/impact.wav","/index.html","/motor.wav","/reload.wav","/rifle.wav","/stride.wav"].map(file=>root+file.slice(1))
+const name=prefix+"pereprava-45bb0798956d"
+const files=["/app.webmanifest","/assets/index-CeHaO1mk.css","/assets/index-JmqXQ8ra.js","/badge-192.png","/badge-512.png","/breeze.wav","/cannon.wav","/crash.wav","/distant.wav","/emblem.svg","/impact.wav","/index.html","/motor.wav","/reload.wav","/rifle.wav","/stride.wav"].map(file=>root+file.slice(1))
 self.addEventListener('install',event=>event.waitUntil(caches.open(name).then(cache=>cache.addAll(files))))
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  for(const key of await caches.keys())if(key.startsWith(prefix)&&key!==name)await caches.delete(key)

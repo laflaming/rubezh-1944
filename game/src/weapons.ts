@@ -180,3 +180,15 @@ export const battery = {
 };
 
 export const dangerRadius = battery.spread + ordnance.barrage.splash;
+
+// 0 avoids wooden obstacles, 1 breaks fences, 2 also pushes through small trees.
+export const mobility: Record<Chassis, number> = {
+  scout: 0,
+  carrier: 1,
+  light: 1,
+  armor: 2,
+  heavy: 2,
+  destroyer: 2,
+};
+
+export const maxCrushTreeSize = 1.2;

@@ -182,7 +182,17 @@ export class Battle {
       this.think(1 - this.player);
       this.next = this.time + [5, 2.5, 1.25][this.level];
     }
-    march(this.squads, this.blocks, dt);
+    for (const b of march(this.squads, this.blocks, dt)) {
+      this.revision++;
+      this.shots.push({
+        from: pt(b.x, b.z),
+        to: pt(b.x, b.z),
+        kind: "impact",
+        age: 0,
+        hit: false,
+        breakage: true,
+      });
+    }
     houses(this);
     transport(this);
     this.shells = this.shells.filter((f) => {

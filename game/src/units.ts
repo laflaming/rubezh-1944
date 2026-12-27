@@ -1,3 +1,4 @@
+import { vehiclePath } from "./mobility";
 import { pack } from "./support";
 import { resetBounds, rotateTeams } from "./cohesion";
 import { leave } from "./garrison";
@@ -118,7 +119,13 @@ export function order(
     s.vehicle.aim = undefined;
     s.vehicle.facing = undefined;
     s.vehicle.reverse = s.vehicle.repair = false;
-    s.men[0].route = path(s.men[0], p, blocks, hullRadius(s.vehicle.kind));
+    s.men[0].route = vehiclePath(
+      s.men[0],
+      p,
+      blocks,
+      s.vehicle.kind,
+      hullRadius(s.vehicle.kind),
+    );
     return;
   }
   for (const { m, dest } of formation(s, p, blocks, reserved))
@@ -162,8 +169,10 @@ export function formation(
   });
 }
 export function march(squads: Squad[], blocks: Block[], dt: number) {
+  const crushed: Block[] = [];
   for (const s of squads)
-    if (s.vehicle && alive(s).length) drive(s, blocks, squads, dt);
+    if (s.vehicle && alive(s).length)
+      crushed.push(...drive(s, blocks, squads, dt));
   for (const s of squads) if (s.bounding) rotateTeams(s, dt);
   const hulls = squads.filter((s) => s.vehicle).map((s) => s.men[0]);
   let all = squads.filter((s) => !s.vehicle).flatMap(alive);
@@ -250,4 +259,5 @@ export function march(squads: Squad[], blocks: Block[], dt: number) {
       m.angle = Math.atan2(vx, vz);
       Object.assign(m, next);
     }
+  return crushed;
 }

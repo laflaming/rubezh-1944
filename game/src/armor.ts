@@ -1,7 +1,8 @@
+import { canCrush, vehicleObstacles, vehiclePath } from "./mobility";
 import { exposure, muzzleHeight, shotOrigin } from "./posture";
 import { avoidFriendlyFire } from "./tactics";
 import { blast, impactPoint } from "./destruction";
-import { type Point, pt, dist, free, path, clear, type Block } from "./map";
+import { type Point, pt, dist, free, clear, inside, type Block } from "./map";
 import {
   penetrationSpread,
   hullRadius,
@@ -131,7 +132,7 @@ export function drive(s: Squad, blocks: Block[], squads: Squad[], dt: number) {
       dist(n.men[0], p) < dist(n.men[0], m),
   );
   m.walk = 0;
-  if (!free(p, blocks, radius - 0.12) || obstacle) {
+  if (!free(p, vehicleObstacles(blocks, v.kind), radius - 0.12) || obstacle) {
     v.speed = 0;
     if (++v.blocked >= 6) {
       const detour = obstacle
@@ -146,15 +147,23 @@ export function drive(s: Squad, blocks: Block[], squads: Squad[], dt: number) {
             },
           ]
         : blocks;
-      m.route = path(m, s.goal, detour, radius);
+      m.route = vehiclePath(m, s.goal, detour, v.kind, radius);
       v.blocked = 0;
     }
-    return;
+    return [];
   }
   v.blocked = 0;
+  const crushed: Block[] = [];
+  if (Math.abs(travel) > 0.0001)
+    for (const b of blocks)
+      if (b.hp > 0 && canCrush(v.kind, b) && inside(p, b, radius - 0.12)) {
+        b.hp = 0;
+        crushed.push(b);
+      }
   Object.assign(m, p);
   m.walk = Math.abs(v.speed);
   m.phase += travel;
+  return crushed;
 }
 export function armorSide(m: Man, source: Point) {
   const cos = Math.cos(Math.atan2(source.x - m.x, source.z - m.z) - m.angle);
