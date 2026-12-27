@@ -10,9 +10,20 @@ export type ViewState = {
   reports?: Report[];
   fog: Uint8Array;
 };
+// Save data contains plain records, arrays and the byte fog map.
+// Detach synchronously before opening IndexedDB or returning a loaded battle.
+function copyData<T>(value: T): T {
+  if (value instanceof Uint8Array) return value.slice() as T;
+  if (Array.isArray(value)) return value.map(copyData) as T;
+  if (value && typeof value === "object")
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, copyData(item)]),
+    ) as T;
+  return value;
+}
 export function snapshot(g: Battle, view: ViewState) {
   const { random, ...state } = g;
-  return { schema: 1, state, view, at: Date.now() };
+  return copyData({ schema: 1, state, view, at: Date.now() });
 }
 export type Save = ReturnType<typeof snapshot>;
 export function restore(data: Save) {
@@ -24,8 +35,9 @@ export function restore(data: Save) {
     data.state.winner !== -1
   )
     throw new Error("Несовместимое сохранение");
-  const g = new Battle(data.state.blocks);
-  Object.assign(g, data.state);
+  const state = copyData(data.state);
+  const g = new Battle(state.blocks);
+  Object.assign(g, state);
   for (const s of g.squads) {
     s.axis ??= s.men[s.gunner]?.angle ?? (s.team ? 0 : Math.PI);
     s.morale ??= 1;

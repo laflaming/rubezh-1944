@@ -70,9 +70,10 @@ test("March aligns gun, automatic deployment and old saves retain heading", () =
     fog: new Uint8Array(9216),
   });
   assert.equal(restore(structuredClone(data)).squads[0].axis, s.axis);
-  Reflect.deleteProperty(s, "axis");
-  s.men[0].angle = -2.65;
-  assert.equal(restore(structuredClone(data)).squads[0].axis, -2.65);
+  const legacy = structuredClone(data);
+  Reflect.deleteProperty(legacy.state.squads[0], "axis");
+  legacy.state.squads[0].men[0].angle = -2.65;
+  assert.equal(restore(legacy).squads[0].axis, -2.65);
 });
 test("AI turns to visible flank without constantly resetting setup", () => {
   const g = new Battle([], 0, 1, Math.random, true, true);
