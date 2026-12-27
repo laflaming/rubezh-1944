@@ -74,6 +74,8 @@ try {
   await p.selectOption("#quality", { index: 0 });
   await p.selectOption("#mode", { index: 2 });
   if (process.argv.includes("--muted")) await p.tap("#mute");
+  if (process.argv.includes("--german"))
+    await p.selectOption("#side", { index: 1 });
   const results = [];
   async function sample(selector, phase) {
     await p.evaluate(() => {
@@ -95,6 +97,10 @@ try {
         handledMs: round(a.handledMs),
         twoFramesMs: round(a.twoFramesMs),
         movingFrames: rows.filter((r) => r[7] === 1).length,
+        firstLandscape: rows[0][8] ?? null,
+        landscapeFrames: rows.every((r) => r.length > 8)
+          ? rows.filter((r) => r[8] === 1).length
+          : null,
         n: rows.length,
         intervalN: sorted.length,
         p95: round(sorted[Math.ceil(sorted.length * 0.95) - 1]),
@@ -110,6 +116,8 @@ try {
       };
     });
     if (process.argv.includes("--steady")) assert.equal(result.movingFrames, 0);
+    if (process.argv.includes("--cached") && phase === "first-new")
+      assert.equal(result.firstLandscape, 0);
     results.push({ phase, ...result });
     console.log(b.browserType().name(), phase, JSON.stringify(result));
   }

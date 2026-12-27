@@ -154,7 +154,9 @@ export function settleCamera() {
 export function movingCamera() {
   return performance.now() < motionUntil || previous !== cameraPose();
 }
+export let landscapePass = false;
 export function draw() {
+  landscapePass = false;
   let { width, height } = renderer.domElement;
   const pose = cameraPose();
   const now = performance.now();
@@ -163,6 +165,7 @@ export function draw() {
   const moving = now < motionUntil;
   let key = [width, height, pose, moving].join();
   if (last != key || damage) {
+    landscapePass = true;
     const target = moving ? preview : cache;
     const ratio = moving
       ? Math.min(1, [360, 440, 580, 720][detail] / width)

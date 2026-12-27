@@ -54,6 +54,7 @@ import {
   fogMap,
   invalidate,
   draw,
+  landscapePass,
   settleCamera,
   ground,
   focus,
@@ -185,6 +186,7 @@ function show() {
   lesson.value = matchLesson(g);
   const quick = el("brief").textContent;
   function brief() {
+    previewMatch();
     const training = mode.selectedIndex === 4;
     lesson.hidden = !training;
     el("level").hidden = training;
@@ -211,6 +213,7 @@ function show() {
             ? "Захватите переправы и удерживайте свой склад. Перевес по связанным флагам снимает очки противника. Заказывайте войска в штабе."
             : quick;
   }
+  el("side").onchange = el("level").onchange = brief;
   mode.onchange = lesson.onchange = brief;
   brief();
   el("mute").onclick = () => {
@@ -252,9 +255,7 @@ function show() {
     until = 0;
     reverse = aiming = false;
     el("group").className = "";
-    focus.set(0, 0, g.player ? -11 : 11);
-    adjust(0.27 + Math.PI * g.player - yaw, 46 / zoom);
-    settleCamera();
+    homeView(g.player);
     resume();
   };
   if (el("resume")) el("resume").onclick = resume;
@@ -268,6 +269,32 @@ function scale() {
   resize(pixelRatio(level, innerWidth, innerHeight, devicePixelRatio), level);
   dirty = true;
   adaptive.reset();
+}
+function homeView(player: number) {
+  focus.set(0, 0, player ? -11 : 11);
+  adjust(0.27 + Math.PI * player - yaw, 46 / zoom);
+  settleCamera();
+}
+function previewMatch() {
+  if (started) return;
+  blocks = village();
+  g = newMatch(
+    blocks,
+    (el("side") as HTMLSelectElement).selectedIndex,
+    (el("level") as HTMLSelectElement).selectedIndex,
+    (el("mode") as HTMLSelectElement).selectedIndex,
+    (el("lesson") as HTMLSelectElement).value as Lesson,
+  );
+  mapRevision = g.revision;
+  refreshMatchMap();
+  selected = [g.player * 2];
+  reports = reportBook();
+  explored.fill(0);
+  fogTime = -1;
+  nextMini = 0;
+  el("cards").replaceChildren();
+  homeView(g.player);
+  dirty = true;
 }
 function resume() {
   if (lost) return;
@@ -1638,6 +1665,7 @@ function frame(now: number) {
       g.time,
       now,
       Number(reduced),
+      Number(landscapePass),
     ]);
   frames++;
   if (now - stamp >= 1500) {
