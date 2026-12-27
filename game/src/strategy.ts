@@ -188,7 +188,9 @@ export function strategy(g: Battle, t: number) {
       (f) =>
         f.kind === "barrage" && f.age > 0 && dist(c, f.from) < dangerRadius,
     );
-    if (g.level && incoming && !s.vehicle?.repair) {
+    // A visible artillery warning overrides stationary maintenance too.
+    // The normal movement order cancels repair without refunding its payment.
+    if (g.level && incoming) {
       const angle = Math.atan2(c.x - incoming.from.x, c.z - incoming.from.z);
       go(
         pt(
