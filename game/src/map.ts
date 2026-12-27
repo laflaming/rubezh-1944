@@ -163,10 +163,14 @@ export function free(p: Point, blocks: Block[], r = 0.32) {
     !nearby(p, blocks, r).some((o) => o.hp > 0 && inside(p, o, r))
   );
 }
+export type Reservation = Point & { clearance?: number };
+export function occupied(q: Point, reserved: Reservation[]) {
+  return reserved.some((p) => dist(p, q) < (p.clearance ?? 0.95));
+}
 export function slot(
   dest: Point,
   blocks: Block[],
-  reserved: Point[] = [],
+  reserved: Reservation[] = [],
   r = 0.32,
 ) {
   const cx = Math.round(dest.x),
@@ -179,7 +183,7 @@ export function slot(
         const q = pt(cx + i, cz + j);
         if (
           free(q, blocks, r) &&
-          !reserved.some((p) => dist(p, q) < 0.95) &&
+          !occupied(q, reserved) &&
           (!best || dist(q, dest) < dist(best, dest))
         )
           best = q;

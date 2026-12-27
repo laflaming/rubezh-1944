@@ -3,7 +3,17 @@ import { resetBounds, rotateTeams } from "./cohesion";
 import { leave } from "./garrison";
 import { posture } from "./posture";
 import { type Vehicle, drive } from "./armor";
-import { type Point, pt, dist, slot, path, free, type Block } from "./map";
+import {
+  type Point,
+  pt,
+  dist,
+  slot,
+  path,
+  free,
+  type Block,
+  type Reservation,
+  occupied,
+} from "./map";
 import { hullRadius } from "./weapons";
 export function recruit(
   team: number,
@@ -90,7 +100,7 @@ export function order(
   p: Point,
   blocks: Block[],
   bounds = false,
-  reserved: Point[] = [],
+  reserved: Reservation[] = [],
 ) {
   if (s.carrier != null) return;
   if (s.mg) {
@@ -118,7 +128,7 @@ export function formation(
   s: Squad,
   p: Point,
   blocks: Block[],
-  reserved: Point[] = [],
+  reserved: Reservation[] = [],
 ) {
   const wall = blocks.find(
     (b) => b.hp > 0 && b.kind == "wall" && dist(p, b) < 3.8,
@@ -140,7 +150,7 @@ export function formation(
         : pt(wall.x + sign, wall.z + t);
       // Prefer another rank on the approach side over a slot beyond the wall.
       for (let rank = 0; rank < 6; rank++) {
-        if (!reserved.some((q) => dist(q, dest) < 0.95)) break;
+        if (!occupied(dest, reserved)) break;
         dest = horizontal
           ? pt(dest.x, dest.z + sign)
           : pt(dest.x + sign, dest.z);

@@ -1,4 +1,10 @@
-import { placement, protectionAt, canPlace, moveGroup } from "./coverPlan";
+import {
+  placement,
+  protectionAt,
+  canPlace,
+  moveGroup,
+  reservations,
+} from "./coverPlan";
 import { observe, reportBook, lifetime } from "./recon";
 import { sight } from "./sight";
 import { faceHull } from "./armor";
@@ -628,7 +634,7 @@ function showPlacement() {
   }
   const enemies = shown.filter((s) => s.team !== g.player).flatMap(alive);
   layer.classList.toggle("multiple", placing.squads.length > 1);
-  const plan = placement(placing.squads, placing.p, blocks, enemies);
+  const plan = placement(placing.squads, placing.p, blocks, enemies, g.squads);
   markup(
     layer,
     plan
@@ -755,8 +761,12 @@ function unitAt(x: number, y: number) {
 function tapTerrain(x: number, y: number) {
   if (placing) {
     const { squads, p } = placing;
-    if (!paused && sameSelection(squads) && placement(squads, p, blocks, [])) {
-      moveGroup(squads, p, blocks);
+    if (
+      !paused &&
+      sameSelection(squads) &&
+      placement(squads, p, blocks, [], g.squads)
+    ) {
+      moveGroup(squads, p, blocks, g.squads);
       mark = p;
       until = 0;
     }
@@ -836,14 +846,14 @@ function tapTerrain(x: number, y: number) {
     }
   }
   const squadGroup = selected.map((id) => g.squads[id]);
-  if (!s && selected.length > 1 && g.tutorial < 0 && canPlace(squadGroup)) {
+  if (!s && g.tutorial < 0 && canPlace(squadGroup)) {
     mark = pt(p.x, p.z);
-    moveGroup(squadGroup, mark, blocks);
+    moveGroup(squadGroup, mark, blocks, g.squads);
     reverse = aiming = false;
     until = 0;
     return;
   }
-  const reserved: Point[] = [];
+  const reserved = g.tutorial < 0 ? reservations(squadGroup, g.squads) : [];
   for (let [i, id] of selected.entries()) {
     let squad = g.squads[id];
     if (s) {
@@ -875,7 +885,7 @@ function tapTerrain(x: number, y: number) {
       )
         alive(squad).forEach((m) => (m.route = []));
       else {
-        order(squad, center(s), blocks);
+        order(squad, center(s), blocks, false, reserved);
         squad.target = s.id;
       }
     } else {
