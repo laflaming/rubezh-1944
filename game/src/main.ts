@@ -37,6 +37,8 @@ import {
   badges,
   beginMarkers,
   unitMarker,
+  warningMarker,
+  warningBadges,
   reserveHull,
   reservePanel,
 } from "./markers";
@@ -354,57 +356,6 @@ function update() {
     nextMini = g.time + 0.1;
     miniBlocks = blocks;
   }
-  beginMarkers(viewportWidth, viewportHeight);
-  if (g.tutorial >= 0 && !paused) {
-    reservePanel(pt(viewportWidth / 2, 80), viewportWidth * 0.8, 64);
-    const target = el("lessonTarget");
-    if (!target.hidden)
-      reservePanel(
-        pt(parseFloat(target.style.left), parseFloat(target.style.top)),
-        155,
-        60,
-      );
-  }
-  for (const s of shown)
-    if (s.vehicle) {
-      const c = center(s);
-      reserveHull(screen(c, 1.2), Math.min(160, (viewportHeight * 3.1) / zoom));
-    }
-  markup(
-    el("tags"),
-    shown
-      .map((s) => {
-        const p = unitMarker(
-          s.id,
-          screen(center(s), s.inside ? 6.5 : s.vehicle ? 3.3 : 2.25),
-          !!s.vehicle,
-        );
-        if (!p) return "";
-        return `<div class="tag ${s.team != g.player ? "enemy" : selected.includes(s.id) ? "sel" : ""}" style="left:${p.x}px;top:${p.z + 13}px">${label(s)}　${s.vehicle ? Math.ceil(s.men[0].hp) + "%" : alive(s).length}</div>`;
-      })
-      .join("") +
-      lostContacts
-        .map((r) => {
-          const p = screen(r, 1.5);
-          if (
-            p.x < 16 ||
-            p.x > viewportWidth - 16 ||
-            p.z < 64 ||
-            p.z > viewportHeight - 58
-          )
-            return "";
-          const fade = Math.min(1, (lifetime - g.time + r.time) / 3);
-          return `<div class="memory ${r.vehicle ? "armoured" : ""}" aria-label="Последняя позиция" style="left:${Math.round(p.x)}px;top:${Math.round(p.z)}px;opacity:${fade.toFixed(1)}"><b>?</b></div>`;
-        })
-        .join("") +
-      (mark
-        ? '<div class="tag" style="left:' +
-          screen(mark).x +
-          "px;top:" +
-          screen(mark).z +
-          'px">⌖</div>'
-        : ""),
-  );
   let names = ["США", "ГЕР"];
   if (g.annihilation)
     markup(
@@ -618,6 +569,90 @@ function update() {
     !!g.supply || paused || g.time > 5 || viewportHeight < 450 || !!t?.vehicle;
   el("hint").textContent =
     "Касание — приказ · Удерживайте для проверки укрытия";
+  beginMarkers(viewportWidth, viewportHeight);
+  if (g.tutorial >= 0 && !paused) {
+    reservePanel(pt(viewportWidth / 2, 80), viewportWidth * 0.8, 64);
+    const target = el("lessonTarget");
+    if (!target.hidden)
+      reservePanel(
+        pt(parseFloat(target.style.left), parseFloat(target.style.top)),
+        155,
+        60,
+      );
+  }
+  if (g.shells.some((f) => f.kind === "barrage")) {
+    // Controls can move when the selected unit or viewport changes. Read
+    // their current boxes only while a warning needs space on screen.
+    for (const id of [
+      "score",
+      "pause",
+      "openHQ",
+      "actions",
+      "maneuvers",
+      "cards",
+      "mini",
+    ]) {
+      const r = el(id).getBoundingClientRect();
+      if (r.width && r.height)
+        reservePanel(
+          pt(r.x + r.width / 2, r.y + r.height / 2),
+          r.width,
+          r.height,
+        );
+    }
+  }
+  for (const team of [0, 1]) {
+    const f = g.shells.find(
+      (shell) => shell.kind === "barrage" && shell.team === team,
+    );
+    if (f) {
+      const p = screen(f.from, 0.6);
+      warningMarker(team, pt(p.x, p.z - 32));
+    }
+  }
+  for (const s of shown)
+    if (s.vehicle) {
+      const c = center(s);
+      reserveHull(screen(c, 1.2), Math.min(160, (viewportHeight * 3.1) / zoom));
+    }
+  markup(
+    el("tags"),
+    (warningBadges.size
+      ? [...shown].sort((a, b) => Number(!!b.vehicle) - Number(!!a.vehicle))
+      : shown
+    )
+      .map((s) => {
+        const p = unitMarker(
+          s.id,
+          screen(center(s), s.inside ? 6.5 : s.vehicle ? 3.3 : 2.25),
+          !!s.vehicle,
+        );
+        if (!p) return "";
+        return `<div class="tag ${s.team != g.player ? "enemy" : selected.includes(s.id) ? "sel" : ""}" style="left:${p.x}px;top:${p.z + 13}px">${label(s)}　${s.vehicle ? Math.ceil(s.men[0].hp) + "%" : alive(s).length}</div>`;
+      })
+      .join("") +
+      lostContacts
+        .map((r) => {
+          const p = screen(r, 1.5);
+          if (
+            p.x < 16 ||
+            p.x > viewportWidth - 16 ||
+            p.z < 64 ||
+            p.z > viewportHeight - 58
+          )
+            return "";
+          const fade = Math.min(1, (lifetime - g.time + r.time) / 3);
+          return `<div class="memory ${r.vehicle ? "armoured" : ""}" aria-label="Последняя позиция" style="left:${Math.round(p.x)}px;top:${Math.round(p.z)}px;opacity:${fade.toFixed(1)}"><b>?</b></div>`;
+        })
+        .join("") +
+      (mark
+        ? '<div class="tag" style="left:' +
+          screen(mark).x +
+          "px;top:" +
+          screen(mark).z +
+          'px">⌖</div>'
+        : ""),
+  );
 }
 let aimPoint: Point | undefined;
 let placing: { squads: Squad[]; p: Point } | undefined;

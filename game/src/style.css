@@ -446,8 +446,13 @@ small {
   }
 }
 .incoming {
-  position: absolute;
-  transform: translate(-50%, -145%);
+  position: fixed;
+  transform: translate(-50%, -50%);
+  width: 132px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  font: bold 13px/18px Arial;
   color: white;
   background: #9c321eea;
   padding: 5px 9px;

@@ -119,6 +119,7 @@ try {
     );
   }
   await until(22);
+  assert(await p.locator(".tag.enemy").filter({ hasText: "Pz IV" }).count());
   await p.screenshot({ path: `reports/maintenance61-${Number(wk)}.png` });
   const state = await saved(),
     car = state.squads[5];

@@ -1,6 +1,6 @@
 import { markup } from "./markup";
 
-import { siteMarker } from "./markers";
+import { siteMarker, warningBadges } from "./markers";
 import * as T from "three";
 import type { Battle } from "./combat";
 import { type Point, height } from "./map";
@@ -224,7 +224,8 @@ export function command(
       (shell) => shell.kind === "barrage" && shell.team === team,
     );
     if (!f) continue;
-    const p = project(f.from, 0.6);
+    const p = warningBadges.get(team);
+    if (!p) continue;
     tags +=
       '<b class="incoming" style="left:' +
       p.x +
