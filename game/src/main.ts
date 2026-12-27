@@ -1,3 +1,4 @@
+import { showGuide } from "./guide";
 import { revealSelection } from "./cardRail";
 import { cancelYield } from "./traffic";
 import {
@@ -128,9 +129,10 @@ function show() {
           : L(" из 10", " of 10"))
   }</p>${debrief(g)}
 <div><select id="mode"><option>${L("Пехота и танки", "Combined arms")}</option><option>${L("Только пехота", "Infantry")}</option><option>${L("Снабжение", "Supply lines")}</option><option>${L("Уничтожение", "Annihilation")}</option><option>${L("Обучение", "Training")}</option><option>${L("Прорыв", "Breakthrough")}</option></select><select id="side"><option>${L("США", "USA")}</option><option>${L("Германия", "Germany")}</option></select><select id="level"><option>${L("Новичок", "Rookie")}</option><option>${L("Тактик", "Tactician")}</option><option>${L("Ветеран", "Veteran")}</option></select></div>
-<div><button id="language"></button><button id="mute">${muted ? L("Без звука", "Muted") : L("Звук вкл.", "Sound on")}</button><select id="quality"><option>${L("Низкое", "Low")}</option><option>${L("Среднее", "Medium")}</option><option>${L("Высокое", "High")}</option><option>${L("Ультра", "Ultra")}</option><option>${L("Авто", "Auto")}</option></select></div>
+<div><button id="language"></button><button id="mute">${muted ? L("Без звука", "Muted") : L("Звук вкл.", "Sound on")}</button><select id="quality"><option>${L("Низкое", "Low")}</option><option>${L("Среднее", "Medium")}</option><option>${L("Высокое", "High")}</option><option>${L("Ультра", "Ultra")}</option><option>${L("Авто", "Auto")}</option></select><button id="help" aria-label="${L("Управление", "Controls")}" title="${L("Управление", "Controls")}">?</button></div>
 <div>${started && g.winner < 0 ? '<button id="resume">' + L("Продолжить", "Resume") + "</button>" : ""}<button class="gold" id="new">${started ? L("Новый бой", "New match") : L("Начать бой", "Start battle")}</button></div>
 <div id="saves">${started && g.winner < 0 ? '<button id="save">' + L("Сохранить", "Save") + "</button>" : ""}<button hidden id="manual"></button><button hidden id="auto"></button></div>`;
+  el("help").onclick = showGuide;
   el("language").textContent = english ? "Русский" : "English";
   el("language").onclick = () => {
     const ids = ["mode", "side", "level"],

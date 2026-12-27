@@ -809,3 +809,64 @@ small {
   border-width: 1px;
   box-shadow: 0 0 0 1px #0b181bc9;
 }
+#menu #help {
+  flex: 0 0 42px;
+  padding: 0;
+  min-width: 42px;
+}
+#controlsGuide {
+  width: min(560px, 92vw);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  touch-action: pan-y;
+  color: #edf1e8;
+  background: #142326;
+  border: 1px solid #b6c1ad;
+  border-top: 3px solid #f3ca7c;
+  border-radius: 6px;
+  padding: 18px;
+  font:
+    14px/1.5 Arial,
+    sans-serif;
+}
+#controlsGuide::backdrop {
+  background: #060d11d9;
+}
+#controlsGuide header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+#controlsGuide h2 {
+  margin: 0;
+  font-size: 22px;
+  color: #f3ca7c;
+}
+#controlsGuide form {
+  margin: 0;
+}
+#controlsGuide button {
+  min-height: 46px;
+}
+#controlsGuide dt {
+  margin: 18px 0 5px;
+  font-weight: bold;
+  color: #9be1ee;
+}
+#controlsGuide dd {
+  margin: 0;
+  color: #dde3d8;
+}
+#controlsGuide header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #142326;
+  padding-block: 5px;
+}
+#controlsGuide header {
+  top: -18px;
+  margin-inline: -18px;
+  padding: 14px 18px;
+}
