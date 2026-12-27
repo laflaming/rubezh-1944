@@ -1,10 +1,12 @@
-import { chromium } from "playwright";
+import { chromium, webkit } from "playwright";
 import assert from "node:assert/strict";
 await (await import("node:fs/promises")).mkdir("reports", { recursive: true });
-const b = await chromium.launch({
-  executablePath: "/usr/bin/chromium",
-  args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
-});
+const b = process.argv.includes("--webkit")
+  ? await webkit.launch()
+  : await chromium.launch({
+      executablePath: "/usr/bin/chromium",
+      args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
+    });
 try {
   const p = await b.newPage({
     viewport: { width: 740, height: 360 },

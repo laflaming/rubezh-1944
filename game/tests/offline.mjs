@@ -1,11 +1,13 @@
-import { chromium } from "playwright";
+import { chromium, webkit } from "playwright";
 import { mkdir } from "node:fs/promises";
 import assert from "node:assert/strict";
 await mkdir("reports", { recursive: true });
-const b = await chromium.launch({
-  executablePath: "/usr/bin/chromium",
-  args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
-});
+const b = process.argv.includes("--webkit")
+  ? await webkit.launch()
+  : await chromium.launch({
+      executablePath: "/usr/bin/chromium",
+      args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
+    });
 try {
   const p = await b.newPage({
     isMobile: true,
@@ -17,7 +19,9 @@ try {
   p.on("console", (m) => {
     if (m.type() === "error") errors.push(m.text());
   });
-  const url = process.argv[2] ?? "http://localhost:3000/";
+  const url =
+    process.argv.slice(2).find((arg) => !arg.startsWith("--")) ??
+    "http://localhost:3000/";
   await p.goto(url);
   await p.waitForFunction(() => navigator.serviceWorker.controller !== null);
   assert.equal(

@@ -14,7 +14,20 @@ export function revealSelection(rail: HTMLElement, ids: number[]) {
       : ids[0];
   const target = rail.querySelector<HTMLElement>("#s" + id);
   if (!target) return;
-  if (!changed && before?.width === width && before.target === target) return;
+  const active = document.activeElement;
+  const focusInside = active instanceof HTMLElement && rail.contains(active);
+  const focusMismatch =
+    focusInside && !ids.includes(Number(active.id.slice(1)));
+  if (
+    !changed &&
+    before?.width === width &&
+    before.target === target &&
+    !focusMismatch
+  )
+    return;
+  if ((changed || focusMismatch) && focusInside) {
+    target.focus({ preventScroll: true });
+  }
   previous.set(rail, { ids: [...ids], width, target });
   const box = target.getBoundingClientRect(),
     viewport = rail.getBoundingClientRect();
