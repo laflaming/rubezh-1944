@@ -17,6 +17,7 @@ import { cover, type Battle } from "./combat";
 export type Vehicle = {
   traffic?: YieldState;
   trafficDelay?: number;
+  recovery?: Point;
   kind?: Chassis;
   passenger?: number;
   riders?: number;
@@ -152,6 +153,7 @@ export function drive(s: Squad, blocks: Block[], squads: Squad[], dt: number) {
             },
           ]
         : blocks;
+      if (obstacle) v.recovery = { ...s.goal };
       m.route = vehiclePath(
         m,
         v.traffic?.phase === "back" ? v.traffic.bay : s.goal,

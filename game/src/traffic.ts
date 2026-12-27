@@ -16,22 +16,30 @@ export type YieldState = {
 };
 export function cancelYield(s: Squad) {
   const v = s.vehicle;
-  if (v) v.trafficDelay = 0;
+  if (v) {
+    v.trafficDelay = 0;
+    v.recovery = undefined;
+  }
   if (v?.traffic) {
     v.reverse = v.traffic.reverse;
     v.traffic = undefined;
   }
 }
-function detour(other: Squad, blocks: Block[]) {
-  const m = other.men[0],
-    r = hullRadius(other.vehicle?.kind);
+function detour(s: Squad, blocks: Block[], squads: Squad[]) {
   return [
     ...blocks,
-    { x: m.x, z: m.z, w: r * 2, d: r * 2, kind: "hull", hp: 1 },
+    ...squads
+      .filter((u) => u !== s && u.team === s.team && u.vehicle)
+      .map((u) => {
+        const m = u.men[0],
+          r = hullRadius(u.vehicle!.kind);
+        return { x: m.x, z: m.z, w: r * 2, d: r * 2, kind: "hull", hp: 1 };
+      }),
   ];
 }
 function resume(s: Squad, blocks: Block[], route?: Point[]) {
   cancelYield(s);
+  s.vehicle!.recovery = { ...s.goal };
   s.men[0].route =
     route ??
     vehiclePath(
@@ -42,20 +50,49 @@ function resume(s: Squad, blocks: Block[], route?: Point[]) {
       hullRadius(s.vehicle!.kind),
     );
 }
-function begin(s: Squad, other: Squad, blocks: Block[], lane: number) {
+function begin(
+  s: Squad,
+  other: Squad,
+  blocks: Block[],
+  lane: number,
+  squads: Squad[],
+) {
   const v = s.vehicle!,
     m = s.men[0],
     radius = hullRadius(v.kind);
   const sign = m.z >= 0 ? 1 : -1;
   const offset = Math.ceil(radius + hullRadius(other.vehicle!.kind) + 0.7);
+  const neighbours = squads.filter(
+    (u) => u !== s && u !== other && u.team === s.team && u.vehicle,
+  );
+  const routeBlocks = [
+    ...blocks,
+    ...neighbours.map((u) => ({
+      x: u.men[0].x,
+      z: u.men[0].z,
+      w: 2 * hullRadius(u.vehicle!.kind),
+      d: 2 * hullRadius(u.vehicle!.kind),
+      kind: "hull",
+      hp: 1,
+    })),
+  ];
+  const taken = (point: Point) =>
+    neighbours.some((u) => {
+      const space = radius + hullRadius(u.vehicle!.kind) + 0.3;
+      return (
+        dist(point, u.men[0]) < space ||
+        (u.vehicle!.traffic && dist(point, u.vehicle!.traffic.bay) < space)
+      );
+    });
   let chosen: Point | undefined,
     route: Point[] = [],
     cost = Infinity;
   for (const side of [-1, 1])
     for (const depth of [5, 7, 9, 11]) {
       const bay = pt(lane + side * offset, sign * depth);
-      if (!free(bay, vehicleObstacles(blocks, v.kind), radius)) continue;
-      const candidate = vehiclePath(m, bay, blocks, v.kind, radius);
+      if (taken(bay) || !free(bay, vehicleObstacles(blocks, v.kind), radius))
+        continue;
+      const candidate = vehiclePath(m, bay, routeBlocks, v.kind, radius);
       if (dist(candidate.at(-1) ?? m, bay) > 0.5) continue;
       if (candidate.some((p) => p.z * sign < 0)) continue;
       const score = candidate.length + dist(m, bay);
@@ -94,6 +131,20 @@ export function traffic(
     m = s.men[0],
     radius = hullRadius(v.kind);
   v.trafficDelay = Math.max(0, (v.trafficDelay ?? 0) - dt);
+  if (v.recovery && !v.traffic) {
+    if (dist(v.recovery, s.goal) > 0.1 || dist(m, s.goal) < 0.75)
+      v.recovery = undefined;
+    else if (!m.route.length && !v.repair && v.trafficDelay <= 0) {
+      m.route = vehiclePath(
+        m,
+        s.goal,
+        detour(s, blocks, squads),
+        v.kind,
+        radius,
+      );
+      v.trafficDelay = 1;
+    }
+  }
   const y = v.traffic;
   if (y) {
     const other = squads.find((u) => u.id === y.other && u.vehicle);
@@ -127,7 +178,7 @@ export function traffic(
         const route = vehiclePath(
           m,
           s.goal,
-          detour(other, blocks),
+          detour(s, blocks, squads),
           v.kind,
           radius,
         );
@@ -176,7 +227,7 @@ export function traffic(
   if (!other) return false;
   const back = s.id > other.id ? s : other,
     front = back === s ? other : s;
-  if (!begin(back, front, blocks, lane)) {
+  if (!begin(back, front, blocks, lane, squads)) {
     back.vehicle!.trafficDelay = 1;
     return false;
   }
