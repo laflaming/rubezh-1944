@@ -1,4 +1,5 @@
 import { armyOf } from "./armies";
+import { engageArmor } from "./engagement";
 import { defender, rememberFord } from "./fordMemory";
 import { relief } from "./relief";
 import { opening, openingGoal } from "./opening";
@@ -275,6 +276,7 @@ export function strategy(g: Battle, t: number) {
         continue;
       }
     }
+    if (engageArmor(g, s, contacts)) continue;
     // Leave room to fire again when the faster destroyer reverses.
     if (g.level && s.vehicle?.kind === "heavy") {
       const threat = contacts

@@ -1,5 +1,6 @@
 import { traffic, cancelYield, type YieldState } from "./traffic";
 import { armyOf, type Army } from "./armies";
+import { engageArmor } from "./engagement";
 import { inheritWorld, worldOf } from "./worlds";
 import { canCrush, vehicleObstacles, vehiclePath } from "./mobility";
 import { exposure, muzzleHeight, shotOrigin } from "./posture";
@@ -384,6 +385,7 @@ export function armorAI(g: Battle, s: Squad) {
     sign = s.team ? -1 : 1;
   const threats = g.side(1 - s.team).filter((f) => g.seen(f, s.team));
   const retreat = g.level > 0 && m.hp < 35 && g.side(s.team).length > 1;
+  if (engageArmor(g, s, threats)) return;
   const point = retreat
     ? pt(0, sign * (worldOf(g.blocks).hub + 3))
     : pt(0, sign * (g.side(s.team).length === 1 || g.time > 42 ? 1 : 7));

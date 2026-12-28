@@ -1,4 +1,5 @@
 import { worldOf } from "./worlds";
+import { engageArmor } from "./engagement";
 import { armyOf } from "./armies";
 import type { Battle } from "./combat";
 import { center, alive, order } from "./units";
@@ -64,6 +65,7 @@ export function hunt(g: Battle, team: number) {
       continue;
     }
     if (foe) {
+      if (engageArmor(g, s, contacts)) continue;
       s.target = foe.id;
       const enemy = center(foe),
         reach = s.vehicle

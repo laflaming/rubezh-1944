@@ -44,6 +44,8 @@ test("a weaker gun takes the ford unless already threatened in range", () => {
   Object.assign(g.squads[4].men[0], { x: 0, z: 6 });
   Object.assign(g.squads[5].men[0], { x: 0, z: -5 });
   g.think(0);
-  assert.equal(g.squads[4].men[0].route.length, 0);
+  assert.equal(g.squads[4].vehicle!.reverse, true);
+  assert.equal(g.squads[4].goal.x, 0);
+  assert(g.squads[4].goal.z > 6 && g.squads[4].goal.z <= 12);
   assert.equal(g.squads[4].target, 5);
 });
