@@ -172,6 +172,7 @@ export function slot(
   blocks: Block[],
   reserved: Reservation[] = [],
   r = 0.32,
+  prefer?: Point,
 ) {
   const cx = Math.round(dest.x),
     cz = Math.round(dest.z);
@@ -184,7 +185,11 @@ export function slot(
         if (
           free(q, blocks, r) &&
           !occupied(q, reserved) &&
-          (!best || dist(q, dest) < dist(best, dest))
+          (!best ||
+            dist(q, dest) < dist(best, dest) ||
+            (prefer &&
+              dist(q, dest) === dist(best, dest) &&
+              dist(q, prefer) < dist(best, prefer)))
         )
           best = q;
       }

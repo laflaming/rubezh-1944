@@ -218,8 +218,12 @@ export function march(squads: Squad[], blocks: Block[], dt: number) {
             w: 2.96,
             d: 2.96,
           }));
-        const alternate = path(m, m.route.at(-1)!, [...blocks, ...obstacles]);
-        if (alternate.length) m.route = alternate;
+        const destination = m.route.at(-1)!,
+          alternate = path(m, destination, [...blocks, ...obstacles]);
+        // A turning vehicle is a temporary obstacle, not a new order. The path
+        // finder may snap a blocked destination elsewhere: reject that route.
+        if (alternate.length && dist(alternate.at(-1)!, destination) < 0.01)
+          m.route = alternate;
         m.detour = m.route[0];
       }
       const p = m.route[0];

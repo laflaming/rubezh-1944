@@ -6,6 +6,7 @@ import { coursePoint, courseCommand } from "./armorCourse";
 import { showGuide } from "./guide";
 import { revealSelection } from "./cardRail";
 import { cancelYield } from "./traffic";
+import { moveMixed } from "./mixedMove";
 import {
   placement,
   protectionAt,
@@ -920,6 +921,21 @@ function tapTerrain(x: number, y: number) {
     }
   }
   const squadGroup = selected.map((id) => g.squads[id]);
+  if (
+    !s &&
+    g.tutorial < 0 &&
+    squadGroup.length > 1 &&
+    squadGroup.some((u) => u.vehicle)
+  ) {
+    mark = pt(p.x, p.z);
+    const blocked = moveMixed(squadGroup, mark, blocks, g.squads);
+    reverse = aiming = false;
+    if (blocked) {
+      notice = "Машинам тесно. Выберите другую точку";
+      until = g.time + 2.5;
+    } else until = 0;
+    return;
+  }
   if (!s && g.tutorial < 0 && canPlace(squadGroup)) {
     mark = pt(p.x, p.z);
     moveGroup(squadGroup, mark, blocks, g.squads);
