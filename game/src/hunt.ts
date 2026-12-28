@@ -45,6 +45,7 @@ export function hunt(g: Battle, team: number) {
             pt(world.crossings[0], -sign * world.hub),
             pt(0, -sign * world.base),
           ];
+    if (s.vehicle?.coverMove && engageArmor(g, s, contacts)) continue;
     if (
       g.level > 0 &&
       spec(g.armies[team]).penetration < spec(g.armies[1 - team]).penetration &&

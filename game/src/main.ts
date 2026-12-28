@@ -872,6 +872,7 @@ el("repair").onclick = () => {
   }
   cancelYield(s);
   s.vehicle.facing = undefined;
+  s.vehicle.coverMove = undefined;
   s.vehicle.aim = undefined;
   s.vehicle.repair = !s.vehicle.repair;
   s.men[0].route = [];
@@ -1010,6 +1011,7 @@ function tapTerrain(x: number, y: number) {
         cancelYield(squad);
         squad.vehicle.repair = false;
         squad.vehicle.facing = undefined;
+        squad.vehicle.coverMove = undefined;
         squad.vehicle.aim = undefined;
       }
       resetBounds(squad);
@@ -1228,6 +1230,7 @@ el("stop").onclick = () => {
       if (v) {
         cancelYield(g.squads[i]);
         v.facing = undefined;
+        v.coverMove = undefined;
         v.aim = undefined;
         v.repair = false;
       }

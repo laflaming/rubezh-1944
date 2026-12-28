@@ -123,6 +123,7 @@ export function order(
   s.target = -1;
   if (s.vehicle) {
     cancelYield(s);
+    s.vehicle.coverMove = undefined;
     s.vehicle.aim = undefined;
     s.vehicle.facing = undefined;
     s.vehicle.reverse = s.vehicle.repair = false;

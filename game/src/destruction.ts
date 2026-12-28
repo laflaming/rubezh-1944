@@ -75,6 +75,7 @@ export function bombard(s: Squad, p: Point, blocks: Block[]) {
   const { hit } = plan;
   cancelYield(s);
   v.facing = undefined;
+  v.coverMove = undefined;
   v.aim = hit;
   v.repair = v.reverse = false;
   s.target = -1;

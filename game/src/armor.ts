@@ -19,6 +19,8 @@ import {
 import { type Squad, type Man, recruit, alive, center, order } from "./units";
 import { cover, type Battle } from "./combat";
 export type Vehicle = {
+  coverMove?: { point: Point; block: number; until: number };
+  coverAfter?: number;
   traffic?: YieldState;
   trafficDelay?: number;
   recovery?: Point;
@@ -73,6 +75,7 @@ export function faceHull(s: Squad, point: Point) {
     m = s.men[0];
   if (!v || m.hp <= 0 || dist(m, point) < 0.75) return false;
   cancelYield(s);
+  v.coverMove = undefined;
   m.route = [];
   s.goal = pt(m.x, m.z);
   s.target = -1;

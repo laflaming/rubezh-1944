@@ -269,6 +269,7 @@ export function request(
   if (a === "repair" && s?.vehicle) {
     cancelYield(s);
     s.vehicle.facing = undefined;
+    s.vehicle.coverMove = undefined;
     s.vehicle.aim = undefined;
     s.vehicle.repair = true;
     s.men[0].route = [];
