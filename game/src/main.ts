@@ -77,7 +77,14 @@ import { order, center, alive, type Squad } from "./units";
 import { models } from "./models";
 import { controls } from "./input";
 import { Battle, visible } from "./combat";
-import { effects, enable, prepareAudio, scars, resetTracks } from "./fx";
+import {
+  effects,
+  enable,
+  prepareAudio,
+  suspendAudio,
+  scars,
+  resetTracks,
+} from "./fx";
 let blocks = village(),
   mapRevision = 0;
 terrain(blocks);
@@ -122,6 +129,7 @@ function auto() {
     });
 }
 function show() {
+  suspendAudio();
   placing = undefined;
   aimPoint = undefined;
   aiming = false;

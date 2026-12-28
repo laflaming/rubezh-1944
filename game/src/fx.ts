@@ -25,7 +25,7 @@ ring.rotation.x = -Math.PI / 2;
 ring.position.y = 0.21;
 scene.add(beam, ring);
 import { sound } from "./audio";
-export { enable, prepareAudio } from "./audio";
+export { enable, prepareAudio, suspendAudio } from "./audio";
 export function feather() {
   const c = document.createElement("canvas");
   c.width = c.height = 64;

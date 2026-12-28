@@ -1,4 +1,5 @@
 import { focus, yaw, zoom } from "./view";
+import { createVoice } from "./audioVoice";
 import type { Shot } from "./combat";
 import type { Squad, Man } from "./units";
 import type { Point } from "./map";
@@ -8,8 +9,8 @@ const played = new WeakSet<Shot>();
 const moving = new WeakMap<Man, number>();
 const loading = new WeakMap<Man, number>();
 const loops = new Map<number, ReturnType<typeof voice>>();
-let busy = 0,
-  ambient = 0,
+const oneShots = new Set<ReturnType<typeof createVoice>>();
+let ambient = 0,
   clock = -1;
 export function prepareAudio() {
   if (!ctx) {
@@ -50,16 +51,20 @@ export function prepareAudio() {
 export function enable() {
   if (prepareAudio()) void ctx.resume().catch(console.warn);
 }
+export function suspendAudio() {
+  if (!ctx) return;
+  mix.gain.cancelScheduledValues(ctx.currentTime);
+  mix.gain.value = 0;
+  for (const v of oneShots) v.dispose();
+  for (const v of loops.values()) v.dispose();
+  loops.clear();
+  // Queue even if resume() is still pending: the last user action must win.
+  void ctx.suspend().catch(console.warn);
+}
 function voice(buffer: AudioBuffer, loop: boolean) {
-  const source = ctx.createBufferSource(),
-    gain = ctx.createGain(),
-    pan = ctx.createStereoPanner();
-  source.buffer = buffer;
-  source.loop = loop;
-  gain.gain.value = 0;
-  source.connect(gain).connect(pan).connect(mix);
-  source.start();
-  return { source, pan, gain };
+  const v = createVoice(ctx, buffer, mix, loop, () => oneShots.delete(v));
+  if (!loop) oneShots.add(v);
+  return v;
 }
 function place(v: ReturnType<typeof voice>, p: Point, level: number) {
   const x = p.x - focus.x,
@@ -75,10 +80,8 @@ function place(v: ReturnType<typeof voice>, p: Point, level: number) {
   );
 }
 function play(name: string, p: Point, level: number, cap = 10) {
-  if (!clips[name] || busy >= cap) return;
+  if (!clips[name] || oneShots.size >= cap) return;
   const v = voice(clips[name], false);
-  busy++;
-  v.source.onended = () => busy--;
   place(v, p, level);
 }
 export function sound(
@@ -138,7 +141,7 @@ export function sound(
   }
   for (const [key, v] of loops)
     if (!keep.has(key)) {
-      v.source.stop();
+      v.dispose();
       loops.delete(key);
     }
 }
