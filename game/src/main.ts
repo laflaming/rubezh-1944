@@ -1,3 +1,5 @@
+import { createMap } from "./maps";
+import { worldOf, worlds, type WorldId } from "./worlds";
 import { armyOf, armyNames } from "./armies";
 import { recoveryPoint } from "./recoveryCourse";
 import { factionAdvice } from "./factionAdvice";
@@ -60,6 +62,7 @@ import {
   landscapePass,
   settleCamera,
   ground,
+  configureWorld,
   focus,
   camera,
   adjust,
@@ -106,7 +109,8 @@ const label = (s: Squad) =>
         : "П" + (s.id - 4);
 function refreshMatchMap() {
   const previous = propsRevision;
-  rebuild(blocks);
+  configureWorld(worldOf(blocks));
+  terrain(blocks);
   if (propsRevision !== previous) invalidate();
 }
 let nextSave = 15;
@@ -148,7 +152,7 @@ function show() {
           ? " бойцов · Захватов " + g.supply.teams[g.player].captured
           : " из 10")
   }</p>${debrief(g)}
-<div><select id="mode" aria-label="Режим"><option>Пехота и танки</option><option>Только пехота</option><option>Снабжение</option><option>Уничтожение</option><option>Обучение</option><option>Прорыв</option></select><select id="side" aria-label="Сторона"><option>США</option><option>Германия</option><option>СССР</option></select><select id="level" aria-label="Сложность"><option>Новичок</option><option>Тактик</option><option>Ветеран</option></select><select id="lesson" hidden aria-label="Тема обучения"><option value="infantry">Пехота</option><option value="armor">Танк</option><option value="supply">Снабжение</option><option value="transport">БТР</option><option value="recovery">Восстановление</option></select></div>
+<div id="setup"><select id="mode" aria-label="Режим"><option>Пехота и танки</option><option>Только пехота</option><option>Снабжение</option><option>Уничтожение</option><option>Обучение</option><option>Прорыв</option></select><select id="mapSelect" aria-label="Карта"><option value="crossing">Переправа</option><option value="valley">Речная долина</option><option value="forest">Лесной узел</option></select><select id="side" aria-label="Сторона"><option>США</option><option>Германия</option><option>СССР</option></select><select id="level" aria-label="Сложность"><option>Новичок</option><option>Тактик</option><option>Ветеран</option></select><select id="lesson" hidden aria-label="Тема обучения"><option value="infantry">Пехота</option><option value="armor">Танк</option><option value="supply">Снабжение</option><option value="transport">БТР</option><option value="recovery">Восстановление</option></select></div>
 <div><button id="mute">${muted ? "Без звука" : "Звук вкл."}</button><select id="quality"><option>Низкое</option><option>Среднее</option><option>Высокое</option><option>Ультра</option><option>Авто</option></select><button id="help" aria-label="Управление" title="Управление">?</button></div>
 <div>${started && g.winner < 0 ? '<button id="resume">' + "Продолжить" + "</button>" : ""}<button class="gold" id="new">${started ? "Новый бой" : "Начать бой"}</button></div>
 <div id="saves">${started && g.winner < 0 ? '<button id="save">' + "Сохранить" + "</button>" : ""}<button hidden id="manual"></button><button hidden id="auto"></button></div>`;
@@ -184,13 +188,17 @@ function show() {
     ["quality", quality],
   ] as const)
     (el(id) as HTMLSelectElement).selectedIndex = i;
+  const mapSelect = el("mapSelect") as HTMLSelectElement;
+  mapSelect.value = g.worldId;
   const mode = el("mode") as HTMLSelectElement;
   const lesson = el("lesson") as HTMLSelectElement;
   lesson.value = matchLesson(g);
   const quick = el("brief").textContent;
   function brief() {
-    previewMatch();
     const training = mode.selectedIndex === 4;
+    mapSelect.disabled = training;
+    if (training) mapSelect.value = "crossing";
+    previewMatch();
     lesson.hidden = !training;
     el("level").hidden = training;
     if (g.winner >= 0) return;
@@ -228,12 +236,32 @@ function show() {
     const advice = factionAdvice(
       (el("side") as HTMLSelectElement).selectedIndex,
       mode.selectedIndex,
+      worlds[mapSelect.value as WorldId].allies,
     );
     if (advice)
       el("brief").textContent += " " + (started ? "Новый бой · " : "") + advice;
+    if (mapSelect.value !== "crossing") {
+      if (mapSelect.value === "valley")
+        el("brief").textContent = el("brief").textContent!.replace(
+          "Займите круг у моста.",
+          "Займите круг у центрального брода.",
+        );
+      el("brief").textContent +=
+        mapSelect.value === "valley"
+          ? " Большая карта 144 × 144 м: два моста, центральный брод и шесть деревень."
+          : " Большая карта 192 × 192 м: три направления наступления, дорожные узлы и восемь деревень.";
+      el("theatre").textContent =
+        "РУБЕЖ 1944 · " + worlds[mapSelect.value as WorldId].name.toUpperCase();
+      if (mapSelect.value === "forest")
+        el("brief").textContent = el("brief")
+          .textContent!.replaceAll("переправы", "узлы дорог")
+          .replaceAll("моста", "перекрёстка")
+          .replaceAll("мосту", "перекрёстку")
+          .replaceAll("Мост", "Узел");
+    }
   }
   el("side").onchange = el("level").onchange = brief;
-  mode.onchange = lesson.onchange = brief;
+  mode.onchange = lesson.onchange = mapSelect.onchange = brief;
   brief();
   el("mute").onclick = () => {
     muted = !muted;
@@ -248,7 +276,9 @@ function show() {
   };
   el("new").onclick = () => {
     resetTracks();
-    blocks = village();
+    blocks = createMap(
+      mode.selectedIndex === 4 ? "crossing" : (mapSelect.value as WorldId),
+    );
     until = 0;
     // Older saves can have different wall positions even with no damage.
     refreshMatchMap();
@@ -290,13 +320,17 @@ function scale() {
   adaptive.reset();
 }
 function homeView(player: number) {
-  focus.set(0, 0, player ? -11 : 11);
+  focus.set(0, 0, (player ? -1 : 1) * (worldOf(blocks).hub - 4));
   adjust(0.27 + Math.PI * player - yaw, 46 / zoom);
   settleCamera();
 }
 function previewMatch() {
   if (started) return;
-  blocks = village();
+  blocks = createMap(
+    (el("mode") as HTMLSelectElement).selectedIndex === 4
+      ? "crossing"
+      : ((el("mapSelect") as HTMLSelectElement).value as WorldId),
+  );
   g = newMatch(
     blocks,
     (el("side") as HTMLSelectElement).selectedIndex,
@@ -429,7 +463,7 @@ function update() {
   else if (!g.supply)
     markup(
       el("score"),
-      `<span>${names[g.player]}　${Math.ceil(g.score[g.player])}</span><small>МОСТ　${g.zone == 0 ? "◇" : names[g.zone > 0 ? 0 : 1] + " " + Math.round(Math.abs(g.zone) * 100) + "%"}</small><span>${Math.ceil(g.score[1 - g.player])}　${names[1 - g.player]}</span>`,
+      `<span>${names[g.player]}　${Math.ceil(g.score[g.player])}</span><small>${worldOf(blocks).river ? "МОСТ" : "УЗЕЛ"}　${g.zone == 0 ? "◇" : names[g.zone > 0 ? 0 : 1] + " " + Math.round(Math.abs(g.zone) * 100) + "%"}</small><span>${Math.ceil(g.score[1 - g.player])}　${names[1 - g.player]}</span>`,
     );
   const enemies = shown.filter((a) => a.team !== g.player).flatMap(alive);
   for (let s of own) {
@@ -934,7 +968,7 @@ function tapTerrain(x: number, y: number) {
     return;
   }
   let p = ground(x, y);
-  if (Math.max(Math.abs(p.x), Math.abs(p.z)) > 35) return;
+  if (Math.max(Math.abs(p.x), Math.abs(p.z)) > worldOf(blocks).bound) return;
   if (!s && selected.length === 1) {
     const u = g.squads[selected[0]],
       h = blocks.find((b) => b.kind === "house" && b.hp > 0 && inside(p, b));
@@ -1205,7 +1239,11 @@ el("back").onclick = () => {
   targeting = false;
   if (!paused)
     for (let i of selected)
-      order(g.squads[i], pt((i % 2) * 4, g.player ? -25 : 25), blocks);
+      order(
+        g.squads[i],
+        pt((i % 2) * 4, (g.player ? -1 : 1) * (worldOf(blocks).base - 5)),
+        blocks,
+      );
 };
 el("pause").onclick = () => {
   if (!paused) show();

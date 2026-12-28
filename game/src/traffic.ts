@@ -1,4 +1,5 @@
 import { type Point, type Block, pt, dist, free } from "./map";
+import { inheritWorld, worldOf } from "./worlds";
 import { hullRadius } from "./weapons";
 import { vehicleObstacles, vehiclePath } from "./mobility";
 import type { Squad } from "./units";
@@ -26,7 +27,7 @@ export function cancelYield(s: Squad) {
   }
 }
 function detour(s: Squad, blocks: Block[], squads: Squad[]) {
-  return [
+  return inheritWorld(blocks, [
     ...blocks,
     ...squads
       .filter((u) => u !== s && u.team === s.team && u.vehicle)
@@ -35,7 +36,7 @@ function detour(s: Squad, blocks: Block[], squads: Squad[]) {
           r = hullRadius(u.vehicle!.kind);
         return { x: m.x, z: m.z, w: r * 2, d: r * 2, kind: "hull", hp: 1 };
       }),
-  ];
+  ]);
 }
 function resume(s: Squad, blocks: Block[], route?: Point[]) {
   cancelYield(s);
@@ -65,7 +66,7 @@ function begin(
   const neighbours = squads.filter(
     (u) => u !== s && u !== other && u.team === s.team && u.vehicle,
   );
-  const routeBlocks = [
+  const routeBlocks = inheritWorld(blocks, [
     ...blocks,
     ...neighbours.map((u) => ({
       x: u.men[0].x,
@@ -75,7 +76,7 @@ function begin(
       kind: "hull",
       hp: 1,
     })),
-  ];
+  ]);
   const taken = (point: Point) =>
     neighbours.some((u) => {
       const space = radius + hullRadius(u.vehicle!.kind) + 0.3;
@@ -205,7 +206,7 @@ export function traffic(
   if (yielding) return true;
   if (!m.route.length || v.repair || v.trafficDelay > 0 || Math.abs(m.z) > 7)
     return false;
-  const lane = [-23, 0, 23].find((x) => Math.abs(m.x - x) < 2);
+  const lane = worldOf(blocks).crossings.find((x) => Math.abs(m.x - x) < 2);
   if (lane == null) return false;
   const other = squads.find(
     (u) =>

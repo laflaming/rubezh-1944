@@ -1,5 +1,6 @@
 import type { RecoveryCourse } from "./recoveryCourse";
 import { armyOf, type Army } from "./armies";
+import { bindWorld, worldOf, type WorldId } from "./worlds";
 import { transportCourseStep, type TransportCourse } from "./transportCourse";
 import type { SupplyCourse } from "./supplyCourse";
 import { courseStep, type ArmorCourse } from "./armorCourse";
@@ -92,8 +93,16 @@ export class Battle {
     territory = false,
     public breakthrough = false,
     public armies: [Army, Army] = [0, 1],
+    public worldId: WorldId = worldOf(blocks).id,
   ) {
+    bindWorld(blocks, worldId);
+    const world = worldOf(blocks);
     for (const s of this.squads) {
+      const sign = s.team ? -1 : 1;
+      const z = sign * (world.hub + (s.id % 2 ? 7 : 4)),
+        shift = z - s.men[0].z;
+      for (const m of s.men) m.z += shift;
+      s.goal.z = z;
       s.army = armies[s.team];
       for (const m of s.men) m.ammo = rifles[s.army].mag;
     }
@@ -102,14 +111,28 @@ export class Battle {
         ? () => (this.seed = (this.seed * 16807) % 2147483647) / 2147483647
         : random;
     if (territory || breakthrough) {
-      this.supply = createSupply();
+      this.supply = createSupply(worldId);
       this.score = [120, 120];
       this.mechanized = true;
     }
     if (this.mechanized)
       this.squads.push(
-        tank(0, 4, 4, 20, breakthrough ? "destroyer" : "armor", armies[0]),
-        tank(1, 5, -4, -20, breakthrough ? "heavy" : "armor", armies[1]),
+        tank(
+          0,
+          4,
+          4,
+          world.hub + 5,
+          breakthrough ? "destroyer" : "armor",
+          armies[0],
+        ),
+        tank(
+          1,
+          5,
+          -4,
+          -world.hub - 5,
+          breakthrough ? "heavy" : "armor",
+          armies[1],
+        ),
       );
   }
   side(t: number) {
@@ -165,7 +188,7 @@ export class Battle {
         own.length > 1 &&
         this.time < 36
       )
-        dest = pt(0, sign * 18);
+        dest = pt(0, sign * (worldOf(this.blocks).hub + 3));
       else if (
         this.level == 2 &&
         near &&
@@ -173,7 +196,7 @@ export class Battle {
         this.time < 30 &&
         cover(center(near), c, this.blocks) > 0
       )
-        dest = pt(23 * sign, -sign * 5);
+        dest = pt(worldOf(this.blocks).crossings[2] * sign, -sign * 5);
       else if (i > 0 && (this.zone * sign < -0.3 || this.time >= 36))
         dest = pt(2 * sign, sign * 2);
       if (

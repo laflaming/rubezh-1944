@@ -1,6 +1,8 @@
 import { projectRegion, receivers } from "./damageRegion";
 import { height } from "./map";
-import { size, explored } from "./fog";
+import { size, explored, configureFog } from "./fog";
+import { worlds, type World } from "./worlds";
+export let currentWorld: World = worlds.crossing;
 import * as T from "three";
 export const scene = new T.Scene(),
   camera = new T.PerspectiveCamera(41, 1, 0.3, 230),
@@ -38,8 +40,12 @@ export let yaw = 0.27,
   zoom = 46;
 export function adjust(angle = 0, factor = 1) {
   yaw += angle;
-  zoom = T.MathUtils.clamp(zoom * factor, 10, 80);
-  focus.clampScalar(-35, 35);
+  zoom = T.MathUtils.clamp(
+    zoom * factor,
+    10,
+    currentWorld.id === "crossing" ? 80 : 120,
+  );
+  focus.clampScalar(-currentWorld.bound, currentWorld.bound);
   camera.position
     .set(Math.sin(yaw) * 0.73, 0.69, Math.cos(yaw) * 0.73)
     .multiplyScalar(zoom)
@@ -113,18 +119,20 @@ const backdrop = new T.Mesh(
   new T.ShaderMaterial({
     uniforms: {
       vision: { value: fogMap },
+      fogSpan: { value: size },
+      playableBound: { value: 35.5 },
       inverseVP: { value: inverse },
       img: { value: cache.texture },
       depth: { value: cache.depthTexture },
     },
     vertexShader:
       "varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}",
-    fragmentShader: `uniform mat4 inverseVP;uniform sampler2D img,depth,vision;varying vec2 v;void main(){
+    fragmentShader: `uniform mat4 inverseVP;uniform sampler2D img,depth,vision;uniform float fogSpan,playableBound;varying vec2 v;void main(){
 gl_FragDepth=texture2D(depth,v).r;
 vec4 world=inverseVP*vec4(v*2.-1.,gl_FragDepth*2.-1.,1.);
 vec2 pos=world.xz/world.w;
-float visibility=texture2D(vision,(pos+48.5)/96.).r;
-if(max(abs(pos.x),abs(pos.y))>35.5)visibility*=.56;
+float visibility=texture2D(vision,(pos+fogSpan*.5+.5)/fogSpan).r;
+if(max(abs(pos.x),abs(pos.y))>playableBound)visibility*=.56;
 gl_FragColor=texture2D(img,v);
 gl_FragColor.rgb=mix(vec3(.009,.019,.026),gl_FragColor.rgb,visibility);
 #include <colorspace_fragment>
@@ -135,6 +143,32 @@ backdrop.frustumCulled = false;
 backdrop.renderOrder = -100;
 scene.add(backdrop);
 let damage: T.Box3 | undefined;
+let shadowSpan = 96;
+export function configureWorld(world: World) {
+  if (currentWorld.id === world.id && fogMap.image.width === world.fog) return;
+  currentWorld = world;
+  configureFog(world);
+  fogMap.dispose();
+  fogMap.image = { data: explored, width: size, height: size };
+  fogMap.needsUpdate = true;
+  backdrop.material.uniforms.fogSpan.value = size;
+  backdrop.material.uniforms.playableBound.value = world.bound + 0.5;
+  const half = world.id === "crossing" ? 48 : (world.extent * 4) / 3;
+  shadowSpan = half * 2;
+  Object.assign(sun.shadow.camera, {
+    left: -half,
+    right: half,
+    top: half,
+    bottom: -half,
+    far: world.id === "crossing" ? 140 : world.extent * 5,
+  });
+  sun.position.set(-32, 47, -18).multiplyScalar(half / 48);
+  sun.shadow.camera.updateProjectionMatrix();
+  camera.far = Math.max(230, world.extent * 4);
+  camera.updateProjectionMatrix();
+  adjust();
+  invalidate();
+}
 export function invalidate(region?: T.Box3) {
   if (region && last && !renderer.shadowMap.needsUpdate) {
     damage = region;
@@ -175,7 +209,7 @@ export function draw() {
     if (cut) renderer.shadowMap.needsUpdate = true;
     const shadow = sun.shadow.map;
     if (damage && !moving && !cut && last === key && shadow) {
-      const margin = (4 * 96) / shadow.width;
+      const margin = (4 * shadowSpan) / shadow.width;
       const patch = projectRegion(
         damage,
         sun.shadow.camera,

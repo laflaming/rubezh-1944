@@ -12,7 +12,7 @@ import { react, guardFord } from "./tactics";
 import type { Battle } from "./combat";
 import { clear, dist, pt } from "./map";
 import { alive, center, order, type Squad } from "./units";
-import { costs, bases, request, supplied, connected } from "./supply";
+import { costs, basesOf, request, supplied, connected } from "./supply";
 function damagedSystems(s: Squad) {
   const v = s.vehicle;
   return s.men[0].hp < 100 && !!v && (v.engine || v.tracks || v.gun);
@@ -74,7 +74,7 @@ export function strategy(g: Battle, t: number) {
     g.level &&
     tanks.length === 1 &&
     inf.length >= 2 &&
-    inf.some((u) => dist(center(u), bases[t]) < 11) &&
+    inf.some((u) => dist(center(u), basesOf(map)[t]) < 11) &&
     bank.produced > 0
   )
     request(g, t, "carrier");
@@ -123,7 +123,7 @@ export function strategy(g: Battle, t: number) {
       (u) =>
         !escaping.has(u.id) &&
         dist(center(u), c) < 11 &&
-        dist(c, bases[t]) < 10 &&
+        dist(c, basesOf(map)[t]) < 10 &&
         u.boarding == null &&
         (!g.level || alive(u).length > (u.mg ? 1 : 2)),
     );
@@ -132,7 +132,10 @@ export function strategy(g: Battle, t: number) {
       !inf.some((u) => u.boarding === car.id) &&
       !pickup(g, car, rider)
     ) {
-      car.goal = pt(map.nodes[2].owner !== t ? -23 : 23, sign * 5);
+      car.goal = pt(
+        map.nodes[2].owner !== t ? map.nodes[2].x : map.nodes[4].x,
+        sign * 5,
+      );
       car.holdUntil = g.time + 32;
     }
   }
@@ -238,7 +241,7 @@ export function strategy(g: Battle, t: number) {
       go(
         map.nodes[t].owner === t && !map.nodes[t].contested
           ? map.nodes[t]
-          : bases[t],
+          : basesOf(map)[t],
       );
       if (s.vehicle) s.vehicle.reverse = true;
       continue;

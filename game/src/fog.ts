@@ -1,18 +1,20 @@
+import { worldOf, worlds, type World } from "./worlds";
 import { sight } from "./weapons";
 import { type Block, pt, inside, height } from "./map";
 import { type Squad, type Man, alive } from "./units";
-export const size = 96;
-export const explored = new Uint8Array(size * size);
-const heights = Float64Array.from({ length: size * size }, (_, i) =>
+export let size = 96;
+let fogWorld = worlds.crossing.id;
+export let explored = new Uint8Array(size * size);
+let heights = Float64Array.from({ length: size * size }, (_, i) =>
   height((i % size) - 48, Math.floor(i / size) - 48),
 );
 const rays = Array.from({ length: 192 }, (_, i) => [
   Math.sin((i * Math.PI) / 96),
   Math.cos((i * Math.PI) / 96),
 ]);
-const mask = new Uint8Array(size * size);
+let mask = new Uint8Array(size * size);
 // Cache only exact observer positions. A changed occluder mask invalidates every footprint.
-const previousMask = new Uint8Array(mask.length);
+let previousMask = new Uint8Array(mask.length);
 let generation = 0;
 const footprints = new WeakMap<
   Man,
@@ -25,23 +27,39 @@ const footprints = new WeakMap<
     cells: Uint16Array;
   }
 >();
-const traced = new Uint16Array(mask.length);
-const marked = new Uint8Array(mask.length);
+let traced = new Uint16Array(mask.length);
+let marked = new Uint8Array(mask.length);
+export function configureFog(world: World) {
+  if (fogWorld === world.id && size === world.fog) return;
+  fogWorld = world.id;
+  size = world.fog;
+  explored = new Uint8Array(size * size);
+  heights = Float64Array.from({ length: size * size }, (_, i) =>
+    height((i % size) - size / 2, Math.floor(i / size) - size / 2),
+  );
+  mask = new Uint8Array(size * size);
+  previousMask = new Uint8Array(size * size);
+  traced = new Uint16Array(size * size);
+  marked = new Uint8Array(size * size);
+  generation++;
+}
 export function reveal(own: Squad[], blocks: Block[]) {
+  configureFog(worldOf(blocks));
+  const half = size / 2;
   mask.fill(0);
   for (const b of blocks) {
     if (b.hp <= 0 || b.kind === "wall" || b.kind === "fence") continue;
     for (
-      let z = Math.max(-48, Math.ceil(b.z - b.d / 2));
-      z < 48 && z < b.z + b.d / 2;
+      let z = Math.max(-half, Math.ceil(b.z - b.d / 2));
+      z < half && z < b.z + b.d / 2;
       z++
     )
       for (
-        let x = Math.max(-48, Math.ceil(b.x - b.w / 2));
-        x < 48 && x < b.x + b.w / 2;
+        let x = Math.max(-half, Math.ceil(b.x - b.w / 2));
+        x < half && x < b.x + b.w / 2;
         x++
       )
-        if (inside(pt(x, z), b)) mask[x + 48 + size * (z + 48)] = 1;
+        if (inside(pt(x, z), b)) mask[x + half + size * (z + half)] = 1;
   }
   if (mask.some((v, i) => v !== previousMask[i])) {
     generation++;
@@ -79,8 +97,8 @@ export function reveal(own: Squad[], blocks: Block[]) {
         for (let j = 0; j < range; j++) {
           let x = Math.round(m.x + j * dx),
             z = Math.round(m.z + j * dz);
-          if (x < -48 || x >= 48 || z < -48 || z >= 48) break;
-          let k = x + 48 + size * (z + 48);
+          if (x < -half || x >= half || z < -half || z >= half) break;
+          let k = x + half + size * (z + half);
           if (!marked[k]) {
             marked[k] = 1;
             traced[count++] = k;

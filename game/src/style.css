@@ -889,3 +889,52 @@ small {
 #menu #lesson {
   flex: 1.6;
 }
+
+#menu #setup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+#setup select {
+  min-width: 0;
+  width: 100%;
+}
+@media (max-height: 450px) and (min-width: 540px) {
+  #menu:not(:has(#debrief)) {
+    display: grid;
+    width: min(720px, 94vw);
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    column-gap: 16px;
+    align-items: center;
+  }
+  #menu:not(:has(#debrief))[hidden] {
+    display: none;
+  }
+  #menu:not(:has(#debrief)) > small {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  #menu:not(:has(#debrief)) > h1 {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  #menu:not(:has(#debrief)) > #brief {
+    grid-column: 1;
+    grid-row: 3 / 7;
+    align-self: start;
+  }
+  #menu:not(:has(#debrief)) > div {
+    grid-column: 2;
+  }
+  #menu:not(:has(#debrief)) > #setup {
+    grid-row: 1 / 4;
+  }
+  #menu:not(:has(#debrief)) > div:nth-of-type(2) {
+    grid-row: 4;
+  }
+  #menu:not(:has(#debrief)) > div:nth-of-type(3) {
+    grid-row: 5;
+  }
+  #menu:not(:has(#debrief)) > div:nth-of-type(4) {
+    grid-row: 6;
+  }
+}

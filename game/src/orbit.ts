@@ -1,3 +1,4 @@
+import { worldOf } from "./worlds";
 import * as T from "three";
 import { height, type Block } from "./map";
 
@@ -87,8 +88,11 @@ export function bake(blocks: Block[]) {
       piece(x, y + h / 2 - 0.12, z, w, h, d, 0x968a73);
     } else piece(x, y + 0.62, z, w, 0.64, 0.14, 0x886e4c);
   }
-  piece(0, 0.035, 0, 6.9, 0.13, 7, 0x795d44);
-  for (const s of [-1, 1]) piece(s * 3.46, 0.78, 0, 0.14, 0.16, 7, 0x514538);
+  for (const cx of worldOf(blocks).bridges) {
+    piece(cx, 0.035, 0, 6.9, 0.13, 7, 0x795d44);
+    for (const sign of [-1, 1])
+      piece(cx + sign * 3.46, 0.78, 0, 0.14, 0.16, 7, 0x514538);
+  }
   const g = new T.BufferGeometry();
   g.setAttribute("position", new T.Float32BufferAttribute(coords, 3));
   g.setAttribute("color", new T.Float32BufferAttribute(colors, 3));

@@ -1,4 +1,5 @@
 import { type Block, type Point, path } from "./map";
+import { inheritWorld } from "./worlds";
 import { type Chassis, mobility, maxCrushTreeSize } from "./weapons";
 
 export function canCrush(kind: Chassis = "armor", b: Block) {
@@ -22,7 +23,10 @@ export function vehicleObstacles(blocks: Block[], kind: Chassis = "armor") {
   }
   let filtered = cache.types.get(kind);
   if (!filtered) {
-    filtered = blocks.filter((b) => !canCrush(kind, b));
+    filtered = inheritWorld(
+      blocks,
+      blocks.filter((b) => !canCrush(kind, b)),
+    );
     cache.types.set(kind, filtered);
   }
   return filtered;

@@ -1,4 +1,4 @@
-export function factionAdvice(team: number, mode: number) {
+export function factionAdvice(team: number, mode: number, opponent = 0) {
   if (mode === 4) return "";
   if (team === 2)
     return mode === 1
@@ -12,7 +12,9 @@ export function factionAdvice(team: number, mode: number) {
       : "США: стрелки стреляют чаще. Поддерживайте наступление огнём.";
   if (mode === 5)
     return team
-      ? "Германия: Тигр I сильнее защищён спереди. Сближайтесь с M10 под прикрытием пехоты."
+      ? "Германия: Тигр I сильнее защищён спереди. Сближайтесь с " +
+          (opponent === 2 ? "СУ-85" : "M10") +
+          " под прикрытием пехоты."
       : "США: M10 стреляет дальше Тигра I. Держите дистанцию и бейте в борт.";
   return team
     ? "Германия: у Pz IV сильнее лобовая броня. Прикрывайте борта пехотой."

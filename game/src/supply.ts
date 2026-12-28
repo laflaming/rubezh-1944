@@ -1,5 +1,6 @@
 import { recoveryCourseStep } from "./recoveryCourse";
 import { specialAllowed } from "./armies";
+import { worlds, worldOf, worldBases, type WorldId } from "./worlds";
 import { supplyCourseStep } from "./supplyCourse";
 import { cancelYield } from "./traffic";
 import { pack, operatorOf } from "./support";
@@ -10,14 +11,11 @@ import { type Squad, alive, center, recruit } from "./units";
 import { hullRadius, charge, type Chassis, battery } from "./weapons";
 import { visible } from "./combat";
 import { tank } from "./armor";
-export const sectorNames = () => [
-  "Южный склад",
-  "Северный склад",
-  "Брод З",
-  "Мост",
-  "Брод В",
-];
+export const sectorNames = (s?: Supply) =>
+  worlds[s?.worldId ?? "crossing"].sites;
 export const bases = [pt(0, 30), pt(0, -30)];
+export const basesOf = (s?: Supply) =>
+  worldBases(worlds[s?.worldId ?? "crossing"]);
 export const sectorRadius = 4.4;
 export const popCap = 30;
 export const costs = {
@@ -68,14 +66,16 @@ function stock() {
     captured: 0,
   };
 }
-export function createSupply() {
+export function createSupply(worldId: WorldId = "crossing") {
+  const world = worlds[worldId];
   return {
+    worldId,
     nodes: [
-      sector(0, 15, 0),
-      sector(0, -15, 1),
-      sector(-23, 0),
+      sector(0, world.hub, 0),
+      sector(0, -world.hub, 1),
+      sector(world.crossings[0], 0),
       sector(0, 0),
-      sector(23, 0),
+      sector(world.crossings[2], 0),
     ],
     teams: [stock(), stock()],
   };
@@ -94,7 +94,7 @@ export function connected(s: Supply, team: number, index: number) {
 }
 export function supplied(s: Supply, team: number, p: Point) {
   return (
-    dist(p, bases[team]) <= 6 ||
+    dist(p, basesOf(s)[team]) <= 6 ||
     s.nodes.some(
       (node, i) => connected(s, team, i) && dist(node, p) <= sectorRadius + 1,
     )
@@ -202,7 +202,8 @@ export function request(
     if (
       !target ||
       !Number.isFinite(target.x + target.z) ||
-      Math.max(Math.abs(target.x), Math.abs(target.z)) > 35 ||
+      Math.max(Math.abs(target.x), Math.abs(target.z)) >
+        worldOf(g.blocks).bound ||
       !visible(target, g.side(t), g.blocks)
     )
       return "Нужна видимая цель";
@@ -281,7 +282,7 @@ function produce(g: Battle, t: number) {
   const sign = t ? -1 : 1;
   const id = g.squads.length;
   for (const x of [0, -5, 4, -10, 12, -14, 16]) {
-    const p = pt(x * sign, 30 * sign);
+    const p = pt(x * sign, basesOf(g.supply)[t].z);
     const s =
       q.unit !== "infantry" && q.unit !== "mg"
         ? tank(t, id, p.x, p.z, q.unit, g.armies[t])

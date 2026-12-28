@@ -16,7 +16,7 @@ import {
   request,
   sectorNames,
   type Action,
-  bases,
+  basesOf,
 } from "./supply";
 import { adjust, focus, scene } from "./view";
 import { ring } from "./fx";
@@ -152,7 +152,7 @@ export function setupCommand(targetBattery: () => void) {
     b.textContent = i === 5 ? "База" : ["Юг", "Сев.", "З", "Мост", "В"][i];
     b.id = "go-" + i;
     b.onclick = () =>
-      jump(i === 5 ? bases[game.player] : game.supply!.nodes[i]);
+      jump(i === 5 ? basesOf(game.supply)[game.player] : game.supply!.nodes[i]);
     el("jumps").append(b);
   }
 }
@@ -182,7 +182,7 @@ export function command(
     discs.forEach((d, i) => {
       d.visible = !!s;
       if (!s) return;
-      const p = i >= 5 ? bases[i - 5] : s.nodes[i];
+      const p = i >= 5 ? basesOf(s)[i - 5] : s.nodes[i];
       d.position.set(p.x, 0, p.z);
       const pos = d.geometry.attributes.position;
       for (let j = 0; j < pos.count; j++)
@@ -249,14 +249,14 @@ export function command(
       "</b>";
   }
   discs.forEach((d, i) => {
-    const p = i >= 5 ? bases[i - 5] : s.nodes[i];
+    const p = i >= 5 ? basesOf(s)[i - 5] : s.nodes[i];
     const color = i >= 5 ? (i - 5 === t ? 0 : 1) : colorIndex(g, i);
     d.material.color.setHex(colors[color]);
     const anchor = project({ x: p.x, z: p.z + (g.player ? 3.1 : -3.1) }, 0.3);
 
     const n = s.nodes[i],
       pct = n ? Math.floor(Math.abs(n.progress) * 100) : 0;
-    let desc = i >= 5 ? "База" : sectorNames()[i];
+    let desc = i >= 5 ? "База" : sectorNames(s)[i];
     if (n?.contested) desc += " · бой";
     else if (pct > 0 && pct < 100) desc += " " + pct + "%";
     else if (color === 3) desc += " ×";

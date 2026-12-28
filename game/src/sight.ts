@@ -1,4 +1,5 @@
 import { armyOf } from "./armies";
+import { worldOf } from "./worlds";
 import { shotPlan } from "./destruction";
 
 import { type Block, type Point, pt, dist } from "./map";
@@ -44,7 +45,7 @@ export function sight(
         !Number.isFinite(q.x + q.z) ||
         Math.abs(q.z) > innerHeight * 4 ||
         Math.abs(q.x) > innerWidth * 4 ||
-        Math.max(Math.abs(p.x), Math.abs(p.z)) > 35
+        Math.max(Math.abs(p.x), Math.abs(p.z)) > worldOf(blocks).bound
       ) {
         connected = false;
         continue;

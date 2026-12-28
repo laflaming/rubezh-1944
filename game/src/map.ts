@@ -1,3 +1,5 @@
+import { worldOf, worlds, type World } from "./worlds";
+import { MinHeap } from "./heap";
 export type Point = { x: number; z: number };
 export const pt = (x: number, z: number) => ({ x, z });
 export const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -8,11 +10,18 @@ export function height(x: number, z: number) {
       2 * Math.exp(-((x + 22) ** 2 + (z - 18) ** 2) / 130))
   );
 }
-export function water(x: number, z: number, r = 0) {
+export function water(
+  x: number,
+  z: number,
+  r = 0,
+  world: World = worlds.crossing,
+) {
   return (
+    world.river &&
     Math.abs(z) < 2.7 + r &&
-    Math.abs(x) > 3.4 - r &&
-    Math.abs(Math.abs(x) - 23) > 3 - r
+    !world.crossings.some(
+      (cx) => Math.abs(x - cx) <= (world.bridges.includes(cx) ? 3.4 : 3) - r,
+    )
   );
 }
 export type Block = Point & { w: number; d: number; kind: string; hp: number };
@@ -158,8 +167,8 @@ export function nearby(p: Point, blocks: Block[], radius: number) {
 }
 export function free(p: Point, blocks: Block[], r = 0.32) {
   return (
-    Math.max(Math.abs(p.x), Math.abs(p.z)) <= 35 &&
-    !water(p.x, p.z, r) &&
+    Math.max(Math.abs(p.x), Math.abs(p.z)) <= worldOf(blocks).bound &&
+    !water(p.x, p.z, r, worldOf(blocks)) &&
     !nearby(p, blocks, r).some((o) => o.hp > 0 && inside(p, o, r))
   );
 }
@@ -198,17 +207,16 @@ export function slot(
   return dest;
 }
 export function path(a: Point, b: Point, blocks: Block[], r = 0.32) {
-  const key = (p: Point) => p.z * 100 + p.x;
+  const key = (p: Point) => p.z * 1024 + p.x;
   const start = slot(a, blocks, [], r);
   b = slot(b, blocks, [], r);
-  const open = [{ p: start, g: 0, f: 0 }],
+  const open = new MinHeap<{ p: Point; g: number; f: number }>(),
     prev = new Map<number, Point>(),
     cost = new Map([[key(start), 0]]);
   let best = start;
+  open.push({ p: start, g: 0, f: 0 });
   while (open.length) {
-    let idx = 0;
-    for (let i = 1; i < open.length; i++) if (open[i].f < open[idx].f) idx = i;
-    const { p, g } = open.splice(idx, 1)[0];
+    const { p, g } = open.pop();
     if (g > cost.get(key(p))!) continue;
     if (dist(p, b) < dist(best, b)) best = p;
     if (

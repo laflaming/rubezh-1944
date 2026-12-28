@@ -1,4 +1,5 @@
 import { cancelYield } from "./traffic";
+import { inheritWorld } from "./worlds";
 import type { Army } from "./armies";
 import { vehiclePath } from "./mobility";
 import { pack } from "./support";
@@ -222,7 +223,11 @@ export function march(squads: Squad[], blocks: Block[], dt: number) {
             d: 2.96,
           }));
         const destination = m.route.at(-1)!,
-          alternate = path(m, destination, [...blocks, ...obstacles]);
+          alternate = path(
+            m,
+            destination,
+            inheritWorld(blocks, [...blocks, ...obstacles]),
+          );
         // A turning vehicle is a temporary obstacle, not a new order. The path
         // finder may snap a blocked destination elsewhere: reject that route.
         if (alternate.length && dist(alternate.at(-1)!, destination) < 0.01)

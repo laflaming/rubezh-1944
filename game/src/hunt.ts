@@ -1,3 +1,4 @@
+import { worldOf } from "./worlds";
 import { armyOf } from "./armies";
 import type { Battle } from "./combat";
 import { center, alive, order } from "./units";
@@ -7,6 +8,7 @@ import { spec, rifles } from "./weapons";
 export function hunt(g: Battle, team: number) {
   const contacts = g.contacts(team),
     sign = team ? -1 : 1;
+  const world = worldOf(g.blocks);
   const own = g.side(team);
   const escort = own.find((unit) => unit.vehicle);
   for (const [i, s] of own.entries()) {
@@ -16,18 +18,32 @@ export function hunt(g: Battle, team: number) {
       (u.vehicle && s.vehicle ? 18 : 0) +
       (u.vehicle && !s.vehicle ? 6 : 0);
     const foe = contacts.slice().sort((a, b) => score(a) - score(b))[0];
-    const waypoints = [
-      pt(0, sign * 2),
-      pt(0, -sign * 19),
-      pt(20, -sign * 23),
-      pt(23, 0),
-      pt(20, sign * 24),
-      pt(0, sign * 28),
-      pt(-24, sign * 23),
-      pt(-23, 0),
-      pt(-23, -sign * 22),
-      pt(-3, -sign * 30),
-    ];
+    const waypoints =
+      world.id === "crossing"
+        ? [
+            pt(0, sign * 2),
+            pt(0, -sign * 19),
+            pt(20, -sign * 23),
+            pt(23, 0),
+            pt(20, sign * 24),
+            pt(0, sign * 28),
+            pt(-24, sign * 23),
+            pt(-23, 0),
+            pt(-23, -sign * 22),
+            pt(-3, -sign * 30),
+          ]
+        : [
+            pt(0, sign * 2),
+            pt(0, -sign * world.hub),
+            pt(world.crossings[2], -sign * (world.hub + 6)),
+            pt(world.crossings[2], 0),
+            pt(world.crossings[2], sign * world.hub),
+            pt(0, sign * (world.base - 2)),
+            pt(world.crossings[0], sign * world.hub),
+            pt(world.crossings[0], 0),
+            pt(world.crossings[0], -sign * world.hub),
+            pt(0, -sign * world.base),
+          ];
     if (
       g.level > 0 &&
       spec(g.armies[team]).penetration < spec(g.armies[1 - team]).penetration &&
@@ -36,7 +52,13 @@ export function hunt(g: Battle, team: number) {
       pos.z * sign > -8 &&
       (!foe || dist(pos, center(foe)) > spec(armyOf(s), s.vehicle?.kind).range)
     ) {
-      const ford = pt(23 * sign, sign * (Math.abs(pos.x) < 19 ? 6 : -10));
+      const ford = pt(
+        world.crossings[team ? 0 : 2],
+        sign *
+          (Math.abs(pos.x) < Math.abs(world.crossings[team ? 0 : 2]) - 4
+            ? 6
+            : -10),
+      );
       if (dist(s.goal, ford) > 1 || !alive(s)[0].route.length)
         order(s, ford, g.blocks);
       continue;
@@ -64,7 +86,10 @@ export function hunt(g: Battle, team: number) {
         Math.abs(pos.x) > 12 &&
         Math.sign(pos.z) === sign
       ) {
-        const flank = pt(23 * Math.sign(pos.x), -sign * 12);
+        const flank = pt(
+          pos.x < 0 ? world.crossings[0] : world.crossings[2],
+          -sign * 12,
+        );
         if (dist(s.goal, flank) > 2) order(s, flank, g.blocks);
         continue;
       }

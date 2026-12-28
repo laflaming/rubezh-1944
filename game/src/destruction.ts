@@ -1,4 +1,5 @@
 import { armyOf } from "./armies";
+import { worldOf } from "./worlds";
 import { cancelYield } from "./traffic";
 import { type Block, type Point, dist, pt, inside, height, water } from "./map";
 import type { Battle } from "./combat";
@@ -23,8 +24,8 @@ export function blast(game: Battle, p: Point, power = 108) {
     if (before !== stage(b)) game.revision++;
   }
   if (
-    !water(p.x, p.z) &&
-    Math.abs(p.z) > 3.6 &&
+    !water(p.x, p.z, 0, worldOf(game.blocks)) &&
+    (!worldOf(game.blocks).river || Math.abs(p.z) > 3.6) &&
     !game.craters.some((c) => dist(p, c) < 1.45)
   ) {
     game.craters.push(pt(p.x, p.z));
@@ -54,7 +55,7 @@ export function shotPlan(s: Squad, p: Point, blocks: Block[]) {
     !v ||
     automaticWeapon(armyOf(s), v.kind) ||
     !m.hp ||
-    Math.max(Math.abs(p.x), Math.abs(p.z)) > 35
+    Math.max(Math.abs(p.x), Math.abs(p.z)) > worldOf(blocks).bound
   )
     return;
   const hit = impactPoint(m, p, blocks),

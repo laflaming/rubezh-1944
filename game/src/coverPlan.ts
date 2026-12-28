@@ -1,4 +1,5 @@
 import { hullRadius } from "./weapons";
+import { worldOf } from "./worlds";
 import { cover } from "./combat";
 import { formation, order, alive, center, type Squad } from "./units";
 import {
@@ -56,7 +57,7 @@ export function placement(
   const squads = Array.isArray(units) ? units : [units];
   if (
     !canPlace(squads) ||
-    Math.max(Math.abs(target.x), Math.abs(target.z)) > 35 ||
+    Math.max(Math.abs(target.x), Math.abs(target.z)) > worldOf(blocks).bound ||
     blocks.some((b) => b.hp > 0 && b.kind === "house" && inside(target, b))
   )
     return;
@@ -96,7 +97,7 @@ function anchor(s: Squad, target: Point, index: number, blocks: Block[]) {
   const sign = Math.abs(approach) > 1 ? Math.sign(approach) : s.team ? -1 : 1;
   const depth = Math.abs(target.z) < 3 ? 3 : 2;
   const z = target.z + sign * depth * index;
-  return Math.abs(z) <= 35
+  return Math.abs(z) <= worldOf(blocks).bound
     ? pt(target.x, z)
     : pt(target.x, target.z - sign * depth * index);
 }

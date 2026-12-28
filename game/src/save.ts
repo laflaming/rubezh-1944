@@ -1,5 +1,6 @@
 import type { Report } from "./recon";
 import { Battle } from "./combat";
+import { bindWorld, worlds } from "./worlds";
 export type ViewState = {
   x: number;
   z: number;
@@ -24,7 +25,7 @@ function copyData<T>(value: T): T {
 export function snapshot(g: Battle, view: ViewState) {
   const { random, ...state } = g;
   return copyData({
-    schema: g.armies.includes(2) ? 2 : 1,
+    schema: g.armies.includes(2) || g.worldId !== "crossing" ? 2 : 1,
     state,
     view,
     at: Date.now(),
@@ -32,17 +33,21 @@ export function snapshot(g: Battle, view: ViewState) {
 }
 export type Save = ReturnType<typeof snapshot>;
 export function restore(data: Save) {
+  const world = worlds[data.state?.worldId ?? "crossing"];
   if (
+    !world ||
     (data.schema !== 1 && data.schema !== 2) ||
     !Array.isArray(data.state?.squads) ||
     !data.state.blocks?.length ||
-    data.view.fog.length !== 96 * 96 ||
+    data.view.fog.length !== world.fog * world.fog ||
     data.state.winner !== -1
   )
     throw new Error("Несовместимое сохранение");
   const state = copyData(data.state);
   const g = new Battle(state.blocks);
   Object.assign(g, state);
+  bindWorld(g.blocks, g.worldId);
+  if (g.supply) g.supply.worldId ??= g.worldId;
   for (const s of g.squads) {
     s.army ??= g.armies[s.team];
     s.axis ??= s.men[s.gunner]?.angle ?? (s.team ? 0 : Math.PI);

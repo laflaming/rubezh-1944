@@ -1,4 +1,5 @@
 import { reservations } from "./coverPlan";
+import { worldOf } from "./worlds";
 import { type Squad, order, alive, center } from "./units";
 import { vehicleObstacles } from "./mobility";
 import { hullRadius } from "./weapons";
@@ -28,7 +29,10 @@ export function moveMixed(
           (i - infantry.length) * 4.5
         : i * 3,
       z = target.z + sign * depth,
-      p = pt(target.x, Math.abs(z) <= 35 ? z : target.z - sign * depth);
+      p = pt(
+        target.x,
+        Math.abs(z) <= worldOf(blocks).bound ? z : target.z - sign * depth,
+      );
     if (!s.vehicle) {
       order(s, p, blocks, s.byRush, reserved);
       continue;

@@ -1,6 +1,8 @@
 import type { Battle } from "./combat";
 import type { Squad } from "./units";
 import { connected } from "./supply";
+import { worldOf } from "./worlds";
+import { dist, pt } from "./map";
 
 export type Opening = "bridge" | "screen" | "flank";
 export function opening(g: Battle, t: number): Opening {
@@ -31,10 +33,26 @@ export function openingGoal(g: Battle, s: Squad) {
   const plan = opening(g, t),
     sign = t ? -1 : 1;
   if (plan === "screen" && g.time < 8) {
-    const wall = g.blocks.find(
-      (b) =>
-        b.kind === "wall" && b.x === -6 * sign && b.z === 6 * sign && b.hp > 60,
-    );
+    const wall =
+      worldOf(g.blocks).id === "crossing"
+        ? g.blocks.find(
+            (b) =>
+              b.kind === "wall" &&
+              b.x === -6 * sign &&
+              b.z === 6 * sign &&
+              b.hp > 60,
+          )
+        : g.blocks
+            .filter(
+              (b) =>
+                b.kind === "wall" &&
+                b.hp > 60 &&
+                b.z * sign > 0 &&
+                b.z * sign < worldOf(g.blocks).hub,
+            )
+            .sort(
+              (a, b) => dist(a, pt(0, sign * 10)) - dist(b, pt(0, sign * 10)),
+            )[0];
     if (wall) return { point: wall, index: 3 };
   }
   if (plan === "flank") {

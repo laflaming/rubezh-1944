@@ -1,11 +1,12 @@
 import type { Report } from "./recon";
 import type { Shell } from "./armor";
 import { dangerRadius } from "./weapons";
-import { bases, connected, type Supply } from "./supply";
+import { basesOf, connected, type Supply } from "./supply";
 import { type Squad, center } from "./units";
 import { type Block } from "./map";
-import { adjust, focus, ground } from "./view";
-import { explored } from "./fog";
+import { adjust, focus, ground, currentWorld } from "./view";
+import { explored, size } from "./fog";
+import { worldOf } from "./worlds";
 const map = document.createElement("canvas");
 map.width = map.height = 216;
 map.id = "mini";
@@ -15,9 +16,9 @@ export function attach() {
   map.onpointerdown = (e) => {
     let r = map.getBoundingClientRect();
     focus.set(
-      ((e.clientX - r.left) / r.width - 0.5) * 72,
+      ((e.clientX - r.left) / r.width - 0.5) * currentWorld.extent * 2,
       0,
-      ((e.clientY - r.top) / r.height - 0.5) * 72,
+      ((e.clientY - r.top) / r.height - 0.5) * currentWorld.extent * 2,
     );
     adjust();
   };
@@ -31,33 +32,51 @@ export function mini(
   shells: Shell[] = [],
   lost: Report[] = [],
 ) {
-  ctx.setTransform(3, 0, 0, 3, 108, 108);
+  const world = worldOf(blocks),
+    extent = world.extent,
+    scale = 108 / extent,
+    marker = extent / 36;
+  ctx.setTransform(scale, 0, 0, scale, 108, 108);
   ctx.fillStyle = "#4b503e";
-  ctx.fillRect(-36, -36, 72, 72);
+  ctx.fillRect(-extent, -extent, extent * 2, extent * 2);
+  if (world.id !== "crossing") {
+    ctx.strokeStyle = "#938468";
+    ctx.lineWidth = 4;
+    for (const [ax, az, bx, bz] of world.roads) {
+      ctx.beginPath();
+      ctx.moveTo(ax, az);
+      ctx.lineTo(bx, bz);
+      ctx.stroke();
+    }
+  }
   ctx.fillStyle = "#365761";
-  ctx.fillRect(-36, -3, 72, 6);
+  if (world.river) ctx.fillRect(-extent, -3, extent * 2, 6);
   ctx.fillStyle = "#938468";
-  for (let i of [-23, 0, 23]) ctx.fillRect(i - 3, -3, 6, 6);
+  for (let i of world.crossings) ctx.fillRect(i - 3, -3, 6, 6);
   for (let b of blocks) {
     ctx.fillStyle =
       b.hp <= 0 ? "#514336" : b.kind === "tree" ? "#252d1c" : "#a49479";
     ctx.fillRect(b.x - b.w / 2, b.z - b.d / 2, b.w, b.d);
   }
-  for (let i = -36; i < 36; i += 2)
-    for (let j = -36; j < 36; j += 2) {
-      let x = explored[i + 48 + (j + 48) * 96];
+  const step = extent / 18;
+  for (let a = 0; a < 36; a++)
+    for (let b = 0; b < 36; b++) {
+      const i = -extent + a * step,
+        j = -extent + b * step;
+      let x =
+        explored[Math.floor(i + size / 2) + Math.floor(j + size / 2) * size];
       if (x != 255) {
         ctx.fillStyle = x < 60 ? "#111821bb" : "#11182170";
-        ctx.fillRect(i, j, 2, 2);
+        ctx.fillRect(i, j, step, step);
       }
     }
-  ctx.lineWidth = 0.64;
+  ctx.lineWidth = 0.64 * marker;
   if (supply) {
     for (let i of [0, 1]) {
       const hub = supply.nodes[i];
       ctx.strokeStyle = i === team ? "#8dbddb98" : "#e0937998";
       ctx.beginPath();
-      ctx.moveTo(bases[i].x, bases[i].z);
+      ctx.moveTo(basesOf(supply)[i].x, basesOf(supply)[i].z);
       ctx.lineTo(hub.x, hub.z);
       for (const n of supply.nodes.slice(2)) {
         ctx.moveTo(hub.x, hub.z);
@@ -75,28 +94,34 @@ export function mini(
               : "#888"
             : "#ff7055";
       ctx.beginPath();
-      ctx.arc(n.x, n.z, 4, 0, 7);
+      ctx.arc(n.x, n.z, 4 * marker, 0, 7);
       ctx.stroke();
     });
   } else if (!annihilation) {
     ctx.strokeStyle = "#ffdf93";
     ctx.beginPath();
-    ctx.arc(0, 0, 4, 0, 7);
+    ctx.arc(0, 0, 4 * marker, 0, 7);
     ctx.stroke();
   }
   for (const p of lost) {
     ctx.strokeStyle = "#ffd3a4";
-    ctx.lineWidth = 0.85;
+    ctx.lineWidth = 0.85 * marker;
     ctx.beginPath();
-    if (p.vehicle) ctx.rect(p.x - 2.4, p.z - 2.4, 4.8, 4.8);
-    else ctx.arc(p.x, p.z, 2.5, 0, Math.PI * 2);
+    if (p.vehicle)
+      ctx.rect(
+        p.x - 2.4 * marker,
+        p.z - 2.4 * marker,
+        4.8 * marker,
+        4.8 * marker,
+      );
+    else ctx.arc(p.x, p.z, 2.5 * marker, 0, Math.PI * 2);
     ctx.stroke();
   }
   for (let s of shown) {
     const p = center(s);
     ctx.fillStyle = s.team == team ? "#77dcff" : "#ff7055";
     ctx.beginPath();
-    ctx.arc(p.x, p.z, 2, 0, 7);
+    ctx.arc(p.x, p.z, 2 * marker, 0, 7);
     ctx.fill();
   }
   for (const t of [0, 1]) {
@@ -106,11 +131,11 @@ export function mini(
     ctx.arc(f.from.x, f.from.z, dangerRadius, 0, Math.PI * 2);
     ctx.fillStyle = t === team ? "#ffbb473f" : "#ff462050";
     ctx.strokeStyle = t === team ? "#ffda82" : "#ff5636";
-    ctx.lineWidth = 1.1;
+    ctx.lineWidth = 1.1 * marker;
     ctx.fill();
     ctx.stroke();
   }
-  ctx.lineWidth = 0.64;
+  ctx.lineWidth = 0.64 * marker;
   ctx.strokeStyle = "#ffffffa6";
   ctx.beginPath();
   for (let [x, y] of [

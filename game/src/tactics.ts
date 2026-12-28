@@ -153,7 +153,13 @@ export function guardFord(g: Battle, s: Squad, contacts: Squad[], ford: Point) {
   // gone, prefer distance over the extra walk to a useless corner.
   let best: Point | undefined,
     score = -Infinity;
-  for (const x of [23, 28, 18, 12, 32]) {
+  for (const x of [
+    Math.abs(ford.x),
+    Math.abs(ford.x) + 5,
+    Math.abs(ford.x) - 5,
+    Math.abs(ford.x) - 11,
+    Math.abs(ford.x) + 9,
+  ]) {
     for (const z of [14, 18, 22]) {
       const p = pt(Math.sign(ford.x) * x, sign * z);
       if (!free(p, g.blocks, 1.5)) continue;

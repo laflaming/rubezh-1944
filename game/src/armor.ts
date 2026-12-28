@@ -1,5 +1,6 @@
 import { traffic, cancelYield, type YieldState } from "./traffic";
 import { armyOf, type Army } from "./armies";
+import { inheritWorld, worldOf } from "./worlds";
 import { canCrush, vehicleObstacles, vehiclePath } from "./mobility";
 import { exposure, muzzleHeight, shotOrigin } from "./posture";
 import { avoidFriendlyFire } from "./tactics";
@@ -148,7 +149,7 @@ export function drive(s: Squad, blocks: Block[], squads: Squad[], dt: number) {
     v.speed = 0;
     if (++v.blocked >= 6) {
       const detour = obstacle
-        ? [
+        ? inheritWorld(blocks, [
             ...blocks,
             {
               ...pt(obstacle.men[0].x, obstacle.men[0].z),
@@ -157,7 +158,7 @@ export function drive(s: Squad, blocks: Block[], squads: Squad[], dt: number) {
               kind: "hull",
               hp: 1,
             },
-          ]
+          ])
         : blocks;
       if (obstacle) v.recovery = { ...s.goal };
       m.route = vehiclePath(
@@ -384,7 +385,7 @@ export function armorAI(g: Battle, s: Squad) {
   const threats = g.side(1 - s.team).filter((f) => g.seen(f, s.team));
   const retreat = g.level > 0 && m.hp < 35 && g.side(s.team).length > 1;
   const point = retreat
-    ? pt(0, sign * 18)
+    ? pt(0, sign * (worldOf(g.blocks).hub + 3))
     : pt(0, sign * (g.side(s.team).length === 1 || g.time > 42 ? 1 : 7));
   if (retreat && dist(m, point) < 3) {
     v.repair = true;

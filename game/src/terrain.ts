@@ -1,3 +1,5 @@
+import { worldOf, type World, type WorldId } from "./worlds";
+import { roadDistance } from "./maps";
 import { sceneryCache } from "./scenery";
 import { bake, silhouettes } from "./orbit";
 import { foliage } from "./leaves";
@@ -40,7 +42,7 @@ const cached = sceneryCache((b) => {
       bounds.union(temp.copy(geometry.boundingBox!).applyMatrix4(piece.matrix));
   }
   return { ...current, bounds };
-}, 256);
+}, 1024);
 const meshes = new Map<T.BufferGeometry, T.InstancedMesh>();
 const grass = new T.OctahedronGeometry(0.55);
 
@@ -293,20 +295,33 @@ function buildBlock({ x, z, w, d, kind, hp }: Block) {
     part(pole, 0x574330, x, y + 0.2, z, 0.55, 0.6, 0.55);
   }
 }
-function buildScenery() {
-  for (let i = -7; i <= 7; i++)
-    box(0x795d44, 0, 0.035, i * 0.48, 6.9, 0.13, 0.465);
-  for (let s of [-1, 1]) {
-    box(0x514538, 3.46 * s, 0.78, 0, 0.14, 0.16, 7);
-    for (let i = -3; i <= 3; i += 2)
-      box(0x65513c, s * 3.46, 0.1, i, 0.24, 1.85, 0.24);
+function buildScenery(world: World) {
+  for (const cx of world.bridges) {
+    for (let i = -7; i <= 7; i++)
+      box(0x795d44, cx, 0.035, i * 0.48, 6.9, 0.13, 0.465);
+    for (let s of [-1, 1]) {
+      box(0x514538, cx + 3.46 * s, 0.78, 0, 0.14, 0.16, 7);
+      for (let i = -3; i <= 3; i += 2)
+        box(0x65513c, cx + s * 3.46, 0.1, i, 0.24, 1.85, 0.24);
+    }
   }
-
   seed = 714;
-  for (let i = 0; i < 2400; i++) {
-    let x = rand() * 86 - 43,
-      z = rand() * 80 - 40;
-    if (Math.abs(x) < 3 || Math.abs(z) < 3) continue;
+  for (let i = 0; i < (world.id === "crossing" ? 2400 : 4500); i++) {
+    let x =
+        world.id === "crossing"
+          ? rand() * 86 - 43
+          : (rand() * 2 - 1) * (world.extent + 4),
+      z =
+        world.id === "crossing"
+          ? rand() * 80 - 40
+          : (rand() * 2 - 1) * (world.extent + 4);
+    if (
+      world.id === "crossing"
+        ? Math.abs(x) < 3 || Math.abs(z) < 3
+        : world.roads.some((r) => roadDistance(x, z, r) < 3) ||
+          (world.river && Math.abs(z) < 3)
+    )
+      continue;
     let h = rand() * 0.32;
     part(
       grass,
@@ -387,7 +402,10 @@ export function rebuild(blocks: Block[]) {
     m.instanceMatrix.needsUpdate = true;
     m.instanceColor!.needsUpdate = true;
     // All village props fit inside the same map bounds, including cutaway restores.
-    m.boundingSphere ??= new T.Sphere(new T.Vector3(), 90);
+    m.boundingSphere = new T.Sphere(
+      new T.Vector3(),
+      worldOf(blocks).id === "crossing" ? 90 : worldOf(blocks).span,
+    );
     const portions = groups.get(geometry);
     if (portions?.length) {
       const ray = new T.Ray(),
@@ -418,44 +436,111 @@ export function rebuild(blocks: Block[]) {
   propsRevision++;
   return region.isEmpty() ? undefined : region;
 }
+let terrainWorld: WorldId | undefined;
+let groundMesh: T.Mesh<T.PlaneGeometry, T.MeshLambertMaterial> | undefined;
+let orbitGround: T.Mesh<T.PlaneGeometry, T.MeshBasicMaterial> | undefined;
+const fixedMeshes: T.InstancedMesh[] = [];
 export function terrain(blocks: Block[]) {
+  const world = worldOf(blocks);
+  if (terrainWorld === world.id) return rebuild(blocks);
+  terrainWorld = world.id;
+  if (groundMesh) {
+    scene.remove(groundMesh);
+    groundMesh.geometry.dispose();
+    groundMesh.material.map?.dispose();
+    groundMesh.material.dispose();
+  }
+  if (orbitGround) {
+    orbit.remove(orbitGround);
+    orbitGround.geometry.dispose();
+    orbitGround.material.dispose();
+  }
+  for (const fixed of fixedMeshes) {
+    props.remove(fixed);
+    fixed.dispose();
+  }
+  fixedMeshes.length = 0;
+  previous = [];
   let c = document.createElement("canvas");
   c.width = c.height = 2048;
   let ctx = c.getContext("2d")!;
-  ctx.fillStyle = "#86834b";
+  ctx.fillStyle = world.id === "forest" ? "#69754c" : "#86834b";
   ctx.fillRect(0, 0, 2048, 2048);
   ctx.translate(1024, 1024);
-  ctx.scale(16, 16);
+  const pixelScale = 2048 / world.span,
+    half = world.span / 2;
+  ctx.scale(pixelScale, pixelScale);
   for (let i = 0; i < 7000; i++) {
     ctx.fillStyle = i % 2 ? "#32371512" : "#c0ac6319";
     ctx.beginPath();
-    ctx.arc(rand() * 128 - 64, rand() * 128 - 64, rand() * 2.3, 0, 7);
+    ctx.arc(
+      rand() * world.span - half,
+      rand() * world.span - half,
+      rand() * 2.3,
+      0,
+      7,
+    );
     ctx.fill();
   }
-  for (let s of [-1, 1]) {
-    ctx.fillStyle = "#ae884e";
-    ctx.fillRect(12 * s, 20 * s, 30 * s, 19 * s);
-    for (let i = 0; i < 52; i++) {
-      ctx.fillStyle = "#71583066";
-      ctx.fillRect(s * (12 + i * 0.57), 20 * s, 0.18, 19 * s);
-    }
-  }
-  for (let i = -10; i <= 10; i++) {
-    ctx.lineWidth = i == 0 ? 4.9 : 0.22;
-    ctx.strokeStyle =
-      i == 0 ? "#bc9f72" : Math.abs(i) == 5 ? "#77543799" : "#b09770aa";
-    ctx.beginPath();
-    for (let z = -65; z <= 65; z++)
-      ctx.lineTo(i * 0.24 + 1.32 * Math.sin(z * 0.18) + rand() * 0.19, z);
-    ctx.stroke();
+  if (world.id === "crossing") {
     for (let s of [-1, 1]) {
+      ctx.fillStyle = "#ae884e";
+      ctx.fillRect(12 * s, 20 * s, 30 * s, 19 * s);
+      for (let i = 0; i < 52; i++) {
+        ctx.fillStyle = "#71583066";
+        ctx.fillRect(s * (12 + i * 0.57), 20 * s, 0.18, 19 * s);
+      }
+    }
+    for (let i = -10; i <= 10; i++) {
+      ctx.lineWidth = i == 0 ? 4.9 : 0.22;
+      ctx.strokeStyle =
+        i == 0 ? "#bc9f72" : Math.abs(i) == 5 ? "#77543799" : "#b09770aa";
       ctx.beginPath();
-      for (let x = -50; x < 50; x++)
-        ctx.lineTo(
-          x,
-          s * (4.6 + Math.sin(x * 0.21)) + i * 0.168 + rand() * 0.2,
-        );
+      for (let z = -65; z <= 65; z++)
+        ctx.lineTo(i * 0.24 + 1.32 * Math.sin(z * 0.18) + rand() * 0.19, z);
       ctx.stroke();
+      for (let s of [-1, 1]) {
+        ctx.beginPath();
+        for (let x = -50; x < 50; x++)
+          ctx.lineTo(
+            x,
+            s * (4.6 + Math.sin(x * 0.21)) + i * 0.168 + rand() * 0.2,
+          );
+        ctx.stroke();
+      }
+    }
+  } else {
+    if (world.id === "valley")
+      for (const [x, z] of world.villages) {
+        ctx.fillStyle = "#99844f";
+        ctx.fillRect(x - 11, z - 8, 22, 16);
+        ctx.fillStyle = "#645a3566";
+        for (let n = 0; n < 18; n++)
+          ctx.fillRect(x - 11 + n * 1.25, z - 8, 0.18, 16);
+      }
+    for (const [ax, az, bx, bz] of world.roads) {
+      for (const [width, color] of [
+        [6, "#78623f"],
+        [4.9, "#b7a078"],
+      ] as const) {
+        ctx.lineWidth = width;
+        ctx.strokeStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(ax, az);
+        ctx.lineTo(bx, bz);
+        ctx.stroke();
+      }
+      const len = Math.hypot(bx - ax, bz - az),
+        nx = (bz - az) / len,
+        nz = (ax - bx) / len;
+      ctx.lineWidth = 0.16;
+      ctx.strokeStyle = "#705f4366";
+      for (const offset of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(ax + nx * offset, az + nz * offset);
+        ctx.lineTo(bx + nx * offset, bz + nz * offset);
+        ctx.stroke();
+      }
     }
   }
   for (let o of blocks) {
@@ -472,17 +557,23 @@ export function terrain(blocks: Block[]) {
     ctx.fillStyle = g;
     ctx.fillRect(o.x - 8, o.z - 8, 16, 16);
   }
-  for (let i = 0; i < 95; i++) {
+  for (let i = 0; i < (world.river ? 95 : 0); i++) {
     ctx.fillStyle = i % 2 ? "#d3dec414" : "#39565e25";
-    ctx.fillRect(-64, rand() * 5.7 - 2.85, 128, 0.14);
+    ctx.fillRect(-half, rand() * 5.7 - 2.85, world.span, 0.14);
   }
   let pixels = ctx.getImageData(0, 0, 2048, 2048),
     data = pixels.data;
   for (let i = 0; i < data.length; i += 4) {
-    let z = Math.abs(Math.floor(i / 8192) / 16 - 64),
-      x = Math.abs((i % 8192) / 64 - 64),
+    let z = Math.abs(Math.floor(i / 8192) / pixelScale - half),
+      x = (i % 8192) / 4 / pixelScale - half,
       v = (rand() - 0.5) * 42;
-    if (z < 2.72 + rand() * 0.27 && Math.abs(x - 23) > 3) {
+    if (
+      world.river &&
+      z < 2.72 + rand() * 0.27 &&
+      !world.crossings.some(
+        (cx) => !world.bridges.includes(cx) && Math.abs(x - cx) <= 3,
+      )
+    ) {
       data[i] = 68 + v * 0.36;
       data[i + 1] = 97 + v * 0.36;
       data[i + 2] = 95 + v * 0.36;
@@ -492,25 +583,27 @@ export function terrain(blocks: Block[]) {
   const map = new T.CanvasTexture(c);
   map.colorSpace = T.SRGBColorSpace;
   map.anisotropy = 4;
-  const g = new T.PlaneGeometry(128, 128, 160, 160);
+  const g = new T.PlaneGeometry(world.span, world.span, 160, 160);
   g.rotateX(-Math.PI / 2);
   let p = g.attributes.position;
   for (let i = 0; i < p.count; i++) p.setY(i, height(p.getX(i), p.getZ(i)));
   g.computeVertexNormals();
   let m = new T.Mesh(g, new T.MeshLambertMaterial({ map }));
-  const coarse = new T.PlaneGeometry(128, 128, 48, 48);
+  const coarse = new T.PlaneGeometry(world.span, world.span, 48, 48);
   coarse.rotateX(-Math.PI / 2);
   const q = coarse.attributes.position;
   for (let i = 0; i < q.count; i++) q.setY(i, height(q.getX(i), q.getZ(i)));
-  orbit.add(
-    silhouettes,
-    new T.Mesh(coarse, new T.MeshBasicMaterial({ map, color: 0xeadfc9 })),
+  orbitGround = new T.Mesh(
+    coarse,
+    new T.MeshBasicMaterial({ map, color: 0xeadfc9 }),
   );
+  orbit.add(silhouettes, orbitGround);
   m.receiveShadow = true;
   scene.add(m);
+  groundMesh = m;
   // These instances never change during a battle or when loading a save.
   current = batch();
-  buildScenery();
+  buildScenery(world);
   for (const [geometry, parts] of current.parts) {
     const fixed = new T.InstancedMesh(geometry, material, parts.length);
     fixed.name = geometry === grass ? "grass" : "bridge";
@@ -521,6 +614,7 @@ export function terrain(blocks: Block[]) {
       fixed.setColorAt(i, part.color);
     });
     props.add(fixed);
+    fixedMeshes.push(fixed);
   }
   rebuild(blocks);
 }
