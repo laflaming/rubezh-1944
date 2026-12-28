@@ -60,6 +60,7 @@ import {
   draw,
   landscapePass,
   settleCamera,
+  movingCamera,
   ground,
   configureWorld,
   focus,
@@ -1644,9 +1645,10 @@ function practice() {
 const profiling = new URLSearchParams(location.search).has("profile");
 const samples: number[][] = [];
 if (profiling) Object.assign(window, { frameCosts: samples });
-let firstFrame = true;
+let firstFrame = true,
+  cameraFramePending = false;
 function frame(now: number) {
-  if (lost || (paused && !dirty)) {
+  if (lost || (paused && !dirty && !cameraFramePending && !movingCamera())) {
     requestAnimationFrame(frame);
     return;
   }
@@ -1743,6 +1745,7 @@ function frame(now: number) {
   );
   const prepared = profiling ? performance.now() : 0;
   const reduced = draw();
+  cameraFramePending = reduced;
   if (firstFrame) {
     firstFrame = false;
     window.dispatchEvent(new Event("game-ready"));
