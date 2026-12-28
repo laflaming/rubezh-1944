@@ -1,4 +1,5 @@
 import type { RecoveryCourse } from "./recoveryCourse";
+import { armyOf, type Army } from "./armies";
 import { transportCourseStep, type TransportCourse } from "./transportCourse";
 import type { SupplyCourse } from "./supplyCourse";
 import { courseStep, type ArmorCourse } from "./armorCourse";
@@ -90,7 +91,12 @@ export class Battle {
     public mechanized = false,
     territory = false,
     public breakthrough = false,
+    public armies: [Army, Army] = [0, 1],
   ) {
+    for (const s of this.squads) {
+      s.army = armies[s.team];
+      for (const m of s.men) m.ammo = rifles[s.army].mag;
+    }
     this.random =
       random === Math.random
         ? () => (this.seed = (this.seed * 16807) % 2147483647) / 2147483647
@@ -102,8 +108,8 @@ export class Battle {
     }
     if (this.mechanized)
       this.squads.push(
-        tank(0, 4, 4, 20, breakthrough ? "destroyer" : "armor"),
-        tank(1, 5, -4, -20, breakthrough ? "heavy" : "armor"),
+        tank(0, 4, 4, 20, breakthrough ? "destroyer" : "armor", armies[0]),
+        tank(1, 5, -4, -20, breakthrough ? "heavy" : "armor", armies[1]),
       );
   }
   side(t: number) {
@@ -224,7 +230,7 @@ export class Battle {
         foes = this.side(1 - s.team).map((f) => ({ f, men: alive(f) }));
       for (let m of alive(s)) {
         const automatic = m === operator;
-        const gun = automatic ? supportGun : rifles[s.team];
+        const gun = automatic ? supportGun : rifles[armyOf(s)];
         m.hit = Math.max(0, m.hit - dt);
         m.reload = Math.max(0, m.reload - dt);
         m.kick = Math.max(0, m.kick - dt * 5);

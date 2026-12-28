@@ -17,6 +17,7 @@ export function beginTransportCourse(g: Battle) {
     0,
     g.player ? -30 : 30,
     "carrier",
+    g.armies[g.player],
   );
   g.squads.push(carrier);
   g.transportCourse = { step: 0, infantry: g.player * 2, carrier: carrier.id };

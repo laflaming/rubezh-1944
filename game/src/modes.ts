@@ -31,12 +31,13 @@ export function matchLesson(g: Battle): Lesson {
 }
 export function newMatch(
   blocks: Block[],
-  player: number,
+  army: number,
   level: number,
   mode: number,
   lesson: Lesson,
 ) {
   const training = mode === 4;
+  const player = army === 1 ? 1 : 0;
   const g = new Battle(
     blocks,
     player,
@@ -45,6 +46,7 @@ export function newMatch(
     mode !== 1 && (!training || lesson !== "infantry"),
     mode === 2 || (training && (lesson === "supply" || lesson === "recovery")),
     mode === 5,
+    [army === 2 ? 2 : 0, 1],
   );
   g.annihilation = mode === 3;
   g.tutorial = training ? 0 : -1;

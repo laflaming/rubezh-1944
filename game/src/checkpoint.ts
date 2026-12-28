@@ -1,3 +1,4 @@
+import { armyNames } from "./armies";
 import type { Report } from "./recon";
 
 import { readMatch, storeMatch, snapshot, restore, type Save } from "./save";
@@ -57,7 +58,11 @@ export function slots(
         b.textContent =
           (slot === "auto" ? "Авто" : "Загрузить") +
           " · " +
-          (data.state.player ? "ГЕР" : "США") +
+          (data.state.player === 1
+            ? "ГЕР"
+            : armyNames[
+                data.state.armies?.[data.state.player] ?? data.state.player
+              ]) +
           " " +
           Math.floor(data.state.time) +
           " с";

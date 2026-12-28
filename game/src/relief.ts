@@ -1,3 +1,4 @@
+import { armyOf } from "./armies";
 import { defender, type LastSighting } from "./fordMemory";
 import type { Battle } from "./combat";
 import { clear, dist, pt } from "./map";
@@ -55,7 +56,7 @@ export function relief(
     if (threat) {
       const p = center(threat);
       if (
-        dist(p, center(s)) < spec(t, car.kind).range - 0.4 &&
+        dist(p, center(s)) < spec(armyOf(s), car.kind).range - 0.4 &&
         clear(p, center(s), g.blocks)
       ) {
         s.men[0].route = [];

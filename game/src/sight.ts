@@ -1,3 +1,4 @@
+import { armyOf } from "./armies";
 import { shotPlan } from "./destruction";
 
 import { type Block, type Point, pt, dist } from "./map";
@@ -30,7 +31,7 @@ export function sight(
   layer.style.display = "block";
   const m = s.men[0],
     v = s.vehicle,
-    range = spec(s.team, v.kind).range;
+    range = spec(armyOf(s), v.kind).range;
   const screen = (p: Point) => project(p, 0.22);
   const from = screen(m);
   const arc = (radius: number, angle = 0, half = Math.PI, n = 96) => {

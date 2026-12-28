@@ -4,6 +4,7 @@ export const penetrationSpread = { min: 0.74, width: 0.55 };
 export const rifles = [
   { range: 17, delay: 1.6, damage: 29, mag: 8 },
   { range: 17.6, delay: 1.88, damage: 35, mag: 5 },
+  { range: 17.4, delay: 1.85, damage: 34, mag: 5 },
 ];
 export const vehicles = [
   {
@@ -28,12 +29,25 @@ export const vehicles = [
     damage: 45,
     range: 20.2,
   },
+  {
+    name: "Т-34-76",
+    speed: 6.3,
+    turn: 1.14,
+    slew: 1.12,
+    delay: 4.8,
+    armor: [71, 45, 38],
+    penetration: 78,
+    damage: 40,
+    range: 19.5,
+  },
 ];
 
-export const reinforcement = (team: number) =>
-  team === 0 ? "destroyer" : "heavy";
+export const reinforcement = (army: number) =>
+  army === 1 ? "heavy" : "destroyer";
 export type Chassis =
   "heavy" | "destroyer" | "carrier" | "armor" | "scout" | "light";
+export const automaticWeapon = (army: number, kind?: Chassis) =>
+  kind === "carrier" || (army === 2 && kind === "scout");
 const fleet = {
   armor: vehicles,
   carrier: [
@@ -59,6 +73,17 @@ const fleet = {
       damage: 15,
       range: 14.5,
     },
+    {
+      name: "М3 · ленд-лиз",
+      speed: 7.6,
+      turn: 1.28,
+      slew: 1.9,
+      delay: 0.48,
+      armor: [15, 9, 7],
+      penetration: 0,
+      damage: 18,
+      range: 15,
+    },
   ],
   scout: [
     {
@@ -82,6 +107,17 @@ const fleet = {
       penetration: 34,
       damage: 14,
       range: 15,
+    },
+    {
+      name: "БА-64",
+      speed: 8.8,
+      turn: 1.95,
+      slew: 2.0,
+      delay: 0.3,
+      armor: [17, 9, 7],
+      penetration: 0,
+      damage: 12,
+      range: 15.5,
     },
   ],
   light: [
@@ -107,9 +143,44 @@ const fleet = {
       damage: 18,
       range: 17,
     },
+    {
+      name: "Т-70",
+      speed: 6.9,
+      turn: 1.5,
+      slew: 1.6,
+      delay: 2.9,
+      armor: [43, 25, 20],
+      penetration: 52,
+      damage: 25,
+      range: 18,
+    },
   ],
 };
-export function spec(team: number, kind: Chassis = "armor") {
+export function spec(army: number, kind: Chassis = "armor") {
+  if (army === 2 && kind === "heavy")
+    return {
+      name: "ИС-2",
+      speed: 4.0,
+      turn: 0.72,
+      slew: 0.7,
+      delay: 7.4,
+      armor: [115, 76, 58],
+      penetration: 132,
+      damage: 72,
+      range: 22,
+    };
+  if (army === 2 && kind === "destroyer")
+    return {
+      name: "СУ-85",
+      speed: 6.1,
+      turn: 1.05,
+      slew: 0.54,
+      delay: 4.8,
+      armor: [63, 35, 25],
+      penetration: 104,
+      damage: 50,
+      range: 24.5,
+    };
   if (kind === "heavy")
     return {
       name: "Тигр I",
@@ -134,7 +205,7 @@ export function spec(team: number, kind: Chassis = "armor") {
       damage: 51,
       range: 25.5,
     };
-  return fleet[kind][team];
+  return fleet[kind][army];
 }
 export const sight = (kind?: Chassis) => (kind === "scout" ? 40 : 30);
 export const hullRadius = (kind?: Chassis) =>

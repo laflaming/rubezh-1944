@@ -1,3 +1,4 @@
+import { armyOf } from "./armies";
 import { vehicleShadows } from "./contactShadow";
 import { runningGear } from "./suspension";
 import { linkCount, linkPose, pitch, treadTravel } from "./treads";
@@ -162,8 +163,10 @@ export function models(squads: Squad[], selected: number[]) {
       root.rotation.x = m.hit > 0 ? -0.13 : 0;
       root.rotation.y = m.angle;
       root.updateMatrix();
-      let coat = s.team ? 0x545956 : 0x807447,
-        pants = s.team ? 0x3c4344 : 0x4a4a31,
+      const german = armyOf(s) === 1,
+        soviet = armyOf(s) === 2;
+      let coat = soviet ? 0x73764a : german ? 0x545956 : 0x807447,
+        pants = soviet ? 0x474f32 : german ? 0x3c4344 : 0x4a4a31,
         boot = 0x2e251f;
       const kneel = Math.min(1, m.pose),
         prone = Math.max(0, m.pose - 1);
@@ -443,8 +446,16 @@ export function models(squads: Squad[], selected: number[]) {
 function drawTank(s: Squad, selected: boolean) {
   const m = s.men[0],
     v = s.vehicle!,
-    dead = m.hp <= 0;
-  const paint = dead ? 0x302922 : s.team ? 0x998765 : 0x555d38,
+    dead = m.hp <= 0,
+    german = armyOf(s) === 1,
+    soviet = armyOf(s) === 2;
+  const paint = dead
+      ? 0x302922
+      : soviet
+        ? 0x4c603b
+        : german
+          ? 0x998765
+          : 0x555d38,
     steel = dead ? 0x221e1b : 0x343731,
     rubber = 0x201f1d;
   const gear = runningGear(m.x, m.z, m.angle, v.kind);
@@ -470,7 +481,7 @@ function drawTank(s: Squad, selected: boolean) {
   if (selected && !dead)
     part(3, 0x8adcf6, 0, 0.09, 0, 5.7, 5.7, 1, Math.PI / 2);
   if (v.kind === "carrier") {
-    const tilt = s.team ? 0.33 : 0;
+    const tilt = german ? 0.33 : 0;
     part(0, steel, 0, 0.62, 0, 1.73, 0.54, 4.76);
     part(0, paint, 0, 0.92, -0.6, 2.1, 0.38, 3.8);
     part(0, paint, 0, 1.03, 1.78, 1.73, 0.64, 1.48, -0.1);
@@ -558,7 +569,7 @@ function drawTank(s: Squad, selected: boolean) {
           seat = -0.31 - 0.7 * Math.floor(i / 2);
         part(
           0,
-          s.team ? 0x545956 : 0x807447,
+          german ? 0x545956 : 0x807447,
           side,
           1.59,
           seat,
@@ -569,7 +580,7 @@ function drawTank(s: Squad, selected: boolean) {
         part(1, 0xb38a69, side, 1.9, seat, 0.28, 0.31, 0.28);
         if (!distant) {
           const dir = Math.sign(side),
-            coat = s.team ? 0x545956 : 0x807447;
+            coat = german ? 0x545956 : 0x807447;
           for (const k of [-1, 1]) {
             part(
               2,
@@ -620,7 +631,7 @@ function drawTank(s: Squad, selected: boolean) {
           );
           part(
             2,
-            s.team ? 0x3d423e : 0x535637,
+            german ? 0x3d423e : 0x535637,
             side,
             1.96,
             seat,
@@ -631,7 +642,7 @@ function drawTank(s: Squad, selected: boolean) {
         }
         part(
           1,
-          s.team ? 0x3d423e : 0x535637,
+          german ? 0x3d423e : 0x535637,
           side,
           2.01,
           seat,
@@ -644,7 +655,7 @@ function drawTank(s: Squad, selected: boolean) {
     turnTurret();
     part(0, steel, 0, 2.28, 0.08, 0.21, 0.19, 0.68);
     part(2, steel, 0, 2.28, 0.93, 0.075, 1.06, 0.075, Math.PI / 2);
-    if (s.team) part(0, paint, 0, 2.18, 0.35, 0.87, 0.49, 0.08, -0.24);
+    if (german) part(0, paint, 0, 2.18, 0.35, 0.87, 0.49, 0.08, -0.24);
     return;
   }
   if (v.kind === "scout" || v.kind === "light") {
@@ -664,14 +675,14 @@ function drawTank(s: Squad, selected: boolean) {
         if (!distant) lowerRun(axle, -1.85, 17);
       }
       const axles = car
-        ? s.team
+        ? german || soviet
           ? [-1.28, 1.28]
           : [-1.51, -0.47, 1.38]
-        : s.team
+        : german || soviet
           ? [-1.59, -0.76, 0, 0.76, 1.59]
           : [-1.6, -0.94, -0.32, 0.32, 0.94, 1.6];
       for (const z of axles) {
-        const size = car ? 0.94 : s.team ? 0.82 : 0.68,
+        const size = car ? 0.94 : german || soviet ? 0.82 : 0.68,
           y = (car ? 0.47 : size * 0.5 + 0.075) + gear.offset(k, z);
         part(2, rubber, axle, y, z, size, 0.41, size, 0, Math.PI / 2);
         part(
@@ -722,7 +733,16 @@ function drawTank(s: Squad, selected: boolean) {
       part(0, steel, 0, base + 0.015, -1.05 - i * 0.13, 1.15, 0.048, 0.077);
     turnTurret();
     part(2, steel, 0, base + 0.06, 0, 1.58, 0.14, 1.58);
-    part(car || !s.team ? 2 : 0, paint, 0, base + 0.43, 0, 1.47, 0.66, 1.53);
+    part(
+      soviet ? 0 : car || !german ? 2 : 0,
+      paint,
+      soviet && !car ? 0.16 : 0,
+      base + 0.43,
+      0,
+      soviet && car ? 1.04 : 1.47,
+      soviet && car ? 0.48 : 0.66,
+      soviet && car ? 1.08 : 1.53,
+    );
     if (car) {
       part(2, rubber, 0, base + 0.77, 0, 1.15, 0.045, 1.18);
       part(1, paint, 0.29, base + 0.84, -0.15, 0.38, 0.32, 0.38);
@@ -734,7 +754,7 @@ function drawTank(s: Squad, selected: boolean) {
     }
     part(2, steel, -0.56, base + 1.24, -0.39, 0.027, 1.65, 0.027);
     part(0, steel, 0, base + 0.43, 0.75, 0.66, 0.42, 0.26);
-    const length = s.team ? 1.29 : 1.67;
+    const length = soviet ? (car ? 0.65 : 1.7) : german ? 1.29 : 1.67;
     part(
       2,
       paint,
@@ -759,9 +779,10 @@ function drawTank(s: Squad, selected: boolean) {
     );
     return;
   }
-  const tiger = v.kind === "heavy",
+  const heavy = v.kind === "heavy",
+    tiger = heavy && !soviet,
     m10 = v.kind === "destroyer";
-  if (tiger) {
+  if (heavy) {
     root.scale.set(1.16, 1.08, 1.14);
     root.updateMatrix();
   }
@@ -791,10 +812,10 @@ function drawTank(s: Squad, selected: boolean) {
           -Math.atan2(hi - lo, 0.72),
         );
       }
-    let count = s.team ? 8 : 6;
+    let count = soviet ? (heavy ? 6 : 5) : german ? 8 : 6;
     for (let i = 0; i < count; i++) {
       const a = -1.69 + (3.38 * i) / (count - 1);
-      const w = tiger ? 0.79 : s.team ? 0.48 : 0.64;
+      const w = soviet ? 0.79 : tiger ? 0.79 : german ? 0.48 : 0.64;
       if (tiger) side = k * (i % 2 ? 1.25 : 1.13);
       const spin = (run * 2) / w;
       const hubY = w * 0.5 + 0.112 + gear.offset(k, a);
@@ -884,14 +905,14 @@ function drawTank(s: Squad, selected: boolean) {
       part(0, paint, k * 1.49, 1.06, 0, 0.18, 0.32, 4.52);
       for (let j = 0; j < 6; j++)
         part(0, steel, k * 1.59, 1.06, -1.86 + 0.74 * j, 0.04, 0.25, 0.042);
-    } else if (s.team)
+    } else if (german)
       for (let i = 0; i < 4; i++)
         part(0, paint, k * 1.54, 1, -1.58 + i * 1.03, 0.08, 0.95, 1);
   }
   for (let i = 0; i < 8; i++)
     part(0, steel, 0, 1.58, -1.19 - i * 0.14, 1.44, 0.045, 0.076);
   if (!distant && zoom < 31) {
-    const edge = dead ? steel : s.team ? 0xb5a076 : 0x727952;
+    const edge = dead ? steel : german ? 0xb5a076 : 0x727952;
     for (const k of [-1, 1]) {
       // Driver hatches, vision blocks and armoured lamp guards.
       part(2, steel, k * 0.59, 1.58, 1.54, 0.64, 0.06, 0.65);
@@ -909,7 +930,7 @@ function drawTank(s: Squad, selected: boolean) {
           part(0, edge, k * 0.45, 1.69, -1.94 + i * 0.12, 0.58, 0.04, 0.039);
       }
     }
-    if (!s.team) {
+    if (!german) {
       part(2, 0x676044, 0.03, 1.76, -2.09, 0.39, 1.51, 0.39, 0, Math.PI / 2);
       for (const k of [-1, 1])
         part(
@@ -928,6 +949,67 @@ function drawTank(s: Squad, selected: boolean) {
   }
   if (v.engine || m.hp < 70)
     part(1, 0x19191a, -0.62, 1.63, -1.52, 0.84, 0.15, 0.8);
+  if (soviet) {
+    // Sloped Soviet hull sides and external cylindrical fuel tanks.
+    for (const k of [-1, 1]) {
+      part(0, paint, k * 1.08, 1.51, -0.1, 0.28, 0.74, 3.62, 0, k * 0.4);
+      part(2, steel, k * 1.23, 1.51, -1.32, 0.43, 1.24, 0.43, Math.PI / 2);
+      part(2, paint, k * 1.23, 1.51, -1.97, 0.45, 0.07, 0.45, Math.PI / 2);
+    }
+    if (m10) {
+      // SU-85 casemate remains fixed to the hull; only the gun has small traverse.
+      part(0, paint, 0, 1.93, 0.22, 2.08, 0.82, 2.7);
+      part(0, paint, 0, 2.01, 1.52, 2.02, 0.77, 0.22, -0.34);
+      part(0, steel, -0.55, 2.37, -0.32, 0.62, 0.08, 0.6);
+      part(2, paint, 0.53, 2.4, -0.3, 0.52, 0.08, 0.52);
+      turnTurret();
+      part(1, steel, 0, 2.03, 1.45, 0.86, 0.76, 0.43);
+    } else {
+      turnTurret();
+      const size = heavy ? 2.26 : 1.94;
+      part(2, paint, 0, 2.02, 0.06, size, heavy ? 1.04 : 0.79, size * 1.06);
+      part(0, paint, 0, 2, -0.91, heavy ? 1.86 : 1.49, 0.6, 0.71);
+      part(2, steel, 0.48, 2.5, -0.35, 0.62, 0.14, 0.62);
+      part(2, paint, 0.48, 2.6, -0.35, 0.62, 0.08, 0.62);
+      part(0, steel, 0, 2.03, 1.05, 0.86, 0.52, 0.41);
+    }
+    const len = heavy ? 3.8 : m10 ? 3.55 : 2.85;
+    part(
+      2,
+      paint,
+      0,
+      2.03,
+      1.14 + len / 2 - v.recoil,
+      heavy ? 0.24 : 0.18,
+      len,
+      heavy ? 0.24 : 0.18,
+      Math.PI / 2,
+    );
+    part(
+      2,
+      steel,
+      0,
+      2.03,
+      1.14 + len - v.recoil,
+      heavy ? 0.36 : 0.23,
+      heavy ? 0.48 : 0.2,
+      heavy ? 0.36 : 0.23,
+      Math.PI / 2,
+    );
+    part(
+      2,
+      0x151713,
+      0,
+      2.03,
+      1.4 + len - v.recoil,
+      0.13,
+      0.025,
+      0.13,
+      Math.PI / 2,
+    );
+    root.scale.setScalar(1);
+    return;
+  }
   turnTurret();
   part(2, steel, 0, 1.66, 0, 1.92, 0.23, 1.92);
   if (m10) {
@@ -962,7 +1044,7 @@ function drawTank(s: Squad, selected: boolean) {
     part(2, steel, 0, 2, 1.21, 0.49, 0.45, 0.49, Math.PI / 2);
     part(2, steel, 0, 2, 4.5 - v.recoil, 0.31, 0.43, 0.31, Math.PI / 2);
   } else {
-    part(s.team ? 0 : 2, paint, 0, 2, -0.02, 1.92, 0.85, 2.19);
+    part(german ? 0 : 2, paint, 0, 2, -0.02, 1.92, 0.85, 2.19);
     part(0, paint, 0, 2.02, -1.04, 1.5, 0.69, 0.55);
     part(2, steel, 0.48, 2.44, -0.31, 0.76, 0.2, 0.76);
     part(2, paint, 0.48, 2.58, -0.31, 0.8, 0.12, 0.8);
@@ -1016,7 +1098,7 @@ function drawTank(s: Squad, selected: boolean) {
       Math.PI / 2,
     );
   }
-  let len = tiger ? 3.72 : m10 ? 3.68 : s.team ? 3.24 : 2.76;
+  let len = tiger ? 3.72 : m10 ? 3.68 : german ? 3.24 : 2.76;
   part(2, paint, 0, 2, 1 + len / 2 - v.recoil, 0.18, len, 0.18, Math.PI / 2);
   part(2, steel, 0, 2, 1 + len - v.recoil, 0.23, 0.24, 0.23, Math.PI / 2);
   part(2, 0x161616, 0, 2, 1.13 + len - v.recoil, 0.14, 0.03, 0.14, Math.PI / 2);

@@ -1,3 +1,4 @@
+import { armyOf, armyNames } from "./armies";
 import { recoveryPoint } from "./recoveryCourse";
 import { factionAdvice } from "./factionAdvice";
 import { newMatch, matchMode, matchLesson, type Lesson } from "./modes";
@@ -47,7 +48,7 @@ import {
 import { setupCommand, command } from "./command";
 import { request } from "./supply";
 import { bombard } from "./destruction";
-import { spec } from "./weapons";
+import { spec, automaticWeapon } from "./weapons";
 import { attach, mini } from "./minimap";
 import "./style.css";
 import * as T from "three";
@@ -97,7 +98,7 @@ attach();
 setupCommand(targetBattery);
 const label = (s: Squad) =>
   s.vehicle
-    ? spec(s.team, s.vehicle.kind).name
+    ? spec(armyOf(s), s.vehicle.kind).name
     : s.mg
       ? "ПЛ" + (s.id - 4)
       : s.id < 4
@@ -134,7 +135,7 @@ function show() {
     el(id).textContent = r;
   paused = true;
   menu.hidden = false;
-  menu.innerHTML = `<small>РУБЕЖ 1944 · НОРМАНДИЯ</small><h1>${g.winner < 0 ? "Переправа" : g.winner === 2 ? "Ничья" : g.winner == g.player ? "Победа" : "Поражение"}</h1><p id="brief">${
+  menu.innerHTML = `<small id="theatre">РУБЕЖ 1944 · ${g.armies[g.player] === 2 ? "ЕВРОПА" : "НОРМАНДИЯ"}</small><h1>${g.winner < 0 ? "Переправа" : g.winner === 2 ? "Ничья" : g.winner == g.player ? "Победа" : "Поражение"}</h1><p id="brief">${
     g.winner < 0
       ? "Займите круг у моста. Удерживайте его 90 секунд или уничтожьте врага. Нажмите на стену, чтобы укрыться."
       : Math.floor(g.time) +
@@ -147,7 +148,7 @@ function show() {
           ? " бойцов · Захватов " + g.supply.teams[g.player].captured
           : " из 10")
   }</p>${debrief(g)}
-<div><select id="mode" aria-label="Режим"><option>Пехота и танки</option><option>Только пехота</option><option>Снабжение</option><option>Уничтожение</option><option>Обучение</option><option>Прорыв</option></select><select id="side" aria-label="Сторона"><option>США</option><option>Германия</option></select><select id="level" aria-label="Сложность"><option>Новичок</option><option>Тактик</option><option>Ветеран</option></select><select id="lesson" hidden aria-label="Тема обучения"><option value="infantry">Пехота</option><option value="armor">Танк</option><option value="supply">Снабжение</option><option value="transport">БТР</option><option value="recovery">Восстановление</option></select></div>
+<div><select id="mode" aria-label="Режим"><option>Пехота и танки</option><option>Только пехота</option><option>Снабжение</option><option>Уничтожение</option><option>Обучение</option><option>Прорыв</option></select><select id="side" aria-label="Сторона"><option>США</option><option>Германия</option><option>СССР</option></select><select id="level" aria-label="Сложность"><option>Новичок</option><option>Тактик</option><option>Ветеран</option></select><select id="lesson" hidden aria-label="Тема обучения"><option value="infantry">Пехота</option><option value="armor">Танк</option><option value="supply">Снабжение</option><option value="transport">БТР</option><option value="recovery">Восстановление</option></select></div>
 <div><button id="mute">${muted ? "Без звука" : "Звук вкл."}</button><select id="quality"><option>Низкое</option><option>Среднее</option><option>Высокое</option><option>Ультра</option><option>Авто</option></select><button id="help" aria-label="Управление" title="Управление">?</button></div>
 <div>${started && g.winner < 0 ? '<button id="resume">' + "Продолжить" + "</button>" : ""}<button class="gold" id="new">${started ? "Новый бой" : "Начать бой"}</button></div>
 <div id="saves">${started && g.winner < 0 ? '<button id="save">' + "Сохранить" + "</button>" : ""}<button hidden id="manual"></button><button hidden id="auto"></button></div>`;
@@ -177,7 +178,7 @@ function show() {
     resume();
   });
   for (let [id, i] of [
-    ["side", g.player],
+    ["side", g.armies[g.player]],
     ["mode", matchMode(g)],
     ["level", g.level],
     ["quality", quality],
@@ -193,6 +194,11 @@ function show() {
     lesson.hidden = !training;
     el("level").hidden = training;
     if (g.winner >= 0) return;
+    el("theatre").textContent =
+      "РУБЕЖ 1944 · " +
+      ((el("side") as HTMLSelectElement).selectedIndex === 2
+        ? "ЕВРОПА"
+        : "НОРМАНДИЯ");
     const lessons = {
       recovery:
         "Пополните неполный отряд и отремонтируйте танк у связанного склада. Пополнение стоит 19 резервов, ремонт — 12 топлива. До конца урока враг удерживает свой берег.",
@@ -208,7 +214,12 @@ function show() {
     el("brief").textContent = training
       ? lessons[lesson.value as Lesson]
       : mode.selectedIndex === 5
-        ? "Удерживайте переправы и склад. В бою участвуют M10 и Тигр I."
+        ? "Удерживайте переправы и склад. В бою участвуют " +
+          spec(
+            (el("side") as HTMLSelectElement).selectedIndex === 2 ? 2 : 0,
+            "destroyer",
+          ).name +
+          " и Тигр I."
         : mode.selectedIndex === 3
           ? "Уничтожьте все вражеские подразделения. Счётчик врага показывает видимые отряды. Знак «?» отмечает последнюю позицию на 9 секунд."
           : mode.selectedIndex === 2
@@ -398,7 +409,7 @@ function update() {
     nextMini = g.time + 0.1;
     miniBlocks = blocks;
   }
-  let names = ["США", "ГЕР"];
+  const names = g.armies.map((a) => (a === 1 ? "ГЕР" : armyNames[a]));
   if (g.annihilation)
     markup(
       el("score"),
@@ -592,7 +603,12 @@ function update() {
       own.some(
         (u) => u.vehicle?.kind === "carrier" && u.vehicle.passenger == null,
       ));
-  el("bomb").hidden = t?.house != null || (!t?.vehicle && !boarding);
+  el("bomb").hidden =
+    t?.house != null ||
+    (!t?.vehicle && !boarding) ||
+    (!!t?.vehicle &&
+      t.vehicle.kind !== "carrier" &&
+      automaticWeapon(armyOf(t), t.vehicle.kind));
   const labelAction = boarding
     ? t?.vehicle?.passenger != null
       ? "Высадить"
@@ -766,6 +782,8 @@ el("bomb").onclick = () => {
   targeting = false;
   const unit = g.squads[selected[0]];
   if (!unit || paused) return;
+  if (unit.vehicle?.kind === "scout" && automaticWeapon(armyOf(unit), "scout"))
+    return;
   if (!unit.vehicle || unit.vehicle.kind === "carrier") {
     aiming = reverse = false;
     const near = g
@@ -976,7 +994,7 @@ function tapTerrain(x: number, y: number) {
       if (
         dist(center(squad), center(s)) <
         (squad.vehicle
-          ? spec(squad.team, squad.vehicle.kind).range - 0.5
+          ? spec(armyOf(squad), squad.vehicle.kind).range - 0.5
           : s.vehicle
             ? 8
             : 16)
@@ -1648,7 +1666,10 @@ function frame(now: number) {
       ? "Укажите видимую точку · Стоп для отмены"
       : aiming
         ? "Ведите прицел · 3–" +
-          spec(g.player, g.squads[selected[0]]?.vehicle?.kind).range +
+          spec(
+            g.squads[selected[0]]?.army ?? g.armies[g.player],
+            g.squads[selected[0]]?.vehicle?.kind,
+          ).range +
           " м"
         : notice;
   }

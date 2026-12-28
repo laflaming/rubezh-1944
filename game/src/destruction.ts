@@ -1,7 +1,8 @@
+import { armyOf } from "./armies";
 import { cancelYield } from "./traffic";
 import { type Block, type Point, dist, pt, inside, height, water } from "./map";
 import type { Battle } from "./combat";
-import { spec } from "./weapons";
+import { spec, automaticWeapon } from "./weapons";
 import type { Squad } from "./units";
 export function stage(o: Block) {
   if (o.hp <= 0) return 0;
@@ -51,7 +52,7 @@ export function shotPlan(s: Squad, p: Point, blocks: Block[]) {
     m = s.men[0];
   if (
     !v ||
-    v.kind === "carrier" ||
+    automaticWeapon(armyOf(s), v.kind) ||
     !m.hp ||
     Math.max(Math.abs(p.x), Math.abs(p.z)) > 35
   )
@@ -62,7 +63,7 @@ export function shotPlan(s: Squad, p: Point, blocks: Block[]) {
     hit,
     distance,
     blocked: dist(hit, p) > 0.01,
-    valid: distance >= 3 && distance <= spec(s.team, v.kind).range,
+    valid: distance >= 3 && distance <= spec(armyOf(s), v.kind).range,
   };
 }
 export function bombard(s: Squad, p: Point, blocks: Block[]) {

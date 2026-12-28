@@ -1,4 +1,5 @@
 import { recoveryCourseStep } from "./recoveryCourse";
+import { specialAllowed } from "./armies";
 import { supplyCourseStep } from "./supplyCourse";
 import { cancelYield } from "./traffic";
 import { pack, operatorOf } from "./support";
@@ -6,13 +7,7 @@ import { pack, operatorOf } from "./support";
 import type { Battle } from "./combat";
 import { type Point, pt, dist, slot, free } from "./map";
 import { type Squad, alive, center, recruit } from "./units";
-import {
-  reinforcement,
-  hullRadius,
-  charge,
-  type Chassis,
-  battery,
-} from "./weapons";
+import { hullRadius, charge, type Chassis, battery } from "./weapons";
 import { visible } from "./combat";
 import { tank } from "./armor";
 export const sectorNames = () => [
@@ -156,7 +151,7 @@ export function check(g: Battle, t: number, a: Action, s?: Squad) {
     a === "scout" ||
     a === "light"
   ) {
-    if ((a === "heavy" || a === "destroyer") && a !== reinforcement(t))
+    if ((a === "heavy" || a === "destroyer") && !specialAllowed(g.armies[t], a))
       return "Другая армия";
     if (state.queue) return "Штаб занят";
     if (population(g, t) + charge[a] > popCap) return "Лимит армии";
@@ -261,7 +256,7 @@ export function request(
       s.gunner = s.men.indexOf(operatorOf(s)!);
     }
     s.men[i] = {
-      ...recruit(t, p.x, p.z, s.id).men[i],
+      ...recruit(t, p.x, p.z, s.id, false, g.armies[t]).men[i],
       ...p,
       arrivedAt: g.time,
       cool: 1.5,
@@ -289,8 +284,8 @@ function produce(g: Battle, t: number) {
     const p = pt(x * sign, 30 * sign);
     const s =
       q.unit !== "infantry" && q.unit !== "mg"
-        ? tank(t, id, p.x, p.z, q.unit)
-        : recruit(t, p.x, p.z, id, q.unit === "mg");
+        ? tank(t, id, p.x, p.z, q.unit, g.armies[t])
+        : recruit(t, p.x, p.z, id, q.unit === "mg", g.armies[t]);
     if (
       !s.men.every((m) =>
         free(m, g.blocks, s.vehicle ? hullRadius(s.vehicle.kind) : 0.32),

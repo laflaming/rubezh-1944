@@ -1,3 +1,4 @@
+import { armyOf } from "./armies";
 import { defender, rememberFord } from "./fordMemory";
 import { relief } from "./relief";
 import { opening, openingGoal } from "./opening";
@@ -84,7 +85,7 @@ export function strategy(g: Battle, t: number) {
     const orderedSpecialist =
       armor &&
       (g.breakthrough || contacts.some((u) => u.vehicle)) &&
-      !request(g, t, reinforcement(t));
+      !request(g, t, reinforcement(g.armies[t]));
     if (!orderedSpecialist && (!armor || (request(g, t, "armor") && !saving))) {
       const support =
         g.level > 0 &&
@@ -229,7 +230,7 @@ export function strategy(g: Battle, t: number) {
             (damagedSystems(s) &&
               (!closest ||
                 dist(c, center(closest)) >
-                  spec(t, s.vehicle.kind).range + 2))) &&
+                  spec(armyOf(s), s.vehicle.kind).range + 2))) &&
           bank.fuel >= costs.repair.fuel
         : depleted) &&
       !supplied(map, t, c)
@@ -282,7 +283,7 @@ export function strategy(g: Battle, t: number) {
       if (threat) {
         const enemy = center(threat),
           d = dist(c, enemy),
-          stand = spec(t, "heavy").range - 5;
+          stand = spec(armyOf(s), "heavy").range - 5;
         if (d > stand + 0.5) {
           order(
             s,
@@ -308,8 +309,8 @@ export function strategy(g: Battle, t: number) {
       if (prey) {
         const enemy = center(prey),
           d = dist(c, enemy);
-        if (d > 0.1 && d < spec(t, "destroyer").range + 2) {
-          const stand = spec(t, "destroyer").range - 0.8;
+        if (d > 0.1 && d < spec(armyOf(s), "destroyer").range + 2) {
+          const stand = spec(armyOf(s), "destroyer").range - 0.8;
           if (d < stand - 1.1) {
             go(
               pt(

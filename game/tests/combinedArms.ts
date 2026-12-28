@@ -8,7 +8,10 @@ import { snapshot, restore } from "../src/save";
 // Automated opponents exercise the same economy, damage, repairs and artillery
 // as a normal battle. Simulation time is independent of graphics and wall time.
 for (const seed of [19440606, 19441011, 19441012]) {
-  const g = new Battle(village(), 0, 2, Math.random, true, true);
+  const g = new Battle(village(), 0, 2, Math.random, true, true, false, [
+    process.argv.includes("--soviet") ? 2 : 0,
+    1,
+  ]);
   g.seed = seed;
   g.next = Infinity;
   const view = {
@@ -50,6 +53,7 @@ for (const seed of [19440606, 19441011, 19441012]) {
   console.log(
     JSON.stringify({
       seed,
+      armies: g.armies,
       simulatedSeconds: g.time,
       winner: g.winner,
       compared,

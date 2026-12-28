@@ -1,4 +1,5 @@
 import { traffic, cancelYield, type YieldState } from "./traffic";
+import { armyOf, type Army } from "./armies";
 import { canCrush, vehicleObstacles, vehiclePath } from "./mobility";
 import { exposure, muzzleHeight, shotOrigin } from "./posture";
 import { avoidFriendlyFire } from "./tactics";
@@ -11,6 +12,7 @@ import {
   spec,
   ordnance,
   type Chassis,
+  automaticWeapon,
 } from "./weapons";
 import { type Squad, type Man, recruit, alive, center, order } from "./units";
 import { cover, type Battle } from "./combat";
@@ -40,8 +42,9 @@ export function tank(
   x: number,
   z: number,
   kind: Chassis = "armor",
+  army: Army = team as Army,
 ) {
-  const s = recruit(team, x, z, id);
+  const s = recruit(team, x, z, id, false, army);
   s.men = [{ ...s.men[0], x, z }];
   s.vehicle = {
     kind,
@@ -79,7 +82,7 @@ export function faceHull(s: Squad, point: Point) {
 export function drive(s: Squad, blocks: Block[], squads: Squad[], dt: number) {
   const v = s.vehicle!,
     m = s.men[0],
-    cfg = spec(s.team, v.kind);
+    cfg = spec(armyOf(s), v.kind);
   v.recoil = Math.max(0, v.recoil - dt * 1.6);
   m.hit = Math.max(0, m.hit - dt);
   m.cool -= dt;
@@ -119,6 +122,9 @@ export function drive(s: Squad, blocks: Block[], squads: Squad[], dt: number) {
         Math.min(limit, Math.sqrt(8 * brakingDistance(m))) *
         (v.reverse ? -1 : 1);
   }
+  if (armyOf(s) === 2 && v.kind === "destroyer")
+    v.turret =
+      m.angle + Math.max(-0.14, Math.min(0.14, wrap(v.turret - m.angle)));
   v.speed = approach(
     v.speed,
     speed,
@@ -191,7 +197,7 @@ export function penetrate(
 ) {
   const m = target.men[0],
     v = target.vehicle!;
-  const armor = spec(target.team, v.kind).armor[armorSide(m, source)];
+  const armor = spec(armyOf(target), v.kind).armor[armorSide(m, source)];
   if (
     power * (penetrationSpread.min + random() * penetrationSpread.width) <
     armor
@@ -211,6 +217,7 @@ export function penetrate(
   return true;
 }
 export type Shell = {
+  army?: Army;
   kind?: Chassis | "barrage";
   from: Point;
   to: Point;
@@ -234,14 +241,16 @@ export function intercept(origin: Point, target: Man, reverse = false) {
 export function fire(g: Battle, s: Squad, dt: number) {
   const v = s.vehicle!,
     m = s.men[0],
-    cfg = spec(s.team, v.kind);
+    cfg = spec(armyOf(s), v.kind);
   if (v.repair) return;
+  const automatic = automaticWeapon(armyOf(s), v.kind),
+    casemate = armyOf(s) === 2 && v.kind === "destroyer";
   let victim: Man | undefined, unit: Squad | undefined;
   let best = Infinity,
     enemy: Point | undefined;
   for (const f of g.side(1 - s.team))
     for (const n of alive(f)) {
-      if (v.kind === "carrier" && f.vehicle) continue;
+      if (automatic && f.vehicle) continue;
       const d = dist(m, n),
         cost = d - (f.vehicle ? 18 : 0) - (f.id === s.target ? 40 : 0);
       if (d < cfg.range && cost < best && clear(m, n, g.blocks)) {
@@ -252,17 +261,31 @@ export function fire(g: Battle, s: Squad, dt: number) {
       }
     }
   if (v.aim) enemy = v.aim;
-  else if (victim && v.kind !== "carrier" && victim.walk > 0.1)
+  else if (victim && !automatic && victim.walk > 0.1)
     enemy = intercept(m, victim, (unit?.vehicle?.speed ?? 0) < 0);
   if (!enemy) return;
-  const delta = wrap(Math.atan2(enemy.x - m.x, enemy.z - m.z) - v.turret);
+  const desired = Math.atan2(enemy.x - m.x, enemy.z - m.z);
+  if (casemate) {
+    if (!m.route.length && (v.aim || s.target >= 0) && v.facing == null)
+      v.facing = desired;
+    v.turret =
+      m.angle + Math.max(-0.14, Math.min(0.14, wrap(v.turret - m.angle)));
+  }
+  const delta = wrap(desired - v.turret);
   v.turret = approach(
     v.turret,
     v.turret + delta,
     cfg.slew * dt * (v.gun ? 0.36 : 1),
   );
-  if (Math.abs(delta) > 0.07 || m.cool > 0) return;
-  if (v.kind === "carrier" && unit && victim) {
+  if (casemate)
+    v.turret =
+      m.angle + Math.max(-0.14, Math.min(0.14, wrap(v.turret - m.angle)));
+  if (
+    Math.abs(casemate ? wrap(desired - v.turret) : delta) > 0.07 ||
+    m.cool > 0
+  )
+    return;
+  if (automatic && unit && victim) {
     const protection = cover(victim, m, g.blocks);
     const hit =
       g.random() <
@@ -305,6 +328,7 @@ export function fire(g: Battle, s: Squad, dt: number) {
     kind: v.kind,
     duration: flightTime(dist(m, to)),
     team: s.team,
+    army: armyOf(s),
   });
   g.shots.push({ from: pt(m.x, m.z), to, hit: false, age: 0, kind: "cannon" });
 }
@@ -312,7 +336,10 @@ export function resolve(g: Battle, shell: Shell) {
   const { from, to, team } = shell,
     indirect = shell.kind === "barrage",
     payload = ordnance[shell.kind ?? "armor"],
-    cfg = spec(team, shell.kind === "barrage" ? undefined : shell.kind);
+    cfg = spec(
+      shell.army ?? g.armies[team],
+      shell.kind === "barrage" ? undefined : shell.kind,
+    );
   let bounce = false;
   for (let s of g.squads)
     for (let m of alive(s)) {

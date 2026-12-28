@@ -1,4 +1,5 @@
 import type { Battle } from "./combat";
+import { armyNames } from "./armies";
 
 export function debrief(g: Battle) {
   if (g.winner < 0) return "";
@@ -31,9 +32,9 @@ export function debrief(g: Battle) {
     '<section id="debrief"><table><thead><tr><th>' +
     "Итоги боя" +
     "</th><td>" +
-    "США" +
+    armyNames[g.armies[0]] +
     "</td><td>" +
-    "ГЕР" +
+    (g.armies[1] === 1 ? "ГЕР" : armyNames[g.armies[1]]) +
     "</td></tr></thead><tbody>" +
     (!g.annihilation ? row("Очки", g.score.map(Math.ceil)) : "") +
     (g.supply

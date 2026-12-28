@@ -1,4 +1,5 @@
 import { cancelYield } from "./traffic";
+import type { Army } from "./armies";
 import { vehiclePath } from "./mobility";
 import { pack } from "./support";
 import { resetBounds, rotateTeams } from "./cohesion";
@@ -16,16 +17,18 @@ import {
   type Reservation,
   occupied,
 } from "./map";
-import { hullRadius } from "./weapons";
+import { hullRadius, rifles } from "./weapons";
 export function recruit(
   team: number,
   x: number,
   z: number,
   id: number,
   mg = false,
+  army: Army = team as Army,
 ) {
   return {
     team,
+    army,
     carrier: undefined as number | undefined,
     boarding: undefined as number | undefined,
     deadline: 0,
@@ -77,7 +80,7 @@ export function recruit(
       route: [] as Point[],
       detour: undefined as Point | undefined,
       cool: i * 0.17,
-      ammo: team ? 5 : 8,
+      ammo: rifles[army].mag,
       hit: 0,
       reload: 0,
       kick: 0,

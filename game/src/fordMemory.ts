@@ -1,3 +1,4 @@
+import { armyOf } from "./armies";
 import { visible, type Battle } from "./combat";
 import { clear, dist, pt, type Point } from "./map";
 import { center, type Squad } from "./units";
@@ -9,7 +10,7 @@ export function defender(g: Battle, ford: Point, contacts: Squad[]) {
   return contacts.find(
     (u) =>
       u.vehicle &&
-      dist(center(u), ford) < spec(u.team, u.vehicle.kind).range &&
+      dist(center(u), ford) < spec(armyOf(u), u.vehicle.kind).range &&
       clear(center(u), ford, g.blocks),
   );
 }

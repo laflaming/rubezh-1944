@@ -23,12 +23,17 @@ function copyData<T>(value: T): T {
 }
 export function snapshot(g: Battle, view: ViewState) {
   const { random, ...state } = g;
-  return copyData({ schema: 1, state, view, at: Date.now() });
+  return copyData({
+    schema: g.armies.includes(2) ? 2 : 1,
+    state,
+    view,
+    at: Date.now(),
+  });
 }
 export type Save = ReturnType<typeof snapshot>;
 export function restore(data: Save) {
   if (
-    data.schema !== 1 ||
+    (data.schema !== 1 && data.schema !== 2) ||
     !Array.isArray(data.state?.squads) ||
     !data.state.blocks?.length ||
     data.view.fog.length !== 96 * 96 ||
@@ -39,6 +44,7 @@ export function restore(data: Save) {
   const g = new Battle(state.blocks);
   Object.assign(g, state);
   for (const s of g.squads) {
+    s.army ??= g.armies[s.team];
     s.axis ??= s.men[s.gunner]?.angle ?? (s.team ? 0 : Math.PI);
     s.morale ??= 1;
     s.regroupUntil ??= 0;

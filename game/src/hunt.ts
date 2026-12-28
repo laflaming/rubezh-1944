@@ -1,7 +1,8 @@
+import { armyOf } from "./armies";
 import type { Battle } from "./combat";
 import { center, alive, order } from "./units";
 import { pt, dist, clear } from "./map";
-import { vehicles, rifles } from "./weapons";
+import { spec, rifles } from "./weapons";
 
 export function hunt(g: Battle, team: number) {
   const contacts = g.contacts(team),
@@ -29,11 +30,11 @@ export function hunt(g: Battle, team: number) {
     ];
     if (
       g.level > 0 &&
-      vehicles[team].penetration < vehicles[1 - team].penetration &&
+      spec(g.armies[team]).penetration < spec(g.armies[1 - team]).penetration &&
       g.time < 40 &&
       s.vehicle &&
       pos.z * sign > -8 &&
-      (!foe || dist(pos, center(foe)) > vehicles[team].range)
+      (!foe || dist(pos, center(foe)) > spec(armyOf(s), s.vehicle?.kind).range)
     ) {
       const ford = pt(23 * sign, sign * (Math.abs(pos.x) < 19 ? 6 : -10));
       if (dist(s.goal, ford) > 1 || !alive(s)[0].route.length)
@@ -44,10 +45,10 @@ export function hunt(g: Battle, team: number) {
       s.target = foe.id;
       const enemy = center(foe),
         reach = s.vehicle
-          ? vehicles[team].range
+          ? spec(armyOf(s), s.vehicle?.kind).range
           : foe.vehicle
             ? 9
-            : rifles[team].range;
+            : rifles[armyOf(s)].range;
       const gap = dist(pos, enemy);
       // Only the leading survivor carries the anti-armour weapon.
       const shooters =

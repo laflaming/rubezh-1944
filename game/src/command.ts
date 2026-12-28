@@ -1,4 +1,6 @@
 import { markup } from "./markup";
+import { specialAllowed } from "./armies";
+import { spec } from "./weapons";
 
 import { siteMarker, warningBadges } from "./markers";
 import * as T from "three";
@@ -20,9 +22,10 @@ import { adjust, focus, scene } from "./view";
 import { ring } from "./fx";
 const el = (id: string) => document.getElementById(id)!;
 function names(): Record<Action, string> {
+  const army = game?.armies[game.player] ?? 0;
   return {
-    heavy: "Тяжёлый Тигр I",
-    destroyer: "ПТ-САУ M10",
+    heavy: "Тяжёлый " + spec(army, "heavy").name,
+    destroyer: "ПТ-САУ " + spec(army, "destroyer").name,
     carrier: "БТР",
     scout: "Бронеавтомобиль",
     light: "Лёгкий танк",
@@ -51,6 +54,22 @@ const actions: Action[] = [
   "drill",
   "rally",
 ];
+function orderLabel(a: Action) {
+  const c = costs[a];
+  return (
+    names()[a] +
+    "<span>" +
+    [
+      c.men ? c.men + " рез." : "",
+      c.ammo ? c.ammo + " боеп." : "",
+      c.fuel ? c.fuel + " топл." : "",
+      c.time ? c.time + " с" : "",
+    ]
+      .filter(Boolean)
+      .join(" · ") +
+    "</span>"
+  );
+}
 const colors = [0x79d2ff, 0xfb8065, 0xf7d18a, 0x999988];
 const discs = Array.from({ length: 7 }, (_, i) => {
   const r = i >= 5 ? 5.95 : 4.4;
@@ -106,20 +125,7 @@ export function setupCommand(targetBattery: () => void) {
     const b = document.createElement("button");
     const c = costs[a];
     b.id = "buy-" + a;
-    markup(
-      b,
-      names()[a] +
-        "<span>" +
-        [
-          c.men ? c.men + " рез." : "",
-          c.ammo ? c.ammo + " боеп." : "",
-          c.fuel ? c.fuel + " топл." : "",
-          c.time ? c.time + " с" : "",
-        ]
-          .filter(Boolean)
-          .join(" · ") +
-        "</span>",
-    );
+    markup(b, orderLabel(a));
     b.onclick = () => {
       const s = chosen.length === 1 ? game.squads[chosen[0]] : undefined;
       if (a === "barrage") {
@@ -165,8 +171,12 @@ export function command(
   if (paused || !s || lastGame !== g) el("hq").hidden = true;
   if (lastGame !== g) {
     lastGame = g;
-    el("buy-heavy").hidden = g.player !== 1;
-    el("buy-destroyer").hidden = g.player !== 0;
+    el("buy-heavy").hidden = !specialAllowed(g.armies[g.player], "heavy");
+    el("buy-destroyer").hidden = !specialAllowed(
+      g.armies[g.player],
+      "destroyer",
+    );
+    for (const a of actions) markup(el("buy-" + a), orderLabel(a));
     el("why").textContent =
       "Удерживайте склад и переправы. Серый сектор отрезан.";
     discs.forEach((d, i) => {

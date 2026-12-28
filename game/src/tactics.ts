@@ -1,3 +1,4 @@
+import { armyOf } from "./armies";
 import { rememberFord } from "./fordMemory";
 import { armorSide } from "./armor";
 import { resetBounds } from "./cohesion";
@@ -34,7 +35,7 @@ export function position(g: Battle, s: Squad, enemy: Point, objective: Point) {
     if (
       !free(point, g.blocks) ||
       !clear(point, enemy, g.blocks) ||
-      dist(point, enemy) > rifles[s.team].range - 1 ||
+      dist(point, enemy) > rifles[armyOf(s)].range - 1 ||
       cover(point, enemy, g.blocks) < 0.35
     )
       continue;
@@ -113,7 +114,7 @@ export function guardFord(g: Battle, s: Squad, contacts: Squad[], ford: Point) {
   const threats = contacts.filter((f) => {
     if (!f.vehicle) return false;
     const enemy = f.men[0],
-      range = spec(f.team, f.vehicle.kind).range;
+      range = spec(armyOf(f), f.vehicle.kind).range;
     return (
       (dist(enemy, ford) < range && clear(enemy, ford, g.blocks)) ||
       men.some((m) => dist(m, enemy) < range && clear(m, enemy, g.blocks))
@@ -122,7 +123,7 @@ export function guardFord(g: Battle, s: Squad, contacts: Squad[], ford: Point) {
   if (!threats.length) return false;
   const vulnerable = threats.filter(
     (f) =>
-      spec(f.team, f.vehicle!.kind).armor[armorSide(f.men[0], leader)] <
+      spec(armyOf(f), f.vehicle!.kind).armor[armorSide(f.men[0], leader)] <
       rocketPower * (penetrationSpread.min + penetrationSpread.width),
   );
   const close = vulnerable.find(
@@ -164,7 +165,7 @@ export function guardFord(g: Battle, s: Squad, contacts: Squad[], ford: Point) {
             d +
             (!clear(m, p, g.blocks)
               ? 30
-              : d > spec(f.team, f.vehicle!.kind).range
+              : d > spec(armyOf(f), f.vehicle!.kind).range
                 ? 12
                 : 0)
           );
