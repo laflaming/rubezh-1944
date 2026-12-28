@@ -1,4 +1,5 @@
 import { terrainTiles } from "./terrainTiles";
+import { geometryBounds, centeredSphere } from "./instanceBounds";
 import { worldOf, type World, type WorldId } from "./worlds";
 import { roadDistance, layoutKey } from "./maps";
 import { sceneryCache } from "./scenery";
@@ -35,14 +36,10 @@ const transform = new T.Object3D();
 const cached = sceneryCache((b) => {
   current = batch();
   buildBlock(b);
-  const bounds = new T.Box3(),
-    temp = new T.Box3();
-  for (const [geometry, pieces] of current.parts) {
-    if (!geometry.boundingBox) geometry.computeBoundingBox();
-    for (const piece of pieces)
-      bounds.union(temp.copy(geometry.boundingBox!).applyMatrix4(piece.matrix));
-  }
-  return { ...current, bounds };
+  const byGeometry = geometryBounds(current.parts),
+    bounds = new T.Box3();
+  for (const box of byGeometry.values()) bounds.union(box);
+  return { ...current, bounds, byGeometry };
 }, 1024);
 const meshes = new Map<string, T.InstancedMesh>();
 const grass = new T.OctahedronGeometry(0.55);
@@ -369,6 +366,7 @@ export function rebuild(blocks: Block[]) {
   bake(blocks);
   const chunks = new Map<string, ReturnType<typeof batch>>();
   const chunkBounds = new Map<string, T.Box3>();
+  const chunkGeometryBounds = new Map<string, Map<T.BufferGeometry, T.Box3>>();
   for (let i = 0; i < next.length; i++) {
     const b = blocks[i],
       key = `${Math.floor(b.x / 32)}/${Math.floor(b.z / 32)}`;
@@ -377,9 +375,13 @@ export function rebuild(blocks: Block[]) {
       chunk = batch();
       chunks.set(key, chunk);
       chunkBounds.set(key, new T.Box3());
+      chunkGeometryBounds.set(key, new Map());
     }
     chunkBounds.get(key)!.union(next[i].bounds);
     for (const [geometry, parts] of next[i].parts) {
+      const boxes = chunkGeometryBounds.get(key)!;
+      if (!boxes.has(geometry)) boxes.set(geometry, new T.Box3());
+      boxes.get(geometry)!.union(next[i].byGeometry.get(geometry)!);
       if (!chunk.parts.has(geometry)) chunk.parts.set(geometry, []);
       const dest = chunk.parts.get(geometry)!;
       for (const portion of next[i].groups.get(geometry)!)
@@ -433,6 +435,11 @@ export function rebuild(blocks: Block[]) {
       m.boundingSphere = chunkBounds
         .get(cell)!
         .getBoundingSphere(new T.Sphere());
+      centeredSphere(
+        chunkGeometryBounds.get(cell)!.get(geometry)!,
+        m.boundingSphere.center,
+        m.boundingSphere,
+      );
       const portions = groups.get(geometry);
       if (portions?.length) {
         const ray = new T.Ray(),

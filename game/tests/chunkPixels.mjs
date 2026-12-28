@@ -39,15 +39,23 @@ try {
     v.landscape.fog = null;
     for (const id of ["crossing", "farmland", "railway"]) {
       v.configureWorld(worlds[id]);
-      t.terrain(createMap(id));
+      const blocks = createMap(id);
+      t.terrain(blocks);
       v.fogMap.image.data.fill(255);
       v.fogMap.needsUpdate = true;
-      const extent = worlds[id].extent;
-      for (const [x, z, zoom] of [
+      const extent = worlds[id].extent,
+        house = blocks.find((b) => b.kind === "house");
+      for (const [x, z, zoom, ruin] of [
         [0, 0, 24],
         [-extent * 0.7, extent * 0.6, 46],
         [extent * 0.85, -extent * 0.75, 80],
+        [house.x, house.z, 18],
+        [house.x, house.z, 18, true],
       ]) {
+        if (ruin) {
+          house.hp = 0;
+          v.invalidate(t.rebuild(blocks));
+        }
         v.focus.set(x, 0, z);
         v.adjust(0.4 - v.yaw, zoom / v.zoom);
         v.settleCamera();
@@ -88,6 +96,7 @@ try {
           x,
           z,
           zoom,
+          ruin: !!ruin,
           changed,
           maxDelta,
           calls,

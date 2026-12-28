@@ -105,7 +105,9 @@ try {
     await p.tap("#manual");
     await p.tap("#openHQ");
     assert.equal(await p.locator("#jumps button").count(), 10);
-    await p.screenshot({ path: `reports/capture76-${id}-${Number(wk)}.png` });
+    await p.screenshot({
+      path: `${process.env.REPORT_PREFIX ?? "reports/capture"}-${id}-${Number(wk)}.png`,
+    });
     await p.tap("#closeHQ");
     await p.tap("#pause");
     rows.push({
