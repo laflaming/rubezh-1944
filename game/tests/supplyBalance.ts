@@ -1,14 +1,24 @@
 import assert from "node:assert/strict";
 import { Battle } from "../src/combat";
 import { village } from "../src/map";
+import { createMap } from "../src/maps";
+import { worlds, type WorldId } from "../src/worlds";
+import type { Army } from "../src/armies";
 import { strategy } from "../src/strategy";
 import { population, popCap } from "../src/supply";
 import { vehicles } from "../src/weapons";
 
 // Diagnostic control only. Normal runs use the unmodified game configuration.
 const equalMedium = process.argv.includes("--equal-medium");
+const worldId = (process.argv.find((a) => a.startsWith("--world="))?.slice(8) ??
+  "crossing") as WorldId;
+assert(worlds[worldId], "Неизвестная карта");
+const alliedArmy: Army = process.argv.includes("--soviet") ? 2 : 0;
 if (equalMedium)
-  Object.assign(vehicles[1], { ...vehicles[0], name: vehicles[1].name });
+  Object.assign(vehicles[1], {
+    ...vehicles[alliedArmy],
+    name: vehicles[1].name,
+  });
 const rows: {
   seed: number;
   level: number;
@@ -24,11 +34,24 @@ for (const level of [1, 2])
     for (const first of [0, 1])
       for (let i = 1; i <= 12; i++) {
         const seed = 19440606 + i * 48271,
-          g = new Battle(village(), player, level, Math.random, true, true),
+          g: Battle = new Battle(
+            worldId === "crossing" ? village() : createMap(worldId),
+            player,
+            level,
+            Math.random,
+            true,
+            true,
+            false,
+            [alliedArmy, 1],
+          ),
           interval = level === 1 ? 50 : 25;
         g.seed = seed;
         g.next = Infinity;
-        for (let tick = 0; tick < 4800 && g.winner < 0; tick++) {
+        for (
+          let tick = 0;
+          tick < (worldId === "crossing" ? 4800 : 12000) && g.winner < 0;
+          tick++
+        ) {
           if (tick % interval === 0) {
             strategy(g, first);
             strategy(g, 1 - first);
@@ -47,7 +70,15 @@ for (const level of [1, 2])
           population: [population(g, 0), population(g, 1)],
         };
         rows.push(row);
-        console.log(JSON.stringify({ kind: "match", equalMedium, ...row }));
+        console.log(
+          JSON.stringify({
+            kind: "match",
+            worldId,
+            alliedArmy,
+            equalMedium,
+            ...row,
+          }),
+        );
       }
 for (const level of [1, 2])
   for (const first of [0, 1]) {
@@ -56,10 +87,12 @@ for (const level of [1, 2])
       JSON.stringify({
         kind: "summary",
         equalMedium,
+        worldId,
+        alliedArmy,
         level,
         first,
         n: subset.length,
-        usa: subset.filter((r) => r.winner === 0).length,
+        allies: subset.filter((r) => r.winner === 0).length,
         germany: subset.filter((r) => r.winner === 1).length,
         draws: subset.filter((r) => r.winner === 2).length,
         unfinished: subset.filter((r) => r.winner < 0).length,
@@ -78,5 +111,17 @@ for (const row of rows.filter((r) => r.player === 0)) {
   )!;
   const { player: a, ...left } = row,
     { player: b, ...right } = pair;
+  assert.deepEqual(left, right);
+}
+for (const row of rows.filter((r) => r.first === 0)) {
+  const pair = rows.find(
+    (r) =>
+      r.first === 1 &&
+      r.seed === row.seed &&
+      r.level === row.level &&
+      r.player === row.player,
+  )!;
+  const { first: a, ...left } = row,
+    { first: b, ...right } = pair;
   assert.deepEqual(left, right);
 }

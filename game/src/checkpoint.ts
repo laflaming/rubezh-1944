@@ -1,4 +1,5 @@
 import { armyNames } from "./armies";
+import { worlds } from "./worlds";
 import type { Report } from "./recon";
 
 import { readMatch, storeMatch, snapshot, restore, type Save } from "./save";
@@ -55,7 +56,7 @@ export function slots(
       .then((data) => {
         if (!data || version !== token) return;
         b.hidden = false;
-        b.textContent =
+        const label =
           (slot === "auto" ? "Авто" : "Загрузить") +
           " · " +
           (data.state.player === 1
@@ -66,11 +67,22 @@ export function slots(
           " " +
           Math.floor(data.state.time) +
           " с";
+        const mapName =
+          worlds[data.state.worldId ?? "crossing"]?.name ?? "Неизвестная карта";
+        const summary = document.createElement("span"),
+          map = document.createElement("span");
+        summary.className = "saveSummary";
+        summary.textContent = label;
+        map.className = "saveWorld";
+        map.textContent = mapName;
+        b.replaceChildren(summary, map);
+        b.title = b.ariaLabel = label + " · " + mapName;
         b.onclick = () => {
           try {
             load(restore(data), data.view);
           } catch {
             b.textContent = "Ошибка чтения";
+            b.title = b.ariaLabel = "Ошибка чтения сохранения";
           }
         };
       })
