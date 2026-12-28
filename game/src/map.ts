@@ -206,15 +206,23 @@ export function slot(
   }
   return dest;
 }
-export function path(a: Point, b: Point, blocks: Block[], r = 0.32) {
+export function path(
+  a: Point,
+  b: Point,
+  blocks: Block[],
+  r = 0.32,
+  maxCost = Infinity,
+) {
   const key = (p: Point) => p.z * 1024 + p.x;
   const start = slot(a, blocks, [], r);
+  const entryCost = maxCost === Infinity ? 0 : dist(a, start);
+  if (entryCost > maxCost) return [];
   b = slot(b, blocks, [], r);
   const open = new MinHeap<{ p: Point; g: number; f: number }>(),
     prev = new Map<number, Point>(),
-    cost = new Map([[key(start), 0]]);
+    cost = new Map([[key(start), entryCost]]);
   let best = start;
-  open.push({ p: start, g: 0, f: 0 });
+  open.push({ p: start, g: entryCost, f: entryCost });
   while (open.length) {
     const { p, g } = open.pop();
     if (g > cost.get(key(p))!) continue;
@@ -228,7 +236,11 @@ export function path(a: Point, b: Point, blocks: Block[], r = 0.32) {
       for (let z = -1; z <= 1; z++) {
         const q = pt(p.x + x, p.z + z),
           v = g + Math.hypot(x, z);
-        if ((cost.get(key(q)) ?? Infinity) <= v || !free(q, blocks, r))
+        if (
+          (maxCost !== Infinity && v + dist(q, b) > maxCost) ||
+          (cost.get(key(q)) ?? Infinity) <= v ||
+          !free(q, blocks, r)
+        )
           continue;
         if (
           x * z &&

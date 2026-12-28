@@ -37,6 +37,7 @@ export function vehiclePath(
   blocks: Block[],
   kind: Chassis | undefined,
   radius: number,
+  maxCost = Infinity,
 ) {
-  return path(from, to, vehicleObstacles(blocks, kind), radius);
+  return path(from, to, vehicleObstacles(blocks, kind), radius, maxCost);
 }

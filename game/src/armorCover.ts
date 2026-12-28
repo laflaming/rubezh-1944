@@ -113,10 +113,10 @@ export function armorCover(
         travel = dist(m, q);
       if (
         travel < 2 ||
-        travel > 18 ||
+        travel > 22 ||
         dist(q, enemy.men[0]) < 8 ||
         exposed(q) ||
-        !safe(q)
+        !endpoint(q)
       )
         continue;
       if (
@@ -134,9 +134,17 @@ export function armorCover(
     }
   }
   candidates.sort((a, b) => a.cost - b.cost);
-  let duration = 0;
+  let duration = 0,
+    selectedReverse = false;
   const chosen = candidates.slice(0, 3).find((c) => {
-    const route = vehiclePath(m, c.point, g.blocks, v.kind, hullRadius(v.kind));
+    const route = vehiclePath(
+      m,
+      c.point,
+      g.blocks,
+      v.kind,
+      hullRadius(v.kind),
+      24,
+    );
     if (!route.length || dist(route.at(-1)!, c.point) > 0.1) return false;
     let length = 0,
       turns = 0,
@@ -144,7 +152,7 @@ export function armorCover(
       heading = m.angle,
       previous: Point = m;
     const reverse =
-      Math.cos(Math.atan2(c.point.x - m.x, c.point.z - m.z) - m.angle) < -0.5;
+      Math.cos(Math.atan2(route[0].x - m.x, route[0].z - m.z) - m.angle) < -0.5;
     for (const p of route) {
       const desired =
           Math.atan2(p.x - previous.x, p.z - previous.z) +
@@ -171,14 +179,12 @@ export function armorCover(
       8,
       4 + length / (cfg.speed * (reverse ? 0.53 : 1)) + turnTime + turns * 0.6,
     );
+    selectedReverse = reverse;
     return length <= 24 && duration <= 22;
   });
   if (!chosen) return false;
-  const reverse =
-    Math.cos(Math.atan2(chosen.point.x - m.x, chosen.point.z - m.z) - m.angle) <
-    -0.5;
   order(s, chosen.point, g.blocks);
-  v.reverse = reverse;
+  v.reverse = selectedReverse;
   v.coverMove = {
     point: { ...s.goal },
     block: chosen.block,

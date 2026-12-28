@@ -53,9 +53,37 @@ try {
   await p.reload();
   await p.tap("#manual");
   await p.locator(".tag.enemy").filter({ hasText: "Т-34-76" }).waitFor();
-  await p.screenshot({ path: `reports/armorCover73-start-${Number(wk)}.png` });
-  await p.waitForFunction(() => window.frameCosts.at(-1)?.[5] >= 13.4);
-  await p.screenshot({ path: `reports/armorCover73-hidden-${Number(wk)}.png` });
+  await p.screenshot({ path: `reports/armorCover74-start-${Number(wk)}.png` });
+  await p.waitForFunction(() => window.frameCosts.at(-1)?.[5] >= 1.2);
+  await p.tap("#pause");
+  await p.tap("#save");
+  await p.waitForFunction(
+    () => document.querySelector("#save")?.textContent === "Сохранено",
+  );
+  const initial = await p.evaluate(
+    () =>
+      new Promise((resolve, reject) => {
+        const r = indexedDB.open("pereprava", 1);
+        r.onsuccess = () => {
+          const db = r.result,
+            q = db.transaction("matches").objectStore("matches").get("manual");
+          q.onsuccess = () => {
+            db.close();
+            resolve(q.result.state.squads[4].vehicle.coverMove);
+          };
+          q.onerror = () => reject(q.error);
+        };
+        r.onerror = () => reject(r.error);
+      }),
+  );
+  assert(initial);
+  await p.tap("#resume");
+  await p.waitForFunction((t) => {
+    const rows = window.frameCosts;
+    if (rows.length > 800) rows.splice(0, 400);
+    return rows.at(-1)?.[5] >= t;
+  }, initial.until - 1.5);
+  await p.screenshot({ path: `reports/armorCover74-hidden-${Number(wk)}.png` });
   assert.equal(await p.locator(".tag.enemy").count(), 0);
   const profile = await p.evaluate(() => {
     const rows = window.frameCosts;
@@ -95,7 +123,12 @@ try {
   assert(saved.state.time < plan.until);
   assert.equal(m.route.length, 0);
   assert(Math.hypot(m.x - plan.point.x, m.z - plan.point.z) < 0.2);
-  assert(m.x > 8 && m.z > 24);
+  assert(
+    Math.hypot(
+      m.x - fixture.state.squads[4].men[0].x,
+      m.z - fixture.state.squads[4].men[0].z,
+    ) > 2,
+  );
   assert.equal(s.target, -1);
   await p.reload();
   await p.tap("#manual");

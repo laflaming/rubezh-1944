@@ -36,9 +36,9 @@ test("a weak medium reaches a real house shadow with its full hull", () => {
   assert(engageArmor(g, s, [f]));
   const plan = s.vehicle!.coverMove!;
   assert(plan);
-  assert(dist(s.men[0], plan.point) <= 18);
+  assert(dist(s.men[0], plan.point) <= 22);
   assert(s.vehicle!.reverse);
-  for (let i = 0; i < 280; i++) {
+  for (let i = 0; g.time < plan.until - 1 && i < 440; i++) {
     if (i % 25 === 0) engageArmor(g, s, g.contacts(0));
     g.step();
   }
