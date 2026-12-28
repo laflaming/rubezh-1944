@@ -5,7 +5,7 @@ const browserStore = () => localStorage;
 export function readPreferences(
   store: () => Store = browserStore,
 ): Preferences {
-  const preferences: Preferences = { quality: 4, muted: false };
+  const preferences: Preferences = { quality: 1, muted: false };
   try {
     const value = JSON.parse(store().getItem(preferencesKey) ?? "null");
     if (value && typeof value === "object" && !Array.isArray(value)) {
@@ -14,7 +14,7 @@ export function readPreferences(
         value.quality >= 0 &&
         value.quality <= 4
       )
-        preferences.quality = value.quality;
+        preferences.quality = value.quality === 4 ? 1 : value.quality;
       if (typeof value.muted === "boolean") preferences.muted = value.muted;
     }
   } catch {}

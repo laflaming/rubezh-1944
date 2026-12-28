@@ -23,12 +23,14 @@ const setup = async (denied = false) => {
   p.setDefaultTimeout(40000);
   await p.addInitScript((denied) => {
     window.audioStarts = 0;
+    window.audioResumes = 0;
     const NativeAudio = window.AudioContext;
     window.AudioContext = class extends NativeAudio {
       constructor(...args) {
         super(...args);
         window.audioStarts++;
       }
+      resume() { window.audioResumes++; return super.resume(); }
     };
     if (denied)
       Object.defineProperty(window, "localStorage", {
@@ -44,7 +46,7 @@ const setup = async (denied = false) => {
 const quality = (p) => p.locator("#quality").evaluate((e) => e.selectedIndex);
 try {
   const p = await setup();
-  assert.equal(await quality(p), 4);
+  assert.equal(await quality(p), 1);
   await p.selectOption("#quality", { index: 0 });
   await p.tap("#mute");
   await p.reload();
@@ -84,11 +86,11 @@ try {
   assert.equal(await p.evaluate(() => window.audioStarts), 1);
   await p.tap("#pause");
   assert.equal(await quality(p), 3);
-  await p.selectOption("#quality", { index: 4 });
+  await p.selectOption("#quality", { index: 1 });
   await p.tap("#mute");
   await p.reload();
   await p.waitForSelector("#new");
-  assert.equal(await quality(p), 4);
+  assert.equal(await quality(p), 1);
   assert.equal(await p.innerText("#mute"), "Без звука");
   await p.screenshot({ path: `reports/preferences53-${Number(wk)}.png` });
   await p.evaluate(() =>
@@ -96,7 +98,7 @@ try {
   );
   await p.reload();
   await p.waitForSelector("#new");
-  assert.equal(await quality(p), 4);
+  assert.equal(await quality(p), 1);
   assert.equal(await p.innerText("#mute"), "Звук вкл.");
   await p.close();
   const denied = await setup(true);
@@ -107,10 +109,10 @@ try {
   await denied.tap("#new");
   await denied.tap("#pause");
   assert.equal(await quality(denied), 0);
-  assert.equal(await denied.evaluate(() => window.audioStarts), 0);
+  assert.equal(await denied.evaluate(() => window.audioResumes), 0);
   await denied.reload();
   await denied.waitForSelector("#new");
-  assert.equal(await quality(denied), 4);
+  assert.equal(await quality(denied), 1);
   assert.deepEqual(errors, []);
   console.log(
     b.browserType().name(),

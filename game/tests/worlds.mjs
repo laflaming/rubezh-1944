@@ -58,7 +58,12 @@ try {
         }),
     );
   let previews = 0;
-  for (const id of ["valley", "forest"]) {
+  const maps = process.argv.includes("--strategic")
+    ? ["farmland", "railway"]
+    : ["valley", "forest"];
+  const edge = { valley: 144, forest: 192, farmland: 240, railway: 288 },
+    fogSize = { valley: 192, forest: 256, farmland: 320, railway: 384 };
+  for (const id of maps) {
     await p.selectOption("#side", { index: 2 });
     await p.selectOption("#mapSelect", id);
     for (const mode of [0, 1, 2, 3, 5]) {
@@ -66,7 +71,7 @@ try {
       await ready();
       assert(
         (await p.locator("#brief").textContent()).includes(
-          id === "valley" ? "144 × 144" : "192 × 192",
+          `${edge[id]} × ${edge[id]}`,
         ),
       );
       previews++;
@@ -85,14 +90,14 @@ try {
         JSON.stringify({ id, width, height, rect }),
       );
       await p.screenshot({
-        path: `reports/world70-menu-${id}-${width}-${Number(wk)}.png`,
+        path: `reports/world76-menu-${id}-${width}-${Number(wk)}.png`,
       });
     }
     await p.setViewportSize({ width: 740, height: 360 });
     await p.tap("#new");
     await ready();
     await p.screenshot({
-      path: `reports/world70-home-${id}-${Number(wk)}.png`,
+      path: `reports/world76-home-${id}-${Number(wk)}.png`,
     });
     const profile = process.argv.includes("--no-profile")
       ? undefined
@@ -128,7 +133,7 @@ try {
     await p.touchscreen.tap(370, 170);
     await ready();
     await p.screenshot({
-      path: `reports/world70-outskirts-${id}-${Number(wk)}.png`,
+      path: `reports/world76-outskirts-${id}-${Number(wk)}.png`,
     });
     await p.tap("#pause");
     await p.tap("#save");
@@ -138,7 +143,7 @@ try {
     const saved = await read();
     assert.equal(saved.state.worldId, id);
     assert.deepEqual(saved.state.armies, [2, 1]);
-    assert.equal(saved.view.fog.length, (id === "valley" ? 192 : 256) ** 2);
+    assert.equal(saved.view.fog.length, fogSize[id] ** 2);
     assert(saved.view.x > 35 && saved.view.z > 35, JSON.stringify(saved.view));
     assert(
       saved.state.squads[0].goal.x > 35 || saved.state.squads[0].goal.z > 35,
@@ -166,7 +171,7 @@ try {
         );
       }
       await p.screenshot({
-        path: `reports/world70-pause-${id}-${width}-${Number(wk)}.png`,
+        path: `reports/world76-pause-${id}-${width}-${Number(wk)}.png`,
       });
     }
     await p.setViewportSize({ width: 740, height: 360 });

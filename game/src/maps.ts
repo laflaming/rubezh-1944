@@ -15,10 +15,32 @@ export function fieldWorks(id: WorldId): Block[] {
   const result: Block[] = [];
   for (const x of worlds[id].crossings)
     for (const sign of [-1, 1]) {
+      const shift = id === "railway" && x === 0 ? 20 : 0;
       result.push(
-        { x: x + sign * 10, z: sign * 7, w: 6, d: 6, hp: 300, kind: "house" },
-        { x: x + sign * 5, z: sign * 6, w: 4, d: 0.6, hp: 105, kind: "wall" },
-        { x: x + sign * 15, z: sign * 7, w: 0.6, d: 6, hp: 105, kind: "wall" },
+        {
+          x: x + sign * (10 + shift),
+          z: sign * 7,
+          w: 6,
+          d: 6,
+          hp: 300,
+          kind: "house",
+        },
+        {
+          x: x + sign * (5 + shift),
+          z: sign * 6,
+          w: 4,
+          d: 0.6,
+          hp: 105,
+          kind: "wall",
+        },
+        {
+          x: x + sign * (15 + shift),
+          z: sign * 7,
+          w: 0.6,
+          d: 6,
+          hp: 105,
+          kind: "wall",
+        },
       );
     }
   return result;
@@ -29,11 +51,18 @@ export function createMap(id: WorldId = "crossing") {
   if (id === "crossing") return bindWorld(village(), id);
   const w = worlds[id],
     blocks: Block[] = bindWorld([], id);
-  let seed = id === "valley" ? 19440714 : 19440623;
+  let seed = {
+    valley: 19440714,
+    forest: 19440623,
+    farmland: 19440814,
+    railway: 19440723,
+  }[id];
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const nearRoad = (x: number, z: number, r = 4.5) =>
     w.roads.some((s) => roadDistance(x, z, s) < r);
   const important = (x: number, z: number) =>
+    (id === "railway" && Math.abs(x) < 25 && Math.abs(z) < 94) ||
+    !!w.sectors?.some((n) => Math.hypot(n.x - x, n.z - z) < 9) ||
     (Math.abs(x) < 12 && Math.abs(z) > w.hub - 4 && Math.abs(z) < w.base + 2) ||
     Math.hypot(x, z - w.hub) < 8 ||
     Math.hypot(x, z + w.hub) < 8 ||
@@ -91,7 +120,7 @@ export function createMap(id: WorldId = "crossing") {
       blocks.splice(i, 1);
   }
   blocks.push(...works);
-  const trees = id === "valley" ? 190 : 330;
+  const trees = { valley: 190, forest: 330, farmland: 250, railway: 420 }[id];
   for (let n = 0, attempt = 0; n < trees && attempt < 8000; attempt++) {
     const x = Math.round((rand() * 2 - 1) * (w.bound - 3)),
       z = Math.round((rand() * 2 - 1) * (w.bound - 3));

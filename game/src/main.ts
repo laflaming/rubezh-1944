@@ -26,8 +26,7 @@ import { debrief } from "./debrief";
 import { rank, resetBounds } from "./cohesion";
 import { nearestHouse, occupy, leave } from "./garrison";
 import { pickup, drop } from "./transport";
-import { Adaptive, pixelRatio } from "./quality";
-const adaptive = new Adaptive();
+import { pixelRatio } from "./quality";
 let turning = -1;
 let targeting = false;
 let dirty = true,
@@ -152,8 +151,8 @@ function show() {
           ? " бойцов · Захватов " + g.supply.teams[g.player].captured
           : " из 10")
   }</p>${debrief(g)}
-<div id="setup"><select id="mode" aria-label="Режим"><option>Пехота и танки</option><option>Только пехота</option><option>Снабжение</option><option>Уничтожение</option><option>Обучение</option><option>Прорыв</option></select><select id="mapSelect" aria-label="Карта"><option value="crossing">Переправа</option><option value="valley">Речная долина</option><option value="forest">Лесной узел</option></select><select id="side" aria-label="Сторона"><option>США</option><option>Германия</option><option>СССР</option></select><select id="level" aria-label="Сложность"><option>Новичок</option><option>Тактик</option><option>Ветеран</option></select><select id="lesson" hidden aria-label="Тема обучения"><option value="infantry">Пехота</option><option value="armor">Танк</option><option value="supply">Снабжение</option><option value="transport">БТР</option><option value="recovery">Восстановление</option></select></div>
-<div><button id="mute">${muted ? "Без звука" : "Звук вкл."}</button><select id="quality"><option>Низкое</option><option>Среднее</option><option>Высокое</option><option>Ультра</option><option>Авто</option></select><button id="help" aria-label="Управление" title="Управление">?</button></div>
+<div id="setup"><select id="mode" aria-label="Режим"><option>Пехота и танки</option><option>Только пехота</option><option>Снабжение</option><option>Уничтожение</option><option>Обучение</option><option>Прорыв</option></select><select id="mapSelect" aria-label="Карта"><option value="crossing">Переправа</option><option value="valley">Речная долина</option><option value="forest">Лесной узел</option><option value="farmland">Поля и переправы</option><option value="railway">Железнодорожный район</option></select><select id="side" aria-label="Сторона"><option>США</option><option>Германия</option><option>СССР</option></select><select id="level" aria-label="Сложность"><option>Новичок</option><option>Тактик</option><option>Ветеран</option></select><select id="lesson" hidden aria-label="Тема обучения"><option value="infantry">Пехота</option><option value="armor">Танк</option><option value="supply">Снабжение</option><option value="transport">БТР</option><option value="recovery">Восстановление</option></select></div>
+<div><button id="mute">${muted ? "Без звука" : "Звук вкл."}</button><select id="quality"><option>Низкое</option><option>Среднее</option><option>Высокое</option><option>Ультра</option></select><button id="help" aria-label="Управление" title="Управление">?</button></div>
 <div>${started && g.winner < 0 ? '<button id="resume">' + "Продолжить" + "</button>" : ""}<button class="gold" id="new">${started ? "Новый бой" : "Начать бой"}</button></div>
 <div id="saves">${started && g.winner < 0 ? '<button id="save">' + "Сохранить" + "</button>" : ""}<button hidden id="manual"></button><button hidden id="auto"></button></div>`;
   el("help").onclick = showGuide;
@@ -246,13 +245,20 @@ function show() {
           "Займите круг у моста.",
           "Займите круг у центрального брода.",
         );
-      el("brief").textContent +=
-        mapSelect.value === "valley"
+      el("brief").textContent += worlds[mapSelect.value as WorldId].description
+        ? " " + worlds[mapSelect.value as WorldId].description
+        : mapSelect.value === "valley"
           ? " Большая карта 144 × 144 м: два моста, центральный брод и шесть деревень."
           : " Большая карта 192 × 192 м: три направления наступления, дорожные узлы и восемь деревень.";
       el("theatre").textContent =
         "РУБЕЖ 1944 · " + worlds[mapSelect.value as WorldId].name.toUpperCase();
-      if (mapSelect.value === "forest")
+      if (
+        worlds[mapSelect.value as WorldId].links &&
+        [2, 5].includes(mode.selectedIndex)
+      )
+        el("brief").textContent +=
+          " Захватывайте арсеналы и топливо, соединяйте точки со штабом. Три передовые позиции снимают очки противника; перерезанная цепь прекращает доход.";
+      if (!worlds[mapSelect.value as WorldId].river)
         el("brief").textContent = el("brief")
           .textContent!.replaceAll("переправы", "узлы дорог")
           .replaceAll("моста", "перекрёстка")
@@ -314,10 +320,9 @@ let viewportWidth = innerWidth,
 function scale() {
   viewportWidth = innerWidth;
   viewportHeight = innerHeight;
-  const level = quality === 4 ? adaptive.level : quality;
+  const level = quality;
   resize(pixelRatio(level, innerWidth, innerHeight, devicePixelRatio), level);
   dirty = true;
-  adaptive.reset();
 }
 function homeView(player: number) {
   focus.set(0, 0, (player ? -1 : 1) * (worldOf(blocks).hub - 4));
@@ -351,7 +356,6 @@ function previewMatch() {
 }
 function resume() {
   if (lost) return;
-  adaptive.reset();
   frames = 0;
   stamp = performance.now();
   last = performance.now();
@@ -1648,7 +1652,6 @@ function frame(now: number) {
   }
   const begin = profiling ? performance.now() : 0;
   dirty = false;
-  if (!paused && quality === 4 && adaptive.sample(now - last)) scale();
   if (!paused) acc += Math.max(0, Math.min(0.5, (now - last) / 1000));
   last = now;
   while (acc >= 0.05) {
@@ -1759,9 +1762,7 @@ function frame(now: number) {
   frames++;
   if (now - stamp >= 1500) {
     el("fps").textContent =
-      ((frames * 1000) / (now - stamp)).toFixed(1) +
-      " кадр/с" +
-      (quality === 4 ? " · Авто " + (adaptive.level + 1) : "");
+      ((frames * 1000) / (now - stamp)).toFixed(1) + " кадр/с";
     frames = 0;
     stamp = now;
   }

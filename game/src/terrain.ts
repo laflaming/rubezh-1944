@@ -43,7 +43,7 @@ const cached = sceneryCache((b) => {
   }
   return { ...current, bounds };
 }, 1024);
-const meshes = new Map<T.BufferGeometry, T.InstancedMesh>();
+const meshes = new Map<string, T.InstancedMesh>();
 const grass = new T.OctahedronGeometry(0.55);
 
 function part(
@@ -75,7 +75,7 @@ function buildBlock({ x, z, w, d, kind, hp }: Block) {
   const batches = current.parts,
     groups = current.groups,
     houses = groups.get(cube)!;
-  seed = 17123 + (x + 60) * 541 + (z + 60) * 173;
+  seed = Math.abs(17123 + (x + 60) * 541 + (z + 60) * 173) || 1;
   let y = height(x, z);
   if (hp <= 0) {
     if (kind === "tree") part(pole, 0x4a3522, x, y + 0.27, z, 0.55, 0.85, 0.54);
@@ -302,6 +302,14 @@ function buildBlock({ x, z, w, d, kind, hp }: Block) {
   }
 }
 function buildScenery(world: World) {
+  if (world.id === "railway")
+    for (const x of [-16, -8, 8, 16]) {
+      for (let z = -88; z <= 88; z += 1.6)
+        box(0x514333, x, height(x, z) + 0.04, z, 3.2, 0.09, 0.3);
+      for (const dx of [-0.9, 0.9])
+        for (let z = -88; z < 88; z += 4)
+          box(0x958975, x + dx, height(x + dx, z) + 0.12, z + 2, 0.12, 0.12, 4);
+    }
   for (const cx of world.bridges) {
     for (let i = -7; i <= 7; i++)
       box(0x795d44, cx, 0.035, i * 0.48, 6.9, 0.13, 0.465);
@@ -358,87 +366,99 @@ export function rebuild(blocks: Block[]) {
   }
   previous = next;
   bake(blocks);
-  const { parts: batches, groups } = batch();
-  function append(data: ReturnType<typeof batch>) {
-    for (const [geometry, parts] of data.parts) {
-      if (!batches.has(geometry)) batches.set(geometry, []);
-      const dest = batches.get(geometry)!;
-      for (const p of data.groups.get(geometry)!)
-        groups.get(geometry)!.push({
-          ...p,
-          start: p.start + dest.length,
-          end: p.end + dest.length,
+  const chunks = new Map<string, ReturnType<typeof batch>>();
+  const chunkBounds = new Map<string, T.Box3>();
+  for (let i = 0; i < next.length; i++) {
+    const b = blocks[i],
+      key = `${Math.floor(b.x / 32)}/${Math.floor(b.z / 32)}`;
+    let chunk = chunks.get(key);
+    if (!chunk) {
+      chunk = batch();
+      chunks.set(key, chunk);
+      chunkBounds.set(key, new T.Box3());
+    }
+    chunkBounds.get(key)!.union(next[i].bounds);
+    for (const [geometry, parts] of next[i].parts) {
+      if (!chunk.parts.has(geometry)) chunk.parts.set(geometry, []);
+      const dest = chunk.parts.get(geometry)!;
+      for (const portion of next[i].groups.get(geometry)!)
+        chunk.groups.get(geometry)!.push({
+          ...portion,
+          start: portion.start + dest.length,
+          end: portion.end + dest.length,
         });
       dest.push(...parts);
     }
   }
-  for (const data of next) append(data);
-  for (const [geometry, m] of meshes) m.visible = batches.has(geometry);
+  for (const mesh of meshes.values()) mesh.visible = false;
   const updates: (() => boolean)[] = [];
   scene.userData.cutaway = () => {
     let changed = false;
     for (const update of updates) if (update()) changed = true;
     return changed;
   };
-  for (let [geometry, objects] of batches) {
-    const old = meshes.get(geometry);
-    const m =
-      old && old.instanceMatrix.count >= objects.length
-        ? old
-        : new T.InstancedMesh(
-            geometry,
-            geometry === leaf ? canopy : material,
-            Math.ceil(objects.length * 1.2),
-          );
-    if (m !== old) {
-      if (old) {
-        props.remove(old);
-        old.dispose();
-      }
-      m.castShadow = true;
-      m.receiveShadow = true;
-      meshes.set(geometry, m);
-      props.add(m);
-    }
-    m.count = objects.length;
-    objects.forEach((o, i) => {
-      m.setMatrixAt(i, o.matrix);
-      m.setColorAt(i, o.color);
-    });
-    m.instanceMatrix.needsUpdate = true;
-    m.instanceColor!.needsUpdate = true;
-    // All village props fit inside the same map bounds, including cutaway restores.
-    m.boundingSphere = new T.Sphere(
-      new T.Vector3(),
-      worldOf(blocks).id === "crossing" ? 90 : worldOf(blocks).span,
-    );
-    const portions = groups.get(geometry);
-    if (portions?.length) {
-      const ray = new T.Ray(),
-        hit = new T.Vector3(),
-        hidden = new T.Matrix4().makeTranslation(0, -100, 0);
-      updates.push(() => {
-        ray.origin.copy(focus);
-        ray.origin.y = height(focus.x, focus.z) + 0.9;
-        ray.direction.subVectors(camera.position, ray.origin).normalize();
-        let changed = false;
-        for (const house of portions) {
-          const cut =
-            zoom < 26 &&
-            (house.bounds.containsPoint(ray.origin) ||
-              (!!ray.intersectBox(house.bounds, hit) &&
-                ray.origin.distanceTo(hit) < zoom));
-          if (cut === house.cut) continue;
-          house.cut = cut;
-          changed = true;
-          for (let i = house.start; i < house.end; i++)
-            m.setMatrixAt(i, cut ? hidden : objects[i].matrix);
+  for (const [cell, { parts: batches, groups }] of chunks)
+    for (const [geometry, objects] of batches) {
+      const key = geometry.uuid + "/" + cell;
+      const old = meshes.get(key);
+      const m =
+        old && old.instanceMatrix.count >= objects.length
+          ? old
+          : new T.InstancedMesh(
+              geometry,
+              geometry === leaf ? canopy : material,
+              Math.ceil(objects.length * 1.2),
+            );
+      if (m !== old) {
+        if (old) {
+          props.remove(old);
+          old.dispose();
         }
-        if (changed) m.instanceMatrix.needsUpdate = true;
-        return changed;
+        m.castShadow = true;
+        m.receiveShadow = true;
+        meshes.set(key, m);
+        props.add(m);
+      }
+      m.visible = true;
+      m.count = objects.length;
+      objects.forEach((o, i) => {
+        m.setMatrixAt(i, o.matrix);
+        m.setColorAt(i, o.color);
       });
+      m.instanceMatrix.needsUpdate = true;
+      m.instanceColor!.needsUpdate = true;
+      // Keep every instance's full bounds, including the uncut roof/canopy.
+      // The camera and the shadow camera cull independently at the same detail.
+      m.boundingSphere = chunkBounds
+        .get(cell)!
+        .getBoundingSphere(new T.Sphere());
+      const portions = groups.get(geometry);
+      if (portions?.length) {
+        const ray = new T.Ray(),
+          hit = new T.Vector3(),
+          hidden = new T.Matrix4().makeTranslation(0, -100, 0);
+        updates.push(() => {
+          ray.origin.copy(focus);
+          ray.origin.y = height(focus.x, focus.z) + 0.9;
+          ray.direction.subVectors(camera.position, ray.origin).normalize();
+          let changed = false;
+          for (const house of portions) {
+            const cut =
+              zoom < 26 &&
+              (house.bounds.containsPoint(ray.origin) ||
+                (!!ray.intersectBox(house.bounds, hit) &&
+                  ray.origin.distanceTo(hit) < zoom));
+            if (cut === house.cut) continue;
+            house.cut = cut;
+            changed = true;
+            for (let i = house.start; i < house.end; i++)
+              m.setMatrixAt(i, cut ? hidden : objects[i].matrix);
+          }
+          if (changed) m.instanceMatrix.needsUpdate = true;
+          return changed;
+        });
+      }
     }
-  }
   propsRevision++;
   return region.isEmpty() ? undefined : region;
 }
@@ -471,10 +491,16 @@ export function terrain(blocks: Block[]) {
   }
   fixedMeshes.length = 0;
   previous = [];
+  seed = 19440606 + Math.round(world.extent * 101);
   let c = document.createElement("canvas");
   c.width = c.height = 2048;
   let ctx = c.getContext("2d")!;
-  ctx.fillStyle = world.id === "forest" ? "#69754c" : "#86834b";
+  ctx.fillStyle =
+    world.id === "forest"
+      ? "#69754c"
+      : world.id === "railway"
+        ? "#77715d"
+        : "#86834b";
   ctx.fillRect(0, 0, 2048, 2048);
   ctx.translate(1024, 1024);
   const pixelScale = 2048 / world.span,
@@ -491,6 +517,25 @@ export function terrain(blocks: Block[]) {
       7,
     );
     ctx.fill();
+  }
+  if (world.id === "farmland")
+    for (let x = -100; x <= 100; x += 40)
+      for (let z of [-82, -34, 22, 70]) {
+        ctx.fillStyle = (x + z) % 3 ? "#a68b4c" : "#737d45";
+        ctx.fillRect(x - 14, z - 10, 28, 20);
+        ctx.fillStyle = "#55452c55";
+        for (let row = 0; row < 32; row++)
+          ctx.fillRect(x - 14 + row * 0.88, z - 10, 0.15, 20);
+      }
+  if (world.id === "railway") {
+    ctx.fillStyle = "#77695b";
+    ctx.fillRect(-24, -90, 48, 180);
+    for (const x of [-16, -8, 8, 16]) {
+      ctx.fillStyle = "#473c32";
+      for (let z = -88; z <= 88; z += 1.6) ctx.fillRect(x - 1.6, z, 3.2, 0.3);
+      ctx.fillStyle = "#b6ab8a";
+      for (const dx of [-0.9, 0.9]) ctx.fillRect(x + dx, -90, 0.16, 180);
+    }
   }
   if (world.id === "crossing") {
     for (let s of [-1, 1]) {
@@ -615,16 +660,26 @@ export function terrain(blocks: Block[]) {
   current = batch();
   buildScenery(world);
   for (const [geometry, parts] of current.parts) {
-    const fixed = new T.InstancedMesh(geometry, material, parts.length);
-    fixed.name = geometry === grass ? "grass" : "bridge";
-    fixed.castShadow = geometry !== grass;
-    fixed.receiveShadow = true;
-    parts.forEach((part, i) => {
-      fixed.setMatrixAt(i, part.matrix);
-      fixed.setColorAt(i, part.color);
-    });
-    props.add(fixed);
-    fixedMeshes.push(fixed);
+    const cells = new Map<string, Piece[]>();
+    for (const part of parts) {
+      const a = part.matrix.elements,
+        key = `${Math.floor(a[12] / 32)}/${Math.floor(a[14] / 32)}`;
+      if (!cells.has(key)) cells.set(key, []);
+      cells.get(key)!.push(part);
+    }
+    for (const objects of cells.values()) {
+      const fixed = new T.InstancedMesh(geometry, material, objects.length);
+      fixed.name = geometry === grass ? "grass" : "bridge";
+      fixed.castShadow = geometry !== grass;
+      fixed.receiveShadow = true;
+      objects.forEach((part, i) => {
+        fixed.setMatrixAt(i, part.matrix);
+        fixed.setColorAt(i, part.color);
+      });
+      fixed.computeBoundingSphere();
+      props.add(fixed);
+      fixedMeshes.push(fixed);
+    }
   }
   rebuild(blocks);
 }

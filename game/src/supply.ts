@@ -70,7 +70,10 @@ export function createSupply(worldId: WorldId = "crossing") {
   const world = worlds[worldId];
   return {
     worldId,
-    nodes: [
+    nodes: world.sectors?.map((n, i) => ({
+      ...sector(n.x, n.z, i < 2 ? i : -1),
+      resource: n.resource,
+    })) ?? [
       sector(0, world.hub, 0),
       sector(0, -world.hub, 1),
       sector(world.crossings[0], 0),
@@ -82,6 +85,21 @@ export function createSupply(worldId: WorldId = "crossing") {
 }
 export type Supply = ReturnType<typeof createSupply>;
 export function connected(s: Supply, team: number, index: number) {
+  const links = worlds[s.worldId ?? "crossing"].links;
+  if (links) {
+    const reached = new Set<number>();
+    const queue = [team];
+    for (const i of queue) {
+      const n = s.nodes[i];
+      if (!n || n.owner !== team || n.contested || reached.has(i)) continue;
+      reached.add(i);
+      for (const [a, b] of links) {
+        const next = a === i ? b : b === i ? a : -1;
+        if (next >= 0 && !reached.has(next)) queue.push(next);
+      }
+    }
+    return reached.has(index);
+  }
   const hub = s.nodes[team];
   if (hub.owner !== team || hub.contested) return false;
   const node = s.nodes[index];
@@ -100,6 +118,18 @@ export function supplied(s: Supply, team: number, p: Point) {
     )
   );
 }
+export function resourceOf(s: Supply, index: number) {
+  return (
+    worlds[s.worldId ?? "crossing"].sectors?.[index]?.resource ??
+    (index < 2
+      ? "manpower"
+      : index === 2
+        ? "ammo"
+        : index === 4
+          ? "fuel"
+          : "victory")
+  );
+}
 export function income(s: Supply, team: number) {
   let men = 1,
     ammo = 0.1,
@@ -112,10 +142,12 @@ export function income(s: Supply, team: number) {
       ammo += 0.22;
       fuel += 0.2;
     } else {
-      flags++;
+      const resource = resourceOf(s, i),
+        strategic = !!worlds[s.worldId ?? "crossing"].links;
+      if (!strategic || resource === "victory") flags++;
       men += 0.4;
-      ammo += i === 2 ? 1.15 : 0.28;
-      fuel += i === 4 ? 1.05 : 0.19;
+      ammo += resource === "ammo" ? 1.15 : 0.28;
+      fuel += resource === "fuel" ? 1.05 : 0.19;
     }
   });
   return { men, ammo, fuel, flags };

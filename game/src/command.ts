@@ -71,8 +71,8 @@ function orderLabel(a: Action) {
   );
 }
 const colors = [0x79d2ff, 0xfb8065, 0xf7d18a, 0x999988];
-const discs = Array.from({ length: 7 }, (_, i) => {
-  const r = i >= 5 ? 5.95 : 4.4;
+const discs = Array.from({ length: 11 }, (_, i) => {
+  const r = 4.4;
   const geo = new T.RingGeometry(r - 0.15, r, 64);
   geo.rotateX(-Math.PI / 2);
   const mesh = new T.Mesh(
@@ -147,14 +147,6 @@ export function setupCommand(targetBattery: () => void) {
     };
     el("orders").append(b);
   }
-  for (let i of [5, 0, 2, 3, 4, 1]) {
-    let b = document.createElement("button");
-    b.textContent = i === 5 ? "База" : ["Юг", "Сев.", "З", "Мост", "В"][i];
-    b.id = "go-" + i;
-    b.onclick = () =>
-      jump(i === 5 ? basesOf(game.supply)[game.player] : game.supply!.nodes[i]);
-    el("jumps").append(b);
-  }
 }
 export function command(
   g: Battle,
@@ -179,10 +171,30 @@ export function command(
     for (const a of actions) markup(el("buy-" + a), orderLabel(a));
     el("why").textContent =
       "Удерживайте склад и переправы. Серый сектор отрезан.";
+    el("jumps").replaceChildren();
+    if (s)
+      for (const i of [s.nodes.length, ...s.nodes.keys()]) {
+        const button = document.createElement("button");
+        button.id = "go-" + i;
+        button.textContent =
+          i === s.nodes.length
+            ? "База"
+            : s.nodes.length === 5
+              ? ["Юг", "Сев.", "З", "Мост", "В"][i]
+              : sectorNames(s)[i];
+        button.onclick = () =>
+          jump(i === s.nodes.length ? basesOf(s)[g.player] : s.nodes[i]);
+        el("jumps").append(button);
+      }
     discs.forEach((d, i) => {
-      d.visible = !!s;
-      if (!s) return;
-      const p = i >= 5 ? basesOf(s)[i - 5] : s.nodes[i];
+      d.visible = !!s && i < s.nodes.length + 2;
+      if (!s || !d.visible) return;
+      d.geometry.dispose();
+      const radius = i >= s.nodes.length ? 5.95 : 4.4;
+      d.geometry = new T.RingGeometry(radius - 0.15, radius, 64);
+      d.geometry.rotateX(-Math.PI / 2);
+      const p =
+        i >= s.nodes.length ? basesOf(s)[i - s.nodes.length] : s.nodes[i];
       d.position.set(p.x, 0, p.z);
       const pos = d.geometry.attributes.position;
       for (let j = 0; j < pos.count; j++)
@@ -249,14 +261,20 @@ export function command(
       "</b>";
   }
   discs.forEach((d, i) => {
-    const p = i >= 5 ? basesOf(s)[i - 5] : s.nodes[i];
-    const color = i >= 5 ? (i - 5 === t ? 0 : 1) : colorIndex(g, i);
+    if (!d.visible) return;
+    const p = i >= s.nodes.length ? basesOf(s)[i - s.nodes.length] : s.nodes[i];
+    const color =
+      i >= s.nodes.length
+        ? i - s.nodes.length === t
+          ? 0
+          : 1
+        : colorIndex(g, i);
     d.material.color.setHex(colors[color]);
     const anchor = project({ x: p.x, z: p.z + (g.player ? 3.1 : -3.1) }, 0.3);
 
     const n = s.nodes[i],
       pct = n ? Math.floor(Math.abs(n.progress) * 100) : 0;
-    let desc = i >= 5 ? "База" : sectorNames(s)[i];
+    let desc = i >= s.nodes.length ? "База" : sectorNames(s)[i];
     if (n?.contested) desc += " · бой";
     else if (pct > 0 && pct < 100) desc += " " + pct + "%";
     else if (color === 3) desc += " ×";

@@ -1,5 +1,7 @@
-export type WorldId = "crossing" | "valley" | "forest";
+export type WorldId = "crossing" | "valley" | "forest" | "farmland" | "railway";
 export type Road = readonly [number, number, number, number];
+export type Resource = "manpower" | "ammo" | "fuel" | "victory";
+export type WorldSite = { x: number; z: number; resource: Resource };
 export type World = {
   id: WorldId;
   name: string;
@@ -16,9 +18,28 @@ export type World = {
   roads: Road[];
   villages: readonly (readonly [number, number])[];
   sites: string[];
+  sectors?: WorldSite[];
+  links?: [number, number][];
+  description?: string;
 };
 const sites = ["Южный склад", "Северный склад", "Брод З", "Мост", "Брод В"];
+const network: [number, number][] = [
+  [0, 5],
+  [0, 6],
+  [1, 7],
+  [1, 8],
+  [5, 2],
+  [5, 3],
+  [6, 3],
+  [6, 4],
+  [7, 3],
+  [7, 4],
+  [8, 2],
+  [8, 3],
+];
 export const worlds: Record<WorldId, World> = {
+  farmland: strategic("farmland", 120, 72),
+  railway: strategic("railway", 144, 84),
   crossing: {
     id: "crossing",
     name: "Переправа",
@@ -120,6 +141,77 @@ export const worlds: Record<WorldId, World> = {
     ],
   },
 };
+function strategic(
+  id: "farmland" | "railway",
+  extent: number,
+  flank: number,
+): World {
+  const hub = extent - 24,
+    side = extent === 120 ? 52 : 68;
+  return {
+    id,
+    name: id === "farmland" ? "Поля и переправы" : "Железнодорожный район",
+    extent,
+    bound: extent - 1,
+    fog: extent === 120 ? 320 : 384,
+    span: extent === 120 ? 320 : 384,
+    base: extent - 10,
+    hub,
+    river: id === "farmland",
+    crossings: [-flank, 0, flank],
+    bridges: id === "farmland" ? [-flank, flank] : [],
+    allies: 2,
+    roads: [
+      [0, -extent + 8, 0, extent - 8],
+      [-flank, -hub, -flank, hub],
+      [flank, -hub, flank, hub],
+      [-extent + 10, side, extent - 10, side],
+      [-extent + 10, -side, extent - 10, -side],
+      [-flank, 0, flank, 0],
+      [-40, hub, -40, -hub],
+      [40, hub, 40, -hub],
+    ],
+    villages: [
+      [-24, 22],
+      [24, -22],
+      [-flank - 15, side],
+      [flank + 15, -side],
+      [-flank + 20, -side],
+      [flank - 20, side],
+      [-22, hub - 7],
+      [22, -hub + 7],
+      [-flank - 15, -22],
+      [flank + 15, 22],
+    ],
+    sites: [
+      "Южный штаб",
+      "Северный штаб",
+      "Западная позиция",
+      "Центральная позиция",
+      "Восточная позиция",
+      "Южный арсенал · боеприпасы",
+      "Южная база · топливо",
+      "Северный арсенал · боеприпасы",
+      "Северная база · топливо",
+    ],
+    sectors: [
+      { x: 0, z: hub, resource: "manpower" },
+      { x: 0, z: -hub, resource: "manpower" },
+      { x: -flank, z: 0, resource: "victory" },
+      { x: 0, z: 0, resource: "victory" },
+      { x: flank, z: 0, resource: "victory" },
+      { x: -40, z: side, resource: "ammo" },
+      { x: 40, z: side, resource: "fuel" },
+      { x: 40, z: -side, resource: "ammo" },
+      { x: -40, z: -side, resource: "fuel" },
+    ],
+    links: network.map(([a, b]) => [a, b]),
+    description:
+      id === "farmland"
+        ? "Карта 240 × 240 м: поля, сады, деревни, два моста и брод."
+        : "Карта 288 × 288 м: железнодорожный двор, кварталы у складов и лесные обходы.",
+  };
+}
 const bindings = new WeakMap<object, World>();
 export const worldOf = (blocks: object) =>
   bindings.get(blocks) ?? worlds.crossing;

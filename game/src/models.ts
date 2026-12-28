@@ -6,7 +6,7 @@ import { graspTime, liftTime } from "./retrieve";
 import { gunPose } from "./carry";
 import { bipodFoot } from "./bipod";
 import * as T from "three";
-import { scene, renderer, camera, zoom, detail, movingCamera } from "./view";
+import { scene, renderer, camera, zoom, detail } from "./view";
 import { height } from "./map";
 import { alive, type Squad } from "./units";
 const shadows = vehicleShadows(scene);
@@ -117,7 +117,7 @@ export function models(squads: Squad[], selected: number[]) {
   bounds.setFromProjectionMatrix(
     matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
   );
-  distant = zoom > 54 || movingCamera() || (zoom > 30 && detail <= 1);
+  distant = zoom > 54 || (zoom > 30 && detail <= 1);
   // At less than 16 projected pixels per metre small accessories are subpixel.
   const compact = distant && renderer.domElement.height / (zoom * 0.748) < 16;
   batches.forEach((b, i) => {

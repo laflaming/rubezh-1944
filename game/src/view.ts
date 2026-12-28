@@ -106,8 +106,6 @@ cache.depthTexture = new T.DepthTexture(1, 1);
 let last = "",
   motionUntil = 0,
   previous = "";
-const preview = new T.WebGLRenderTarget(1, 1);
-preview.depthTexture = new T.DepthTexture(1, 1);
 export const orbit = new T.Scene();
 orbit.background = landscape.background;
 orbit.fog = landscape.fog;
@@ -200,12 +198,10 @@ export function draw() {
   let key = [width, height, pose, moving].join();
   if (last != key || damage) {
     landscapePass = true;
-    const target = moving ? preview : cache;
-    const ratio = moving
-      ? Math.min(1, [360, 440, 580, 720][detail] / width)
-      : 1;
+    const target = cache;
+    const ratio = 1;
     target.setSize(Math.round(width * ratio), Math.round(height * ratio));
-    const cut = !moving && landscape.userData.cutaway?.();
+    const cut = landscape.userData.cutaway?.();
     if (cut) renderer.shadowMap.needsUpdate = true;
     const shadow = sun.shadow.map;
     if (damage && !moving && !cut && last === key && shadow) {
@@ -235,7 +231,7 @@ export function draw() {
     const pending = renderer.shadowMap.needsUpdate;
     if (moving) renderer.shadowMap.needsUpdate = false;
     renderer.setRenderTarget(target);
-    renderer.render(moving ? orbit : landscape, camera);
+    renderer.render(landscape, camera);
     target.scissorTest = false;
     if (shadow) shadow.scissorTest = false;
     renderer.setRenderTarget(null);

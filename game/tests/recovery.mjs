@@ -31,14 +31,14 @@ try {
   await page.waitForSelector("#new");
   assert.equal(
     await page.locator("#quality").evaluate((e) => e.selectedIndex),
-    4,
+    1,
   );
   await page.tap("#new");
   await page.tap("#s4");
   await page.tap("#reverse");
   await page.touchscreen.tap(425, 198);
   await page.waitForFunction(() =>
-    document.querySelector("#fps").textContent.includes("· Авто"),
+    document.querySelector("#fps").textContent.includes("кадр/с"),
   );
   await page.tap("#pause");
   await page.tap("#save");

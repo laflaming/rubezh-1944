@@ -78,10 +78,22 @@ export function mini(
       ctx.beginPath();
       ctx.moveTo(basesOf(supply)[i].x, basesOf(supply)[i].z);
       ctx.lineTo(hub.x, hub.z);
-      for (const n of supply.nodes.slice(2)) {
+      for (const n of worldOf(blocks).links ? [] : supply.nodes.slice(2)) {
         ctx.moveTo(hub.x, hub.z);
         ctx.lineTo(n.x, n.z);
       }
+      ctx.stroke();
+    }
+    for (const [a, b] of worldOf(blocks).links ?? []) {
+      const p = supply.nodes[a],
+        q = supply.nodes[b];
+      ctx.strokeStyle =
+        connected(supply, team, a) && connected(supply, team, b)
+          ? "#77dcff"
+          : "#a79c7877";
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.z);
+      ctx.lineTo(q.x, q.z);
       ctx.stroke();
     }
     supply.nodes.forEach((n, i) => {

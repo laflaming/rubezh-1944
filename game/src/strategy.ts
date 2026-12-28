@@ -1,4 +1,5 @@
 import { decisionContacts } from "./decisionContacts";
+import { worldOf } from "./worlds";
 import { armyOf } from "./armies";
 import { engageArmor } from "./engagement";
 import { defender, rememberFord } from "./fordMemory";
@@ -14,7 +15,14 @@ import { react, guardFord } from "./tactics";
 import type { Battle } from "./combat";
 import { clear, dist, pt } from "./map";
 import { alive, center, order, type Squad } from "./units";
-import { costs, basesOf, request, supplied, connected } from "./supply";
+import {
+  costs,
+  basesOf,
+  request,
+  supplied,
+  connected,
+  resourceOf,
+} from "./supply";
 function damagedSystems(s: Squad) {
   const v = s.vehicle;
   return s.men[0].hp < 100 && !!v && (v.engine || v.tracks || v.gun);
@@ -447,7 +455,7 @@ export function strategy(g: Battle, t: number) {
           inf.some((u) => dist(u.goal, n) < 7)
         )
           value += 12;
-        if (i === 4 && !tanks.length) value += 6;
+        if (resourceOf(map, i) === "fuel" && !tanks.length) value += 6;
         // Approach the nearest ford before committing armour to a long cross-map detour.
         if (
           g.level === 2 &&
@@ -456,7 +464,8 @@ export function strategy(g: Battle, t: number) {
           Math.abs(c.x) > 3
         )
           value += 5;
-        if (g.level === 2 && i === 2 && bank.ammo < 25) value += 5;
+        if (g.level === 2 && resourceOf(map, i) === "ammo" && bank.ammo < 25)
+          value += 5;
         if (
           g.level === 2 &&
           n.owner === t &&
@@ -469,6 +478,16 @@ export function strategy(g: Battle, t: number) {
           !tanks.some((u) => u !== s && dist(u.goal, n) < 8)
         )
           value += g.level ? 20 : 0;
+      }
+      const links = worldOf(g.blocks).links;
+      if (links && n.owner !== t && i >= 2) {
+        const adjacent = links.some(
+          ([a, b]) =>
+            (a === i && connected(map, t, b)) ||
+            (b === i && connected(map, t, a)),
+        );
+        value += adjacent ? 22 : -18;
+        if (resourceOf(map, i) === "victory") value += 8;
       }
       if (n.contested) value += 13;
       if (s.fordAvoid?.index === i && s.fordAvoid.until > g.time) value -= 100;
@@ -494,7 +513,7 @@ export function strategy(g: Battle, t: number) {
       inf.some((u) => dist(u.goal, n) < 7) &&
       n.owner !== 1 - t
     ) {
-      go(pt(n.x, sign * 6));
+      go(pt(n.x, n.z + sign * 6));
     } else
       go(pt(n.x + sign * (assigned.get(target)! - 1) * 1.5, n.z + sign * 1.1));
     if (closest)

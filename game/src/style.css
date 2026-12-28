@@ -950,3 +950,6 @@ small {
     grid-row: 6;
   }
 }
+
+#jumps { flex-wrap: wrap; }
+#jumps button { flex: 1 1 72px; min-height: 36px; }
