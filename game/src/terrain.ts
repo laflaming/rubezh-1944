@@ -1,3 +1,4 @@
+import { terrainTiles } from "./terrainTiles";
 import { worldOf, type World, type WorldId } from "./worlds";
 import { roadDistance, layoutKey } from "./maps";
 import { sceneryCache } from "./scenery";
@@ -464,7 +465,10 @@ export function rebuild(blocks: Block[]) {
 }
 let terrainWorld: WorldId | undefined;
 let terrainLayout = "";
-let groundMesh: T.Mesh<T.PlaneGeometry, T.MeshLambertMaterial> | undefined;
+let groundMesh: T.Mesh<T.BufferGeometry, T.MeshLambertMaterial> | undefined;
+const groundLayer = new T.Group();
+groundLayer.name = "terrain-ground";
+scene.add(groundLayer);
 let orbitGround: T.Mesh<T.PlaneGeometry, T.MeshBasicMaterial> | undefined;
 const fixedMeshes: T.InstancedMesh[] = [];
 export function terrain(blocks: Block[]) {
@@ -475,8 +479,9 @@ export function terrain(blocks: Block[]) {
   terrainWorld = world.id;
   terrainLayout = key;
   if (groundMesh) {
-    scene.remove(groundMesh);
-    groundMesh.geometry.dispose();
+    for (const tile of groundLayer.children)
+      (tile as T.Mesh).geometry.dispose();
+    groundLayer.clear();
     groundMesh.material.map?.dispose();
     groundMesh.material.dispose();
   }
@@ -643,7 +648,17 @@ export function terrain(blocks: Block[]) {
   let p = g.attributes.position;
   for (let i = 0; i < p.count; i++) p.setY(i, height(p.getX(i), p.getZ(i)));
   g.computeVertexNormals();
-  let m = new T.Mesh(g, new T.MeshLambertMaterial({ map }));
+  const surface = new T.MeshLambertMaterial({ map });
+  for (const geometry of terrainTiles(g, 160, 160)) {
+    const tile = new T.Mesh(geometry, surface);
+    tile.name = "ground";
+    tile.receiveShadow = true;
+    groundLayer.add(tile);
+  }
+  groundMesh = groundLayer.children[0] as T.Mesh<
+    T.BufferGeometry,
+    T.MeshLambertMaterial
+  >;
   const coarse = new T.PlaneGeometry(world.span, world.span, 48, 48);
   coarse.rotateX(-Math.PI / 2);
   const q = coarse.attributes.position;
@@ -653,9 +668,7 @@ export function terrain(blocks: Block[]) {
     new T.MeshBasicMaterial({ map, color: 0xeadfc9 }),
   );
   orbit.add(silhouettes, orbitGround);
-  m.receiveShadow = true;
-  scene.add(m);
-  groundMesh = m;
+
   // These instances never change during a battle or when loading a save.
   current = batch();
   buildScenery(world);

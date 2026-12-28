@@ -12,3 +12,5 @@ export {
 } from "../src/view";
 export { pixelRatio } from "../src/quality";
 export { explored } from "../src/fog";
+
+export { Mesh, PlaneGeometry, MeshBasicMaterial } from "three";

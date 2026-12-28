@@ -35,9 +35,7 @@ try {
       old = await (await fetch("/tests/fixtures/worlds043.json")).json();
     v.resize(1, 1);
     const ground = () =>
-      v.landscape.children.find(
-        (o) => o.isMesh && o.geometry.type === "PlaneGeometry",
-      );
+      v.landscape.getObjectByName("ground");
     window.layoutScene = (id, legacy = false, damage = false) => {
       const blocks = legacy
         ? w.bindWorld(structuredClone(old.layouts[id]), id)
