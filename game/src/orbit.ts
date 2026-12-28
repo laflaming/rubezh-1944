@@ -86,7 +86,8 @@ export function bake(blocks: Block[]) {
     } else if (kind === "wall") {
       const h = hp > 60 ? 0.94 : 0.4;
       piece(x, y + h / 2 - 0.12, z, w, h, d, 0x968a73);
-    } else piece(x, y + 0.62, z, w, 0.64, 0.14, 0x886e4c);
+    } else
+      piece(x, y + 0.62, z, d > w ? 0.14 : w, 0.64, d > w ? d : 0.14, 0x886e4c);
   }
   for (const cx of worldOf(blocks).bridges) {
     piece(cx, 0.035, 0, 6.9, 0.13, 7, 0x795d44);

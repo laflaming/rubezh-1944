@@ -1,3 +1,4 @@
+import { decisionContacts } from "./decisionContacts";
 import { armyOf } from "./armies";
 import { engageArmor } from "./engagement";
 import { defender, rememberFord } from "./fordMemory";
@@ -23,11 +24,7 @@ export function strategy(g: Battle, t: number) {
     bank = map.teams[t],
     own = g.side(t),
     sign = t ? -1 : 1;
-  // Decisions at the same simulation time see the same pre-replacement contacts.
-  const contacts = g
-    .contacts(t)
-    .map((u) => ({ ...u, men: u.men.filter((m) => m.arrivedAt !== g.time) }))
-    .filter((u) => u.men.length);
+  const contacts = decisionContacts(g, t);
   opening(g, t);
   const tanks = own.filter((s) => s.vehicle);
   const inf = own.filter((s) => !s.vehicle);

@@ -10,6 +10,21 @@ export function roadDistance(x: number, z: number, [ax, az, bx, bz]: Road) {
     );
   return Math.hypot(x - ax - t * dx, z - az - t * dz);
 }
+export function fieldWorks(id: WorldId): Block[] {
+  if (id === "crossing") return [];
+  const result: Block[] = [];
+  for (const x of worlds[id].crossings)
+    for (const sign of [-1, 1]) {
+      result.push(
+        { x: x + sign * 10, z: sign * 7, w: 6, d: 6, hp: 300, kind: "house" },
+        { x: x + sign * 5, z: sign * 6, w: 4, d: 0.6, hp: 105, kind: "wall" },
+        { x: x + sign * 15, z: sign * 7, w: 0.6, d: 6, hp: 105, kind: "wall" },
+      );
+    }
+  return result;
+}
+export const layoutKey = (blocks: Block[]) =>
+  JSON.stringify(blocks.map(({ kind, x, z, w, d }) => [kind, x, z, w, d]));
 export function createMap(id: WorldId = "crossing") {
   if (id === "crossing") return bindWorld(village(), id);
   const w = worlds[id],
@@ -60,6 +75,22 @@ export function createMap(id: WorldId = "crossing") {
       if (!nearRoad(x - 6, z, 3)) add("fence", x - 6, z, 0.32, 7, 42);
     }
   }
+  const works = fieldWorks(id),
+    houses = works.filter((b) => b.kind === "house");
+  // Open the alleys around the new courtyards before adding their perimeter.
+  for (let i = blocks.length - 1; i >= 0; i--) {
+    const b = blocks[i];
+    if (
+      (b.kind === "wall" || b.kind === "fence") &&
+      houses.some(
+        (h) =>
+          Math.abs(h.x - b.x) < (h.w + b.w) / 2 + 2 &&
+          Math.abs(h.z - b.z) < (h.d + b.d) / 2 + 2,
+      )
+    )
+      blocks.splice(i, 1);
+  }
+  blocks.push(...works);
   const trees = id === "valley" ? 190 : 330;
   for (let n = 0, attempt = 0; n < trees && attempt < 8000; attempt++) {
     const x = Math.round((rand() * 2 - 1) * (w.bound - 3)),

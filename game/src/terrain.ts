@@ -1,5 +1,5 @@
 import { worldOf, type World, type WorldId } from "./worlds";
-import { roadDistance } from "./maps";
+import { roadDistance, layoutKey } from "./maps";
 import { sceneryCache } from "./scenery";
 import { bake, silhouettes } from "./orbit";
 import { foliage } from "./leaves";
@@ -109,17 +109,23 @@ function buildBlock({ x, z, w, d, kind, hp }: Block) {
     return;
   }
   if (kind === "fence") {
-    for (let i = 0; i <= w; i += 1.5)
+    const vertical = d > w,
+      length = Math.max(w, d);
+    for (let i = 0; i <= length; i += 1.5) {
+      const px = vertical ? x : x - w / 2 + i,
+        pz = vertical ? z - d / 2 + i : z;
+      box(0x61503c, px, height(px, pz) + 0.58, pz, 0.13, 1.25, 0.14);
+    }
+    for (let h of [0.36, 0.91])
       box(
-        0x61503c,
-        x - w / 2 + i,
-        height(x - w / 2 + i, z) + 0.58,
+        0x886e4c,
+        x,
+        y + h,
         z,
-        0.13,
-        1.25,
-        0.14,
+        vertical ? 0.08 : w,
+        0.15,
+        vertical ? d : 0.08,
       );
-    for (let h of [0.36, 0.91]) box(0x886e4c, x, y + h, z, w, 0.15, 0.08);
   } else if (kind == "house") {
     y = floorHeight({ x, z, w, d, kind, hp }) - 0.115;
     box(0x5d5547, x, y - 0.49, z, w, 1.17, d);
@@ -437,13 +443,17 @@ export function rebuild(blocks: Block[]) {
   return region.isEmpty() ? undefined : region;
 }
 let terrainWorld: WorldId | undefined;
+let terrainLayout = "";
 let groundMesh: T.Mesh<T.PlaneGeometry, T.MeshLambertMaterial> | undefined;
 let orbitGround: T.Mesh<T.PlaneGeometry, T.MeshBasicMaterial> | undefined;
 const fixedMeshes: T.InstancedMesh[] = [];
 export function terrain(blocks: Block[]) {
   const world = worldOf(blocks);
-  if (terrainWorld === world.id) return rebuild(blocks);
+  const key = layoutKey(blocks);
+  if (terrainWorld === world.id && terrainLayout === key)
+    return rebuild(blocks);
   terrainWorld = world.id;
+  terrainLayout = key;
   if (groundMesh) {
     scene.remove(groundMesh);
     groundMesh.geometry.dispose();
