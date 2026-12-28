@@ -1,6 +1,7 @@
 import { defender, rememberFord } from "./fordMemory";
 import { relief } from "./relief";
 import { opening, openingGoal } from "./opening";
+import { escapeBarrage, warnedZones } from "./barrageEscape";
 import { operatorOf, face, withinArc } from "./support";
 import { resetBounds } from "./cohesion";
 import { defendHouse } from "./garrison";
@@ -98,8 +99,13 @@ export function strategy(g: Battle, t: number) {
   if (g.level && own.some((s) => s.stress > 0.6 || s.morale < 0.35))
     request(g, t, "rally");
   if (g.level && inf.length >= 3 && bank.ammo > 60) request(g, t, "drill");
+  const zones = warnedZones(g),
+    escaping = new Set(
+      own.filter((s) => escapeBarrage(g, s, zones)).map((s) => s.id),
+    );
   const assigned = new Map<number, number>();
   for (const car of tanks.filter((u) => u.vehicle?.kind === "carrier")) {
+    if (escaping.has(car.id)) continue;
     const c = center(car);
     if (car.vehicle!.passenger != null) {
       if (
@@ -114,6 +120,7 @@ export function strategy(g: Battle, t: number) {
     }
     const rider = inf.find(
       (u) =>
+        !escaping.has(u.id) &&
         dist(center(u), c) < 11 &&
         dist(c, bases[t]) < 10 &&
         u.boarding == null &&
@@ -148,6 +155,7 @@ export function strategy(g: Battle, t: number) {
   }
   let coveringBridge = false;
   for (const s of [...inf, ...tanks]) {
+    if (escaping.has(s.id)) continue;
     if (
       s.boarding != null ||
       s.vehicle?.passenger != null ||
@@ -183,22 +191,6 @@ export function strategy(g: Battle, t: number) {
                 dist(c, f.from) < dangerRadius,
             ),
         );
-    }
-    const incoming = g.shells.find(
-      (f) =>
-        f.kind === "barrage" && f.age > 0 && dist(c, f.from) < dangerRadius,
-    );
-    // A visible artillery warning overrides stationary maintenance too.
-    // The normal movement order cancels repair without refunding its payment.
-    if (g.level && incoming) {
-      const angle = Math.atan2(c.x - incoming.from.x, c.z - incoming.from.z);
-      go(
-        pt(
-          incoming.from.x + 9 * Math.sin(angle),
-          incoming.from.z + 9 * Math.cos(angle),
-        ),
-      );
-      continue;
     }
     if (g.level && supplied(map, t, c)) {
       if (!s.vehicle && alive(s).length < s.men.length)
