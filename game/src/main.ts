@@ -1,4 +1,5 @@
 import { recoveryPoint } from "./recoveryCourse";
+import { factionAdvice } from "./factionAdvice";
 import { newMatch, matchMode, matchLesson, type Lesson } from "./modes";
 import { transportPoint } from "./transportCourse";
 import { readPreferences, savePreferences } from "./preferences";
@@ -207,12 +208,18 @@ function show() {
     el("brief").textContent = training
       ? lessons[lesson.value as Lesson]
       : mode.selectedIndex === 5
-        ? "Снабжение с M10 против Тигр I. США — бейте в борт с дистанции. Германия — держите лоб к противнику. Удерживайте переправы и склад."
+        ? "Удерживайте переправы и склад. В бою участвуют M10 и Тигр I."
         : mode.selectedIndex === 3
           ? "Уничтожьте все вражеские подразделения. Счётчик врага показывает видимые отряды. Знак «?» отмечает последнюю позицию на 9 секунд."
           : mode.selectedIndex === 2
             ? "Захватите переправы и удерживайте свой склад. Перевес по связанным флагам снимает очки противника. Заказывайте войска в штабе."
             : quick;
+    const advice = factionAdvice(
+      (el("side") as HTMLSelectElement).selectedIndex,
+      mode.selectedIndex,
+    );
+    if (advice)
+      el("brief").textContent += " " + (started ? "Новый бой · " : "") + advice;
   }
   el("side").onchange = el("level").onchange = brief;
   mode.onchange = lesson.onchange = brief;

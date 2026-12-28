@@ -77,6 +77,13 @@ try {
         : ["infantry"]) {
         if (mode === 4) await p.selectOption("#lesson", lesson);
         await ready();
+        const brief = await p.locator("#brief").textContent();
+        if (mode !== 4) {
+          assert(brief.includes(side ? "Германия:" : "США:"));
+          if (mode === 1)
+            assert(!brief.includes("M4") && !brief.includes("Pz IV"));
+          if (mode === 5) assert(brief.includes(side ? "Тигр I" : "M10"));
+        } else assert(!brief.includes("США:") && !brief.includes("Германия:"));
         assert.equal(await p.locator("#menu").evaluate((e) => e.hidden), false);
         assert.equal(
           await p.getAttribute(`#s${side * 2}`, "aria-pressed"),
@@ -101,6 +108,22 @@ try {
   }
   assert.equal(await p.evaluate(() => window.frameCosts.length), 0);
   assert.deepEqual(await loadManual(true), []);
+  const layouts = [];
+  for (const [width, height] of [[568,320], [740,360], [844,390]]) {
+    await p.setViewportSize({width,height});
+    await p.selectOption("#side", {index:1});
+    await p.selectOption("#mode", {index:3});
+    await ready();
+    const layout = await p.evaluate(() => {
+      const menu = document.querySelector("#menu"), button = document.querySelector("#new").getBoundingClientRect();
+      return {scrollHeight:menu.scrollHeight, clientHeight:menu.clientHeight, newTop:button.top, newBottom:button.bottom};
+    });
+    await p.screenshot({path:`reports/menuArmy68-${Number(wk)}-${width}.png`});
+    layouts.push({width,height,...layout});
+    assert(layout.newTop >= 0 && layout.newBottom <= height, JSON.stringify(layout));
+    assert(layout.scrollHeight <= layout.clientHeight + 1, JSON.stringify(layout));
+  }
+  await p.setViewportSize({width:740,height:360});
   await p.selectOption("#side", { index: 1 });
   await p.selectOption("#mode", { index: 2 });
   await p.selectOption("#level", { index: 1 });
@@ -120,6 +143,9 @@ try {
   await p.selectOption("#side", { index: 0 });
   await p.selectOption("#mode", { index: 5 });
   await p.selectOption("#level", { index: 2 });
+  assert(
+    (await p.locator("#brief").textContent()).includes("Новый бой · США:"),
+  );
   await p.tap("#resume");
   await ready();
   const c = await save();
@@ -143,6 +169,7 @@ try {
     b.browserType().name(),
     JSON.stringify({
       checked,
+      layouts,
       firstLandscape: first,
       resumedPlayer: c.state.player,
       newPlayer: d.state.player,
