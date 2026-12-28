@@ -95,7 +95,7 @@ try {
   await p.keyboard.press("e");
   await p.waitForTimeout(400);
   const turned = await p.screenshot({
-    path: `reports/pauseCamera78-${Number(wk)}.png`,
+    path: `${process.env.REPORT_PREFIX ?? "reports/pauseCamera"}-${Number(wk)}.png`,
   });
   await p.evaluate(
     () => (document.querySelector("#hud").style.visibility = ""),

@@ -195,8 +195,9 @@ export function draw() {
   if (previous && pose !== previous) motionUntil = now + 220;
   previous = pose;
   const moving = now < motionUntil;
-  let key = [width, height, pose, moving].join();
-  if (last != key || damage) {
+  // Full detail is unchanged when motion ends; only deferred shadows need a refresh.
+  const key = [width, height, pose].join();
+  if (last !== key || damage || (!moving && renderer.shadowMap.needsUpdate)) {
     landscapePass = true;
     const target = cache;
     const ratio = 1;
