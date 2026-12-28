@@ -29,10 +29,15 @@ const rows: {
   score: number[];
   population: number[];
 }[] = [];
-for (const level of [1, 2])
+const levels = process.argv.includes("--veteran") ? [2] : [1, 2];
+const seeds = Number(
+  process.argv.find((a) => a.startsWith("--seeds="))?.slice(8) ?? 12,
+);
+assert(Number.isInteger(seeds) && seeds > 0 && seeds <= 100);
+for (const level of levels)
   for (const player of [0, 1])
     for (const first of [0, 1])
-      for (let i = 1; i <= 12; i++) {
+      for (let i = 1; i <= seeds; i++) {
         const seed = 19440606 + i * 48271,
           g: Battle = new Battle(
             worldId === "crossing" ? village() : createMap(worldId),
@@ -80,7 +85,7 @@ for (const level of [1, 2])
           }),
         );
       }
-for (const level of [1, 2])
+for (const level of levels)
   for (const first of [0, 1]) {
     const subset = rows.filter((r) => r.level === level && r.first === first);
     console.log(

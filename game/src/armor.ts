@@ -19,7 +19,13 @@ import {
 import { type Squad, type Man, recruit, alive, center, order } from "./units";
 import { cover, type Battle } from "./combat";
 export type Vehicle = {
-  coverMove?: { point: Point; block: number; until: number };
+  coverMove?: {
+    point: Point;
+    block: number;
+    until: number;
+    service?: true;
+    serviceAfter?: number;
+  };
   coverAfter?: number;
   traffic?: YieldState;
   trafficDelay?: number;

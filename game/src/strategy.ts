@@ -1,3 +1,4 @@
+import { recoverCoveredArmor } from "./coverRecovery";
 import { decisionContacts } from "./decisionContacts";
 import { worldOf } from "./worlds";
 import { armyOf } from "./armies";
@@ -224,6 +225,7 @@ export function strategy(g: Battle, t: number) {
       continue;
     }
     if (s.vehicle?.repair) continue;
+    if (recoverCoveredArmor(g, s, contacts)) continue;
     if (
       g.level &&
       s.stress > 0.65 &&

@@ -44,6 +44,7 @@ export function armorCover(
   const plan = v.coverMove;
   if (plan) {
     if (
+      !plan.service &&
       plan.until > g.time &&
       g.blocks[plan.block]?.hp > 0 &&
       dist(s.goal, plan.point) < 1.3 &&
