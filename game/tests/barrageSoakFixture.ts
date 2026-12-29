@@ -79,9 +79,13 @@ const data = snapshot(g, {
   selected: [0],
   fog: new Uint8Array(worlds.railway.fog ** 2),
 });
+const name =
+  process.argv.find((a) => a.startsWith("--name="))?.slice(7) ??
+  "barrageSoak85";
+assert(/^[A-Za-z0-9-]+$/.test(name));
 mkdirSync("reports", { recursive: true });
 writeFileSync(
-  "reports/barrageSoak85.json",
+  `reports/${name}.json`,
   JSON.stringify({
     save: { ...data, view: { ...data.view, fog: Array.from(data.view.fog) } },
     charge,

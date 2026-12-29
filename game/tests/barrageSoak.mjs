@@ -2,12 +2,17 @@ import { chromium, webkit } from "playwright";
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 const wk = process.argv.includes("--webkit"),
+  name =
+    process.argv.find((a) => a.startsWith("--name="))?.slice(7) ??
+    "barrageSoak85",
   duration = Number(
     process.argv.find((a) => a.startsWith("--ms="))?.slice(5) ?? 600000,
   ),
-  payload = JSON.parse(await readFile("reports/barrageSoak85.json", "utf8")),
+  payload = JSON.parse(await readFile(`reports/${name}.json`, "utf8")),
   fixture = payload.save,
   charge = payload.charge;
+assert(/^[A-Za-z0-9-]+$/.test(name));
+assert(Number.isFinite(duration) && duration >= 10000);
 const b = wk
   ? await webkit.launch()
   : await chromium.launch({
@@ -202,8 +207,39 @@ try {
       );
       assert(
         s.squads.every((u) =>
-          u.men.every((m) => Number.isFinite(m.x + m.z + m.hp)),
+          u.men.every(
+            (m) =>
+              Number.isFinite(m.x + m.z + m.hp + m.angle) &&
+              m.route.every((p) => Number.isFinite(p.x + p.z)),
+          ),
         ),
+      );
+      for (const u of s.squads) {
+        const contact = u.marchContact;
+        if (contact) {
+          assert(
+            Number.isFinite(
+              contact.goal.x +
+                contact.goal.z +
+                contact.until +
+                contact.lastSeen,
+            ),
+          );
+          assert(
+            !u.vehicle?.traffic && u.boarding == null && u.carrier == null,
+          );
+          assert(u.men.every((m) => m.hp <= 0 || !m.route.length));
+          assert(contact.until > s.time - 0.051);
+        }
+        if (u.vehicle?.traffic)
+          assert(
+            Number.isFinite(u.vehicle.traffic.elapsed) &&
+              u.vehicle.traffic.elapsed <= 28.051,
+          );
+      }
+      assert.equal(
+        await p.locator("#quality").evaluate((e) => e.selectedIndex),
+        0,
       );
       assert.equal(d.view.fog.length, 384 ** 2);
       assert(s.time >= lastTime);
@@ -232,6 +268,9 @@ try {
         shells: s.shells.length,
         craters: s.craters.length,
         squads: s.squads.length,
+        fireHolds: s.squads.filter((u) => u.marchContact).length,
+        detours: s.squads.filter((u) => u.vehicle?.recovery).length,
+        yielding: s.squads.filter((u) => u.vehicle?.traffic).length,
         deadMen: s.squads
           .filter((u) => !u.vehicle)
           .flatMap((u) => u.men)
@@ -313,10 +352,10 @@ try {
     assert(Math.abs(a.progress - b.progress) <= dt / 5 + 1e-7);
   }
   await writeFile(
-    `reports/barrageSoak85-state-${Number(wk)}.json`,
+    `reports/${name}-state-${Number(wk)}.json`,
     JSON.stringify(final),
   );
-  await p.screenshot({ path: `reports/barrageSoak85-${Number(wk)}.png` });
+  await p.screenshot({ path: `reports/${name}-${Number(wk)}.png` });
   assert.deepEqual(errors, []);
   console.log(
     JSON.stringify({
