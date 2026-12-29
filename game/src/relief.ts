@@ -1,13 +1,18 @@
 import { armyOf } from "./armies";
-import { defender, type LastSighting } from "./fordMemory";
+import { defender, resourceDefenders, type LastSighting } from "./fordMemory";
 import type { Battle } from "./combat";
 import { clear, dist, pt } from "./map";
 import { alive, center, type Squad } from "./units";
 import { connected } from "./supply";
 import { guardFord } from "./tactics";
 import { spec } from "./weapons";
+import { guardResource, resourceApproach } from "./resourceGuard";
 
-export type FordTask = { index: 2 | 4; until: number; last?: LastSighting };
+export type FordTask = {
+  index: 2 | 4 | 5 | 6 | 7 | 8;
+  until: number;
+  last?: LastSighting;
+};
 
 export function relief(
   g: Battle,
@@ -43,7 +48,10 @@ export function relief(
   if (!caller) return;
   const index = caller.fordTask!.index,
     ford = map.nodes[index];
-  const threat = defender(g, ford, contacts);
+  const threat =
+    index >= 5
+      ? resourceDefenders(g, ford, contacts, alive(caller))[0]
+      : defender(g, ford, contacts);
   const uncertain = caller.fordTask!.last;
   if (car) {
     if (
@@ -63,11 +71,29 @@ export function relief(
         s.goal = center(s);
         return { index, target: threat.id };
       }
-      return { index, point: pt(ford.x, sign * 6), target: threat.id };
+      return {
+        index,
+        point:
+          index >= 5 ? resourceApproach(g, index, t, 6) : pt(ford.x, sign * 6),
+        target: threat.id,
+      };
     }
-    return { index, point: pt(ford.x, sign * (uncertain ? 8 : 1.5)) };
+    return {
+      index,
+      point:
+        index >= 5
+          ? resourceApproach(g, index, t, uncertain ? 8 : 1.5)
+          : pt(ford.x, sign * (uncertain ? 8 : 1.5)),
+    };
   }
   if (threat) {
+    if (index >= 5) {
+      if (!guardResource(g, s, contacts, index) && dist(s.goal, ford) < 5) {
+        for (const m of alive(s)) m.route = [];
+        s.goal = center(s);
+      }
+      return { index };
+    }
     // A newly spotted vehicle can interrupt a return already under way.
     if (dist(s.goal, ford) < 5 && !guardFord(g, s, contacts, ford)) {
       for (const m of alive(s)) m.route = [];
@@ -77,5 +103,9 @@ export function relief(
   }
   if (uncertain) return { index };
   if (s.stress > 0.55) return { index };
-  return { index, point: pt(ford.x, sign * 1.1) };
+  return {
+    index,
+    point:
+      index >= 5 ? resourceApproach(g, index, t, 1.1) : pt(ford.x, sign * 1.1),
+  };
 }

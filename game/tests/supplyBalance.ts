@@ -28,6 +28,7 @@ const rows: {
   seconds: number;
   score: number[];
   population: number[];
+  resourceTasks: number;
 }[] = [];
 const levels = process.argv.includes("--veteran") ? [2] : [1, 2];
 const seeds = Number(
@@ -52,6 +53,8 @@ for (const level of levels)
           interval = level === 1 ? 50 : 25;
         g.seed = seed;
         g.next = Infinity;
+        const tasks = new Map<number, number>();
+        let resourceTasks = 0;
         for (
           let tick = 0;
           tick < (worldId === "crossing" ? 4800 : 12000) && g.winner < 0;
@@ -60,6 +63,15 @@ for (const level of levels)
           if (tick % interval === 0) {
             strategy(g, first);
             strategy(g, 1 - first);
+            for (const s of g.squads)
+              if (
+                s.fordTask &&
+                s.fordTask.index >= 5 &&
+                tasks.get(s.id) !== s.fordTask.until
+              ) {
+                resourceTasks++;
+                tasks.set(s.id, s.fordTask.until);
+              }
           }
           g.step();
           for (const team of [0, 1]) assert(population(g, team) <= popCap);
@@ -73,6 +85,7 @@ for (const level of levels)
           seconds: +g.time.toFixed(2),
           score: g.score.map((n) => +n.toFixed(2)),
           population: [population(g, 0), population(g, 1)],
+          resourceTasks,
         };
         rows.push(row);
         console.log(

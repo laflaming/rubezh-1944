@@ -1,4 +1,5 @@
 import { recoverCoveredArmor } from "./coverRecovery";
+import { guardResource } from "./resourceGuard";
 import { decisionContacts } from "./decisionContacts";
 import { worldOf } from "./worlds";
 import { armyOf } from "./armies";
@@ -507,6 +508,7 @@ export function strategy(g: Battle, t: number) {
     const n = map.nodes[target];
     if ((target === 2 || target === 4) && guardFord(g, s, contacts, n))
       continue;
+    if (guardResource(g, s, contacts, target)) continue;
     if (defendHouse(g, s, contacts, n)) continue;
     if (react(g, s, contacts, n)) continue;
     if (
