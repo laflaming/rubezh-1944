@@ -1,3 +1,4 @@
+import { localTraffic, trafficPoint, type TrafficFrame } from "./localTraffic";
 import { type Point, type Block, pt, dist, free } from "./map";
 import { inheritWorld, worldOf } from "./worlds";
 import { hullRadius } from "./weapons";
@@ -5,6 +6,7 @@ import { vehicleObstacles, vehiclePath } from "./mobility";
 import type { Squad } from "./units";
 
 export type YieldState = {
+  frame?: TrafficFrame;
   other: number;
   lane: number;
   goal: Point;
@@ -168,8 +170,10 @@ export function traffic(
     }
     if (y.phase === "wait") {
       const passed =
-        other.men[0].z * y.sign >=
-        y.bay.z * y.sign + hullRadius(other.vehicle!.kind) - 0.1;
+        trafficPoint(other.men[0], y.frame).z * y.sign >=
+        trafficPoint(y.bay, y.frame).z * y.sign +
+          hullRadius(other.vehicle!.kind) -
+          0.1;
       if (
         y.retry <= 0 &&
         (passed || !other.men[0].route.length) &&
@@ -183,10 +187,12 @@ export function traffic(
           v.kind,
           radius,
         );
-        const crossing = route.find((p) => Math.abs(p.z) < 3);
+        const crossing = route.find(
+          (p) => Math.abs(trafficPoint(p, y.frame).z) < 3,
+        );
         if (
           crossing &&
-          Math.abs(crossing.x - y.lane) < 3 &&
+          (y.frame || Math.abs(crossing.x - y.lane) < 3) &&
           dist(route.at(-1) ?? m, s.goal) < 0.75
         ) {
           resume(s, blocks, route);
@@ -204,10 +210,10 @@ export function traffic(
       u.vehicle.traffic.phase === "back",
   );
   if (yielding) return true;
-  if (!m.route.length || v.repair || v.trafficDelay > 0 || Math.abs(m.z) > 7)
-    return false;
+  if (!m.route.length || v.repair || v.trafficDelay > 0) return false;
+  if (Math.abs(m.z) > 7) return localTraffic(s, squads, blocks);
   const lane = worldOf(blocks).crossings.find((x) => Math.abs(m.x - x) < 2);
-  if (lane == null) return false;
+  if (lane == null) return localTraffic(s, squads, blocks);
   const other = squads.find(
     (u) =>
       u !== s &&
@@ -225,7 +231,7 @@ export function traffic(
       (s.goal.z - m.z) * (u.goal.z - u.men[0].z) < 0 &&
       dist(m, u.men[0]) < radius + hullRadius(u.vehicle.kind) + 3,
   );
-  if (!other) return false;
+  if (!other) return localTraffic(s, squads, blocks);
   const back = s.id > other.id ? s : other,
     front = back === s ? other : s;
   if (!begin(back, front, blocks, lane, squads)) {
