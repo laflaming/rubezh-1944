@@ -24,10 +24,10 @@ const footprints = new WeakMap<
     sign: number;
     range: number;
     generation: number;
-    cells: Uint16Array;
+    cells: Uint32Array;
   }
 >();
-let traced = new Uint16Array(mask.length);
+let traced = new Uint32Array(mask.length);
 let marked = new Uint8Array(mask.length);
 export function configureFog(world: World) {
   if (fogWorld === world.id && size === world.fog) return;
@@ -39,7 +39,7 @@ export function configureFog(world: World) {
   );
   mask = new Uint8Array(size * size);
   previousMask = new Uint8Array(size * size);
-  traced = new Uint16Array(size * size);
+  traced = new Uint32Array(size * size);
   marked = new Uint8Array(size * size);
   generation++;
 }
@@ -86,7 +86,6 @@ export function reveal(own: Squad[], blocks: Block[]) {
         continue;
       }
       let count = 0;
-      marked.fill(0);
       const origin = height(m.x, m.z);
       for (const [dx, dz] of rays) {
         if (
@@ -108,6 +107,8 @@ export function reveal(own: Squad[], blocks: Block[]) {
             break;
         }
       }
+      // Reset only cells touched by this observer. Large maps exceed 65,535 indices.
+      for (let i = 0; i < count; i++) marked[traced[i]] = 0;
       footprints.set(m, {
         x: m.x,
         z: m.z,
