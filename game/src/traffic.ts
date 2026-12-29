@@ -137,7 +137,12 @@ export function traffic(
   if (v.recovery && !v.traffic) {
     if (dist(v.recovery, s.goal) > 0.1 || dist(m, s.goal) < 0.75)
       v.recovery = undefined;
-    else if (!m.route.length && !v.repair && v.trafficDelay <= 0) {
+    else if (
+      !m.route.length &&
+      !s.marchContact &&
+      !v.repair &&
+      v.trafficDelay <= 0
+    ) {
       m.route = vehiclePath(
         m,
         s.goal,

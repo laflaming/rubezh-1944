@@ -2,9 +2,9 @@ import { chromium, webkit } from "playwright";
 import { readFile, writeFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 const wk = process.argv.includes("--webkit"),
-  infos = JSON.parse(
-    await readFile("reports/marchFire89-fixtures.json", "utf8"),
-  );
+  recovery = process.argv.includes("--recovery"),
+  suite = recovery ? "contactRecovery90" : "marchFire89",
+  infos = JSON.parse(await readFile(`reports/${suite}-fixtures.json`, "utf8"));
 const browser = wk
   ? await webkit.launch()
   : await chromium.launch({
@@ -67,8 +67,8 @@ try {
         }),
       data,
     );
-  const save = async () => {
-    await p.tap("#pause");
+  const save = async (pause = true) => {
+    if (pause) await p.tap("#pause");
     await p.tap("#save");
     await p.waitForFunction(
       () => document.querySelector("#save")?.textContent === "Сохранено",
@@ -87,7 +87,7 @@ try {
     }, t);
   for (const info of infos) {
     const fixture = JSON.parse(
-      await readFile(`reports/marchFire89-fixture-${info.role}.json`, "utf8"),
+      await readFile(`reports/${suite}-fixture-${info.role}.json`, "utf8"),
     );
     await p.setViewportSize({
       width: info.role === "rifle" ? 640 : info.role === "su85" ? 844 : 740,
@@ -105,24 +105,36 @@ try {
       "opponent starts outside current sight",
     );
     await p.waitForFunction(
-      (id) => document.getElementById("s" + id)?.textContent.includes("Бой"),
-      info.actor,
+      ({ id, pause }) => {
+        if (!document.getElementById("s" + id)?.textContent.includes("Бой"))
+          return false;
+        // Capture a short hold in the same browser task, before screenshot work.
+        if (pause) document.getElementById("pause").click();
+        return true;
+      },
+      { id: info.actor, pause: recovery },
     );
     assert((await p.locator(".tag.enemy").count()) > 0);
     await p.screenshot({
-      path: `reports/marchFire89-contact-${Number(wk)}-${info.role}.png`,
+      path: `reports/${suite}-contact-${Number(wk)}-${info.role}.png`,
     });
-    const middle = await save(),
+    const middle = await save(!recovery),
       actor = middle.state.squads[info.actor];
+    await writeFile(
+      `reports/${suite}-middle-${Number(wk)}-${info.role}.json`,
+      JSON.stringify(middle),
+    );
     assert(actor.marchContact);
+    if (recovery) assert.deepEqual(actor.vehicle.recovery, info.goal);
     assert.deepEqual(actor.goal, info.goal);
     assert(actor.men.every((m) => m.hp <= 0 || m.route.length === 0));
-    if (info.role === "rifle") {
+    if (info.role === "rifle" || recovery) {
       await p.tap("#resume");
       await p.tap("#s" + info.actor);
       await p.tap("#stop");
       const stopped = await save();
       assert(!stopped.state.squads[info.actor].marchContact);
+      if (recovery) assert(!stopped.state.squads[info.actor].vehicle.recovery);
       await p.tap("#resume");
       await time(stopped.state.time + 2);
       const later = await save();
@@ -184,11 +196,12 @@ try {
       };
     });
     await p.screenshot({
-      path: `reports/marchFire89-arrived-${Number(wk)}-${info.role}.png`,
+      path: `reports/${suite}-arrived-${Number(wk)}-${info.role}.png`,
     });
     const final = await save(),
       unit = final.state.squads[info.actor];
     assert(!unit.marchContact);
+    if (recovery) assert(!unit.vehicle.recovery);
     assert.deepEqual(unit.goal, info.goal);
     assert(unit.men.every((m) => m.hp <= 0 || m.route.length === 0));
     const men = unit.men.filter((m) => m.hp > 0),
@@ -204,7 +217,7 @@ try {
       0,
     );
     await writeFile(
-      `reports/marchFire89-state-${Number(wk)}-${info.role}.json`,
+      `reports/${suite}-state-${Number(wk)}-${info.role}.json`,
       JSON.stringify(final),
     );
     rows.push({
@@ -222,7 +235,7 @@ try {
   }
   assert.deepEqual(errors, []);
   await writeFile(
-    `reports/marchFire89-browser-${Number(wk)}.json`,
+    `reports/${suite}-browser-${Number(wk)}.json`,
     JSON.stringify(
       { engine: browser.browserType().name(), rows, errors },
       null,

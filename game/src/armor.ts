@@ -185,7 +185,7 @@ export function drive(s: Squad, blocks: Block[], squads: Squad[], dt: number) {
   m.walk = 0;
   if (!driveCorridor(m, p, obstacles, radius - 0.12) || obstacle) {
     v.speed = 0;
-    if (++v.blocked >= 6) {
+    if (++v.blocked >= 6 && !s.marchContact) {
       const detour = obstacle
         ? inheritWorld(blocks, [
             ...blocks,
