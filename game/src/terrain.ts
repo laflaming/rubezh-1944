@@ -8,6 +8,14 @@ import { foliage } from "./leaves";
 import * as T from "three";
 import { landscape as scene, orbit, camera, focus, zoom } from "./view";
 import { floorHeight, height, type Block } from "./map";
+import {
+  deckWidth,
+  deckY,
+  plankDepth,
+  plankHeight,
+  plankSpacing,
+  planksPerSide,
+} from "./bridgeDeck";
 let seed = 23;
 const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const leaf = new T.PlaneGeometry(),
@@ -309,8 +317,16 @@ function buildScenery(world: World) {
           box(0x958975, x + dx, height(x + dx, z) + 0.12, z + 2, 0.12, 0.12, 4);
     }
   for (const cx of world.bridges) {
-    for (let i = -7; i <= 7; i++)
-      box(0x795d44, cx, 0.035, i * 0.48, 6.9, 0.13, 0.465);
+    for (let i = -planksPerSide; i <= planksPerSide; i++)
+      box(
+        0x795d44,
+        cx,
+        deckY,
+        i * plankSpacing,
+        deckWidth,
+        plankHeight,
+        plankDepth,
+      );
     for (let s of [-1, 1]) {
       box(0x514538, cx + 3.46 * s, 0.78, 0, 0.14, 0.16, 7);
       for (let i = -3; i <= 3; i += 2)

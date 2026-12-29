@@ -1,5 +1,11 @@
 import { scoutWheelAngle } from "./scoutSteering";
 import { infantryGait } from "./infantryGait";
+import {
+  bootDepth,
+  bootForward,
+  bootHeight,
+  infantryFooting,
+} from "./infantryFooting";
 import { armyOf } from "./armies";
 import { vehicleShadows } from "./contactShadow";
 import { runningGear } from "./suspension";
@@ -16,7 +22,7 @@ import {
   t70TurretGeometry,
 } from "./sovietArmorGeometry";
 import * as T from "three";
-import { scene, renderer, camera, zoom, detail } from "./view";
+import { scene, renderer, camera, zoom, detail, currentWorld } from "./view";
 import { height } from "./map";
 import { alive, type Squad } from "./units";
 const shadows = vehicleShadows(scene);
@@ -182,7 +188,8 @@ export function models(squads: Squad[], selected: number[]) {
     for (let m of alive(s)) {
       if (s.vehicle || !inFrame(m.x, m.z, 1.65)) continue;
       root.rotation.set(0, 0, 0, "XYZ");
-      root.position.set(m.x, (m.port?.floor ?? height(m.x, m.z)) + 0.05, m.z);
+      const ground = m.port?.floor ?? height(m.x, m.z);
+      root.position.set(m.x, ground + 0.05, m.z);
       root.rotation.x = m.hit > 0 ? -0.13 : 0;
       root.rotation.y = m.angle;
       root.updateMatrix();
@@ -196,6 +203,10 @@ export function models(squads: Squad[], selected: number[]) {
         m.walk,
         m.pose,
       );
+      const footing =
+        !distant && !m.port && m.hit <= 0
+          ? infantryFooting(currentWorld, m.x, m.z, m.angle, ground)
+          : undefined;
       const collecting =
         s.retrieval && m === s.men[s.gunner] && s.setup < graspTime;
       const operator =
@@ -206,11 +217,7 @@ export function models(squads: Squad[], selected: number[]) {
         s.retrieval?.lifting && m === s.men[s.gunner]
           ? Math.max(0, 1 - Math.abs(s.setup - graspTime) / 0.4)
           : 0;
-      const pitch =
-        0.14 +
-        prone * 1.14 +
-        lean +
-        reach * (1 - prone) * 1.14;
+      const pitch = 0.14 + prone * 1.14 + lean + reach * (1 - prone) * 1.14;
       const sy = hip + 0.5 * Math.cos(pitch),
         sz = back + 0.5 * Math.sin(pitch);
       const gun =
@@ -234,18 +241,21 @@ export function models(squads: Squad[], selected: number[]) {
         const front = k === 1;
         const { kneeY, kneeZ, footY, footZ, toe } = leg(k);
         const side = k * (0.115 + 0.09 * prone);
-        limb(pants, 0.2, k * 0.1, hip, back, side, kneeY, kneeZ);
-        limb(pants, 0.166, side, kneeY, kneeZ, side, footY, footZ);
+        const contact = footing?.(side, footZ, toe);
+        const lift = contact?.lift ?? 0;
+        const knee = kneeY + lift * 0.38;
+        limb(pants, 0.2, k * 0.1, hip, back, side, knee, kneeZ);
+        limb(pants, 0.166, side, knee, kneeZ, side, footY + lift, footZ);
         part(
           0,
           boot,
           side,
-          footY,
-          footZ + 0.04,
+          footY + lift,
+          footZ + bootForward,
           0.17,
-          0.165,
-          0.3,
-          toe,
+          bootHeight,
+          bootDepth,
+          contact?.pitch ?? toe,
         );
         const arm = gun?.arm(k);
         const grip = front ? 0.28 : 0.61;

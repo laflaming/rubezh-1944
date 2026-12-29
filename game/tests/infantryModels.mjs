@@ -5,7 +5,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 
 await mkdir("reports", { recursive: true });
 const wk = process.argv.includes("--webkit");
-const tag = `infantry-0.20.69-${wk ? "webkit" : "chromium"}`;
+const tag = `infantry-0.20.70-${wk ? "webkit" : "chromium"}`;
 const server = await createServer({
   server: { host: "127.0.0.1", port: wk ? 5311 : 5310, hmr: false },
   logLevel: "error",
@@ -49,9 +49,20 @@ try {
     v.fogMap.image.data.fill(255);
     v.fogMap.needsUpdate = true;
     terrain([]);
-    window.gallery = ({ title, phase, speed, zoom, quality }) => {
+    window.gallery = ({
+      title,
+      phase,
+      speed,
+      zoom,
+      quality,
+      x = 0,
+      z = 14,
+      angle = 0,
+      yaw = 0.65,
+    }) => {
+      v.focus.set(x, 0, z);
       v.resize(1, quality);
-      v.adjust(0.65 - v.yaw, zoom / v.zoom);
+      v.adjust(yaw - v.yaw, zoom / v.zoom);
       v.settleCamera();
       for (const [
         i,
@@ -59,6 +70,9 @@ try {
           men: [m],
         },
       ] of troops.entries()) {
+        m.x = x + 2.8 * (i - 1);
+        m.z = z;
+        m.angle = angle;
         m.phase = phase + i * 0.22;
         m.walk = speed;
       }
@@ -100,6 +114,28 @@ try {
       title: "После остановки",
       phase: 1.5 * Math.PI,
       speed: 0,
+    },
+    slope: {
+      ...base,
+      title: "Шаг на склоне",
+      x: -18,
+      z: 12,
+      yaw: 2.12,
+      angle: -0.5,
+      zoom: 10,
+      phase: 1.5 * Math.PI,
+      speed: 2.65,
+    },
+    bridge: {
+      ...base,
+      title: "Шаг по настилу моста",
+      x: 0,
+      z: 0.7,
+      yaw: 0.7,
+      angle: 0,
+      zoom: 12,
+      phase: 0.5 * Math.PI,
+      speed: 2.65,
     },
     distant: {
       ...base,
