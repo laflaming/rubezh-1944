@@ -1,3 +1,10 @@
+import {
+  advanceDriveRoute,
+  driveSpeed,
+  straightDriveDistance,
+  distanceToDriveSegment,
+  driveCorridor,
+} from "./vehicleSteering";
 import { traffic, cancelYield, type YieldState } from "./traffic";
 import { armyOf, type Army } from "./armies";
 import { engageArmor } from "./engagement";
@@ -102,8 +109,23 @@ export function drive(s: Squad, blocks: Block[], squads: Squad[], dt: number) {
     if (m.hp >= 100) v.tracks = v.engine = v.gun = v.repair = false;
   }
   const wait = traffic(s, squads, blocks, dt);
-  while (m.route.length && dist(m, m.route[0]) < 0.19) m.route.shift();
-  let q = m.route[0],
+  const obstacles = vehicleObstacles(blocks, v.kind);
+  const radius = hullRadius(v.kind);
+  let q = advanceDriveRoute(
+      m,
+      m.route,
+      v.speed,
+      obstacles,
+      radius - 0.12,
+      (from, to) =>
+        squads.some(
+          (n) =>
+            n !== s &&
+            n.vehicle &&
+            distanceToDriveSegment(n.men[0], from, to) <
+              radius + hullRadius(n.vehicle.kind) + 0.16,
+        ),
+    ),
     speed = 0;
   if (!q && v.facing != null && !v.repair && Math.abs(v.speed) < 0.05) {
     m.angle = approach(
@@ -128,10 +150,14 @@ export function drive(s: Squad, blocks: Block[], squads: Squad[], dt: number) {
       (v.engine ? 0.43 : 1) *
       (v.tracks ? 0.52 : 1) *
       (v.reverse ? 0.53 : 1);
-    if (Math.abs(delta) < 0.35)
-      speed =
-        Math.min(limit, Math.sqrt(8 * brakingDistance(m))) *
-        (v.reverse ? -1 : 1);
+    speed =
+      driveSpeed(
+        limit,
+        cfg.turn * (v.tracks ? 0.42 : 1),
+        delta,
+        dist(m, q),
+        straightDriveDistance(m, m.route),
+      ) * (v.reverse ? -1 : 1);
   }
   if (armyOf(s) === 2 && v.kind === "destroyer")
     v.turret =
@@ -141,12 +167,13 @@ export function drive(s: Squad, blocks: Block[], squads: Squad[], dt: number) {
     speed,
     dt * (Math.abs(speed) > Math.abs(v.speed) ? 2.2 : 6),
   );
-  const travel = v.speed * dt;
+  const travel =
+    Math.sign(v.speed) *
+    Math.min(Math.abs(v.speed * dt), q ? dist(m, q) : Infinity);
   const p = pt(
     m.x + Math.sin(m.angle) * travel,
     m.z + Math.cos(m.angle) * travel,
   );
-  const radius = hullRadius(v.kind);
   const obstacle = squads.find(
     (n) =>
       n !== s &&
@@ -155,7 +182,7 @@ export function drive(s: Squad, blocks: Block[], squads: Squad[], dt: number) {
       dist(n.men[0], p) < dist(n.men[0], m),
   );
   m.walk = 0;
-  if (!free(p, vehicleObstacles(blocks, v.kind), radius - 0.12) || obstacle) {
+  if (!driveCorridor(m, p, obstacles, radius - 0.12) || obstacle) {
     v.speed = 0;
     if (++v.blocked >= 6) {
       const detour = obstacle
@@ -408,18 +435,4 @@ export function armorAI(g: Battle, s: Squad) {
     v.reverse = retreat;
   }
   s.target = threats.find((f) => f.vehicle)?.id ?? -1;
-}
-function brakingDistance(m: Man) {
-  const [first, second] = m.route;
-  let distance = dist(m, first);
-  if (!second) return distance;
-  const dx = second.x - first.x,
-    dz = second.z - first.z;
-  for (let i = 1; i < m.route.length; i++) {
-    const p = m.route[i - 1],
-      q = m.route[i];
-    if (q.x - p.x !== dx || q.z - p.z !== dz) break;
-    distance += dist(p, q);
-  }
-  return distance;
 }

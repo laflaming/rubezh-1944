@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Battle } from "../src/combat";
-import { pt, village } from "../src/map";
+import { pt, village, dist, clear } from "../src/map";
 import {
   connected,
   request,
@@ -11,6 +11,8 @@ import {
   check,
 } from "../src/supply";
 import { alive, center } from "../src/units";
+import { spec } from "../src/weapons";
+import { armyOf } from "../src/armies";
 function match() {
   const g = new Battle(village(), 0, 1, () => 0.53, true, true);
   g.next = Infinity;
@@ -145,7 +147,36 @@ test("Veteran armour supports the bridge while riflemen pause to fire", () => {
     if (i % 26 === 0) {
       for (const team of [0, 1]) {
         strategy(g, team);
-        assert.deepEqual(g.squads[4 + team].goal, pt(0, team ? -6 : 6));
+        const s = g.squads[4 + team],
+          goal = pt(0, team ? -6 : 6);
+        if (dist(s.goal, goal) > 0.001) {
+          // Smoother motion can put the opposing tank in range earlier.
+          const enemy = g.squads.find((u) => u.id === s.target);
+          assert.ok(
+            enemy?.vehicle && enemy.team !== team && g.seen(enemy, team),
+          );
+          assert.ok(clear(center(s), center(enemy), g.blocks));
+          assert.ok(
+            dist(center(s), center(enemy)) <=
+              spec(armyOf(s), s.vehicle!.kind).range,
+          );
+          const c = center(s),
+            e = center(enemy);
+          if (s.men[0].route.length) {
+            assert.equal(s.vehicle!.reverse, true);
+            assert.ok(dist(s.goal, c) <= 6.01);
+            assert.ok(
+              (s.goal.x - c.x) * (e.x - c.x) + (s.goal.z - c.z) * (e.z - c.z) <
+                0,
+            );
+          } else assert.ok(dist(s.goal, c) < 0.001);
+          assert.ok(
+            Math.abs(s.goal.x) < 3 &&
+              s.goal.z * (team ? -1 : 1) > 0 &&
+              Math.abs(s.goal.z) < 15,
+            "support remains on its bridge bank",
+          );
+        } else assert.deepEqual(s.goal, goal);
       }
     }
     g.step();

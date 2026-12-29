@@ -78,13 +78,18 @@ for (const team of [0, 1])
             }
             g.step();
             copy.step();
+            // Faster, smoother driving may finish evacuation before this
+            // fixed observation window. Check safety rather than old timing.
+            if (inf.carrier == null) {
+              assert(dist(car.men[0], pt(0, sign * 15)) > dangerRadius + 6.5);
+              assert(
+                alive(inf).every(
+                  (m) => dist(m, pt(0, sign * 15)) > dangerRadius,
+                ),
+              );
+            }
           }
           assert.deepEqual(snapshot(copy, view).state, snapshot(g, view).state);
-          assert.equal(
-            inf.carrier,
-            car.id,
-            "no unloading while still in the evacuation area",
-          );
         },
       );
 
