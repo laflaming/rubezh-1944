@@ -1,3 +1,4 @@
+import { recordScoutTurn } from "./scoutSteering";
 import {
   advanceDriveRoute,
   driveSpeed,
@@ -101,7 +102,9 @@ export function faceHull(s: Squad, point: Point) {
 export function drive(s: Squad, blocks: Block[], squads: Squad[], dt: number) {
   const v = s.vehicle!,
     m = s.men[0],
-    cfg = spec(armyOf(s), v.kind);
+    cfg = spec(armyOf(s), v.kind),
+    previousAngle = m.angle,
+    animateSteering = v.kind === "scout" && armyOf(s) === 2;
   v.recoil = Math.max(0, v.recoil - dt * 1.6);
   m.hit = Math.max(0, m.hit - dt);
   m.cool -= dt;
@@ -185,6 +188,7 @@ export function drive(s: Squad, blocks: Block[], squads: Squad[], dt: number) {
   m.walk = 0;
   if (!driveCorridor(m, p, obstacles, radius - 0.12) || obstacle) {
     v.speed = 0;
+    if (animateSteering) recordScoutTurn(v, 0, 0);
     if (++v.blocked >= 6 && !s.marchContact) {
       const detour = obstacle
         ? inheritWorld(blocks, [
@@ -221,6 +225,7 @@ export function drive(s: Squad, blocks: Block[], squads: Squad[], dt: number) {
   Object.assign(m, p);
   m.walk = Math.abs(v.speed);
   m.phase += travel;
+  if (animateSteering) recordScoutTurn(v, m.angle - previousAngle, travel);
   return crushed;
 }
 export function armorSide(m: Man, source: Point) {

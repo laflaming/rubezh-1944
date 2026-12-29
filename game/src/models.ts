@@ -1,3 +1,4 @@
+import { scoutWheelAngle } from "./scoutSteering";
 import { armyOf } from "./armies";
 import { vehicleShadows } from "./contactShadow";
 import { runningGear } from "./suspension";
@@ -78,10 +79,11 @@ function part(
   d: number,
   rx = 0,
   rz = 0,
+  ry = 0,
 ) {
   local.position.set(x, y, z);
   local.scale.set(w, h, d);
-  local.rotation.set(rx, 0, rz);
+  local.rotation.set(rx, ry, rz, "YXZ");
   local.updateMatrix();
   let mesh = batches[i];
   // Long battles can leave many wrecks on screen alongside fresh armour.
@@ -736,44 +738,52 @@ function drawTank(s: Squad, selected: boolean) {
       for (const z of axles) {
         const size = car ? 0.94 : german || soviet ? 0.82 : 0.68,
           y = (car ? 0.47 : size * 0.5 + 0.075) + gear.offset(k, z);
-        part(2, rubber, axle, y, z, size, 0.41, size, 0, Math.PI / 2);
-        part(
-          2,
-          paint,
-          axle + k * 0.217,
-          y,
-          z,
-          size * 0.68,
-          0.055,
-          size * 0.68,
-          0,
-          Math.PI / 2,
-        );
-        part(
-          2,
-          steel,
-          axle + k * 0.257,
-          y,
-          z,
-          0.22,
-          0.08,
-          0.22,
-          0,
-          Math.PI / 2,
-        );
+        const steering =
+          soviet && car && z > 0 && !distant && !dead
+            ? scoutWheelAngle(v, axle)
+            : 0;
+        const cos = Math.cos(steering),
+          sin = Math.sin(steering);
+        const wheelPart = (
+          color: number,
+          side: number,
+          width: number,
+          depth: number,
+        ) =>
+          part(
+            2,
+            color,
+            axle + side * cos,
+            y,
+            z - side * sin,
+            width,
+            depth,
+            width,
+            0,
+            Math.PI / 2,
+            steering,
+          );
+        wheelPart(rubber, 0, size, 0.41);
+        wheelPart(paint, k * 0.217, size * 0.68, 0.055);
+        wheelPart(steel, k * 0.257, 0.22, 0.08);
         if (!distant)
           for (let j = 0; j < 4; j++) {
             const a =
               (2 * (m.phase - axle * m.angle)) / size + (j * Math.PI) / 2;
+            const face = k * 0.25,
+              along = 0.21 * Math.sin(a);
             part(
               0,
               steel,
-              axle + k * 0.25,
+              axle + face * cos + along * sin,
               y + 0.21 * Math.cos(a),
-              z + 0.21 * Math.sin(a),
+              z - face * sin + along * cos,
               0.04,
               0.054,
               0.054,
+              0,
+              0,
+              steering,
             );
           }
       }

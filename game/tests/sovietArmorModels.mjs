@@ -39,6 +39,7 @@ try {
       t = await import("/src/terrain.ts"),
       { models } = await import("/src/models.ts"),
       { tank } = await import("/src/armor.ts"),
+      { recordScoutTurn } = await import("/src/scoutSteering.ts"),
       { spec } = await import("/src/weapons.ts");
     v.resize(1, 2);
     v.focus.set(0, 0, 14);
@@ -55,6 +56,7 @@ try {
       recoil = 0,
       phase = 0,
       hullYaw = 0,
+      steeringTravel,
       zoom = 24,
       quality = 2,
       army = 2,
@@ -68,6 +70,8 @@ try {
       for (const s of squads) {
         s.men[0].angle = hullYaw;
         s.men[0].phase = phase;
+        if (steeringTravel != null)
+          recordScoutTurn(s.vehicle, 0.04, steeringTravel);
         s.vehicle.turret = turret;
         s.vehicle.recoil = recoil;
         s.men[0].hp = dead ? 0 : 100;
@@ -102,6 +106,12 @@ try {
   });
   const samples = [];
   for (const [name, config] of [
+    ["scout-forward", { kinds: ["scout"], steeringTravel: 0.15, zoom: 14 }],
+    ["scout-reverse", { kinds: ["scout"], steeringTravel: -0.15, zoom: 14 }],
+    [
+      "scout-far",
+      { kinds: ["scout"], steeringTravel: 0.15, zoom: 46, quality: 0 },
+    ],
     ["light-front", { kinds: ["scout", "light"], zoom: 17 }],
     [
       "track-forward",
