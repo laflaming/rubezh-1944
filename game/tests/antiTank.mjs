@@ -26,6 +26,7 @@ try {
       isMobile: true,
     });
     const errors = [];
+    page.setDefaultTimeout(45000);
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => {
       if (m.type() === "error") errors.push(m.text());
@@ -94,6 +95,21 @@ try {
         y: ((1 - point.y) * innerHeight) / 2,
       };
     });
+    if (width < 500)
+      await page
+        .locator(".antiTankTarget")
+        .filter({ hasText: "86%" })
+        .waitFor();
+    await page.touchscreen.tap(target.x + 45, target.y);
+    await page.waitForFunction(() =>
+      /Выберите вражескую машину/.test(
+        document.getElementById("hint").textContent,
+      ),
+    );
+    assert.equal(await command.textContent(), "Отмена");
+    await page.screenshot({
+      path: `reports/antiTank-0.20.73-preview-${wk ? "webkit" : "chromium"}-${width}.png`,
+    });
     await page.touchscreen.tap(target.x, target.y);
     await page.waitForFunction(() =>
       document
@@ -101,7 +117,7 @@ try {
         .textContent.includes("двигатель повреждён"),
     );
     await page.screenshot({
-      path: `reports/antiTank-0.20.71-${wk ? "webkit" : "chromium"}-${width}.png`,
+      path: `reports/antiTank-0.20.73-${wk ? "webkit" : "chromium"}-${width}.png`,
     });
     await page.tap("#pause");
     await page.tap("#save");

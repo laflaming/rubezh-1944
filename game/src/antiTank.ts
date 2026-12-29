@@ -39,18 +39,9 @@ export function antiTankStatus(battle: Battle, squad: Squad) {
   if (supply && supply.ammo < antiTankAmmo) return "Не хватает боеприпасов";
 }
 
-export function useAntiTank(
-  battle: Battle,
-  squad: Squad,
-  target: Squad | undefined,
-) {
-  const unavailable = antiTankStatus(battle, squad);
-  if (unavailable) return unavailable;
-  const vehicle = target?.vehicle;
-  const victim = target?.men[0];
-  if (!victim || !vehicle || target.team === squad.team || victim.hp <= 0)
-    return "Выберите вражескую машину";
-
+export function antiTankShooter(battle: Battle, squad: Squad, target: Squad) {
+  const victim = target.men[0];
+  if (!target.vehicle || target.team === squad.team || victim.hp <= 0) return;
   let shooter: (typeof squad.men)[number] | undefined;
   let distance = antiTankRange;
   for (const man of alive(squad)) {
@@ -64,6 +55,27 @@ export function useAntiTank(
     shooter = man;
     distance = gap;
   }
+  return shooter;
+}
+
+export function useAntiTank(
+  battle: Battle,
+  squad: Squad,
+  target: Squad | undefined,
+) {
+  const unavailable = antiTankStatus(battle, squad);
+  if (unavailable) return unavailable;
+  const vehicle = target?.vehicle;
+  const victim = target?.men[0];
+  if (
+    !target ||
+    !victim ||
+    !vehicle ||
+    target.team === squad.team ||
+    victim.hp <= 0
+  )
+    return "Выберите вражескую машину";
+  const shooter = antiTankShooter(battle, squad, target);
   if (!shooter) return "Машина вне дальности или за преградой";
 
   squad.nextAntiTank = battle.time + antiTankCooldown;

@@ -1,6 +1,7 @@
 import {
   antiTankAmmo,
   antiTankRange,
+  antiTankShooter,
   antiTankStatus,
   antiTankWeapons,
   canUseAntiTank,
@@ -778,6 +779,8 @@ function update() {
     destination.x <= viewportWidth - 65 &&
     destination.z >= 65 &&
     destination.z <= viewportHeight - 80;
+  const antiTankSquad = antiTankUnit >= 0 ? g.squads[antiTankUnit] : undefined;
+  const canAimAntiTank = antiTankSquad && !antiTankStatus(g, antiTankSquad);
   markup(
     el("tags"),
     (warningBadges.size
@@ -791,7 +794,9 @@ function update() {
           !!s.vehicle,
         );
         if (!p) return "";
-        return `<div class="tag ${s.team != g.player ? "enemy" : selected.includes(s.id) ? "sel" : ""}" style="left:${p.x}px;top:${p.z + 13}px">${label(s)}　${s.vehicle ? Math.ceil(s.men[0].hp) + "%" : alive(s).length}</div>`;
+        const antiTankTarget =
+          canAimAntiTank && s.vehicle && antiTankShooter(g, antiTankSquad, s);
+        return `<div class="tag ${s.team != g.player ? "enemy" : selected.includes(s.id) ? "sel" : ""}${antiTankTarget ? " antiTankTarget" : ""}" style="left:${p.x}px;top:${p.z + 13}px">${label(s)}　${s.vehicle ? Math.ceil(s.men[0].hp) + "%" : alive(s).length}</div>`;
       })
       .join("") +
       lostContacts
@@ -899,6 +904,7 @@ el("antiTank").onclick = () => {
     return;
   }
   antiTankUnit = unit.id;
+  until = 0;
 };
 el("bomb").onclick = () => {
   turning = -1;
@@ -1065,9 +1071,9 @@ function tapTerrain(x: number, y: number) {
   const s = unitAt(x, y, antiTankUnit >= 0);
   if (antiTankUnit >= 0) {
     const unit = g.squads[antiTankUnit];
-    antiTankUnit = -1;
     const target = s && g.squads[s.id];
     const error = useAntiTank(g, unit, target);
+    if (!error) antiTankUnit = -1;
     notice =
       error ||
       `${antiTankWeapons[armyOf(unit)]} · ${target?.vehicle?.engine ? "двигатель повреждён" : "машина поражена"}`;
@@ -1838,7 +1844,9 @@ function frame(now: number) {
   } else if (!paused && antiTankUnit >= 0) {
     el("hint").hidden = false;
     el("hint").textContent =
-      `${antiTankWeapons[armyOf(g.squads[antiTankUnit])]} · выберите машину в пределах ${antiTankRange} м`;
+      g.time < until
+        ? notice
+        : `${antiTankWeapons[armyOf(g.squads[antiTankUnit])]} · выберите машину в пределах ${antiTankRange} м`;
   } else if (!paused && (targeting || aiming || g.time < until)) {
     el("hint").hidden = false;
     el("hint").textContent = targeting

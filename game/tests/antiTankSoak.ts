@@ -6,20 +6,27 @@ import { strategy } from "../src/strategy";
 import { snapshot, restore } from "../src/save";
 import { population, popCap } from "../src/supply";
 const map = process.argv[2] as WorldId;
-for (const seed of [19440606, 19441011, 19441012]) {
+assert(Object.hasOwn(worlds, map), "Укажите идентификатор карты");
+const standard = process.argv.includes("--standard");
+for (const seed of [19440606, 19441011, 19441012])
+  for (const mirrored of standard ? [false, true] : [false])
+    for (const player of standard ? [0, 1] : [seed % 2])
+      run(seed, mirrored, player);
+
+function run(seed: number, mirrored: boolean, player: number) {
   const g = new Battle(
     createMap(map),
-    seed % 2,
+    player,
     2,
     Math.random,
     true,
     true,
     false,
-    [2, 1],
+    mirrored ? [1, 2] : [2, 1],
   );
   g.seed = seed;
   g.next = Infinity;
-  g.score = [450, 450];
+  if (!standard) g.score = [450, 450];
   const view = {
     x: 0,
     z: 0,
@@ -37,7 +44,7 @@ for (const seed of [19440606, 19441011, 19441012]) {
   const begin = performance.now();
   for (let tick = 0; tick < 12000 && g.winner < 0; tick++) {
     if (tick % 25 === 0)
-      for (const side of [0, 1]) {
+      for (const side of mirrored ? [1, 0] : [0, 1]) {
         strategy(g, side);
         if (replay) strategy(replay, side);
       }
@@ -76,6 +83,8 @@ for (const seed of [19440606, 19441011, 19441012]) {
       map,
       seed,
       player: g.player,
+      armies: g.armies,
+      standard,
       time: +g.time.toFixed(2),
       winner: g.winner,
       score: g.score.map((x) => +x.toFixed(1)),
