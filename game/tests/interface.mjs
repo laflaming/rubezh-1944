@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { chromium, webkit } from "playwright";
 
 const useWebKit = process.argv.includes("--webkit");
+const miniCache = process.argv.includes("--mini-cache");
 const browser = useWebKit
   ? await webkit.launch()
   : await chromium.launch({
@@ -25,6 +26,26 @@ try {
     page.on("console", (message) => {
       if (message.type() === "error") errors.push(message.text());
     });
+    if (miniCache) {
+      await page.addInitScript(() => {
+        window.miniPaint = { frames: 0, rectangles: 0, backgrounds: 0 };
+        const { drawImage, fillRect } = CanvasRenderingContext2D.prototype;
+        CanvasRenderingContext2D.prototype.drawImage = function (...args) {
+          if (this.canvas.id === "mini") window.miniPaint.frames++;
+          return drawImage.apply(this, args);
+        };
+        CanvasRenderingContext2D.prototype.fillRect = function (...args) {
+          if (this.canvas.id === "mini") window.miniPaint.rectangles++;
+          else if (
+            this.canvas.width === 216 &&
+            this.canvas.height === 216 &&
+            this.fillStyle === "#4b503e"
+          )
+            window.miniPaint.backgrounds++;
+          return fillRect.apply(this, args);
+        };
+      });
+    }
     await page.goto(process.env.GAME_URL ?? "http://localhost:3004", {
       waitUntil: "domcontentloaded",
     });
@@ -52,7 +73,7 @@ try {
         .evaluate((e) => e.scrollWidth <= e.clientWidth),
     );
     console.log("Настройки", width, height);
-    const prefix = `reports/interface92-${browser.browserType().name()}-${width}`;
+    const prefix = `reports/interface${miniCache ? 94 : 92}-${browser.browserType().name()}-${width}`;
     await page.screenshot({ path: prefix + "-menu.png" });
     await page.tap("#new");
     await page.waitForSelector("#menu", { state: "hidden" });
@@ -65,6 +86,13 @@ try {
     const headquarters = await page.locator("#openHQ").boundingBox();
     assert(score.x + score.width <= headquarters.x);
     await page.screenshot({ path: prefix + "-battle.png" });
+    if (miniCache) {
+      await page.waitForFunction(() => window.miniPaint.frames >= 4);
+      const counts = await page.evaluate(() => window.miniPaint);
+      assert.equal(counts.rectangles, 0);
+      assert(counts.backgrounds < counts.frames);
+      console.log(JSON.stringify({ width, ...counts }));
+    }
     await page.tap("#stop");
     await page.tap("#pause");
     assert.equal(await page.locator("#menuTitle").textContent(), "Пауза");

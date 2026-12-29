@@ -408,13 +408,15 @@ function screen(p: Point, h = 0) {
 }
 let shown: Squad[] = [],
   mark: Point | undefined;
-let fogTime = -1,
+let fogGeneration = 0,
+  fogTime = -1,
   nextMini = 0,
   miniBlocks: typeof blocks | undefined;
 function update() {
   const own = g.side(g.player);
   if (g.time >= fogTime) {
     reveal(own, blocks);
+    fogGeneration++;
     fogMap.needsUpdate = true;
     fogTime = g.time + 0.3;
   }
@@ -452,6 +454,8 @@ function update() {
       g.shells,
       lostContacts,
       selected,
+      g.revision,
+      fogGeneration,
     );
     nextMini = g.time + 0.1;
     miniBlocks = blocks;

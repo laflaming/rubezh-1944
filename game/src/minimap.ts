@@ -24,41 +24,49 @@ export function attach() {
     adjust();
   };
 }
-export function mini(
+// Cache the opaque map and fog together so partial alpha is composited only once.
+const background = document.createElement("canvas");
+background.width = background.height = map.width;
+const backgroundContext = background.getContext("2d", { alpha: false })!;
+let cachedBlocks: Block[] | undefined;
+let cachedRevision = -1;
+let cachedFog = -1;
+
+function paintBackground(
   blocks: Block[],
-  shown: Squad[],
-  team: number,
-  supply?: Supply,
-  annihilation = false,
-  shells: Shell[] = [],
-  lost: Report[] = [],
-  selected: number[] = [],
+  revision: number,
+  fogRevision: number,
 ) {
+  if (
+    blocks === cachedBlocks &&
+    revision === cachedRevision &&
+    fogRevision === cachedFog
+  )
+    return;
   const world = worldOf(blocks),
     extent = world.extent,
-    scale = 108 / extent,
-    marker = extent / 36;
-  ctx.setTransform(scale, 0, 0, scale, 108, 108);
-  ctx.fillStyle = "#4b503e";
-  ctx.fillRect(-extent, -extent, extent * 2, extent * 2);
+    scale = 108 / extent;
+  backgroundContext.setTransform(scale, 0, 0, scale, 108, 108);
+  backgroundContext.fillStyle = "#4b503e";
+  backgroundContext.fillRect(-extent, -extent, extent * 2, extent * 2);
   if (world.id !== "crossing") {
-    ctx.strokeStyle = "#938468";
-    ctx.lineWidth = 4;
+    backgroundContext.strokeStyle = "#938468";
+    backgroundContext.lineWidth = 4;
     for (const [ax, az, bx, bz] of world.roads) {
-      ctx.beginPath();
-      ctx.moveTo(ax, az);
-      ctx.lineTo(bx, bz);
-      ctx.stroke();
+      backgroundContext.beginPath();
+      backgroundContext.moveTo(ax, az);
+      backgroundContext.lineTo(bx, bz);
+      backgroundContext.stroke();
     }
   }
-  ctx.fillStyle = "#365761";
-  if (world.river) ctx.fillRect(-extent, -3, extent * 2, 6);
-  ctx.fillStyle = "#938468";
-  for (let i of world.crossings) ctx.fillRect(i - 3, -3, 6, 6);
+  backgroundContext.fillStyle = "#365761";
+  if (world.river) backgroundContext.fillRect(-extent, -3, extent * 2, 6);
+  backgroundContext.fillStyle = "#938468";
+  for (let i of world.crossings) backgroundContext.fillRect(i - 3, -3, 6, 6);
   for (let b of blocks) {
-    ctx.fillStyle =
+    backgroundContext.fillStyle =
       b.hp <= 0 ? "#514336" : b.kind === "tree" ? "#252d1c" : "#a49479";
-    ctx.fillRect(b.x - b.w / 2, b.z - b.d / 2, b.w, b.d);
+    backgroundContext.fillRect(b.x - b.w / 2, b.z - b.d / 2, b.w, b.d);
   }
   const step = extent / 18;
   for (let a = 0; a < 36; a++)
@@ -68,10 +76,35 @@ export function mini(
       let x =
         explored[Math.floor(i + size / 2) + Math.floor(j + size / 2) * size];
       if (x != 255) {
-        ctx.fillStyle = x < 60 ? "#111821bb" : "#11182170";
-        ctx.fillRect(i, j, step, step);
+        backgroundContext.fillStyle = x < 60 ? "#111821bb" : "#11182170";
+        backgroundContext.fillRect(i, j, step, step);
       }
     }
+  cachedBlocks = blocks;
+  cachedRevision = revision;
+  cachedFog = fogRevision;
+}
+
+export function mini(
+  blocks: Block[],
+  shown: Squad[],
+  team: number,
+  supply: Supply | undefined,
+  annihilation: boolean,
+  shells: Shell[],
+  lost: Report[],
+  selected: number[],
+  revision: number,
+  fogRevision: number,
+) {
+  const world = worldOf(blocks),
+    extent = world.extent,
+    scale = 108 / extent,
+    marker = extent / 36;
+  paintBackground(blocks, revision, fogRevision);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(background, 0, 0);
+  ctx.setTransform(scale, 0, 0, scale, 108, 108);
   ctx.lineWidth = 0.64 * marker;
   if (supply) {
     for (let i of [0, 1]) {
