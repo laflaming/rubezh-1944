@@ -1,4 +1,5 @@
 import { scoutWheelAngle } from "./scoutSteering";
+import { infantryGait } from "./infantryGait";
 import { armyOf } from "./armies";
 import { vehicleShadows } from "./contactShadow";
 import { runningGear } from "./suspension";
@@ -190,17 +191,17 @@ export function models(squads: Squad[], selected: number[]) {
       let coat = soviet ? 0x73764a : german ? 0x545956 : 0x807447,
         pants = soviet ? 0x474f32 : german ? 0x3c4344 : 0x4a4a31,
         boot = 0x2e251f;
-      const kneel = Math.min(1, m.pose),
-        prone = Math.max(0, m.pose - 1);
-      const step = Math.sin(m.phase) * Math.min(1, m.walk / 2.6);
+      const { kneel, prone, hip, back, lean, leg } = infantryGait(
+        m.phase,
+        m.walk,
+        m.pose,
+      );
       const collecting =
         s.retrieval && m === s.men[s.gunner] && s.setup < graspTime;
       const operator =
         !collecting && s.mg && s.strength >= 2 && m === s.men[s.gunner];
       const braced = operator && !m.port && prone > 0.85 && s.setup > 0;
       const loading = Math.sin((Math.PI * m.reload) / 2.6);
-      const hip = 0.91 - 0.37 * kneel - 0.34 * prone + 0.045 * Math.abs(step);
-      const back = -0.14 * kneel - 0.08 * prone;
       const reach =
         s.retrieval?.lifting && m === s.men[s.gunner]
           ? Math.max(0, 1 - Math.abs(s.setup - graspTime) / 0.4)
@@ -208,7 +209,7 @@ export function models(squads: Squad[], selected: number[]) {
       const pitch =
         0.14 +
         prone * 1.14 +
-        0.17 * Math.abs(step) +
+        lean +
         reach * (1 - prone) * 1.14;
       const sy = hip + 0.5 * Math.cos(pitch),
         sz = back + 0.5 * Math.sin(pitch);
@@ -230,20 +231,8 @@ export function models(squads: Squad[], selected: number[]) {
       if (selected.includes(s.id))
         part(3, 0x79e4f6, 0, 0.035, 0, 1, 1, 1, Math.PI / 2);
       for (const k of [-1, 1]) {
-        const f = k * step;
         const front = k === 1;
-        const kneeY =
-          (0.485 - (front ? 0.035 : 0.36) * kneel) * (1 - prone) +
-          0.124 * prone;
-        const kneeZ =
-          (0.065 + 0.19 * f + (front ? 0.24 : -0.08) * kneel) * (1 - prone) -
-          0.62 * prone;
-        const footZ =
-          (0.28 * f + (front ? 0.29 : -0.47) * kneel) * (1 - prone) -
-          1.04 * prone;
-        const footY =
-          0.095 +
-          0.12 * Math.max(0, Math.cos(m.phase) * k) * Math.min(1, m.walk / 2.6);
+        const { kneeY, kneeZ, footY, footZ, toe } = leg(k);
         const side = k * (0.115 + 0.09 * prone);
         limb(pants, 0.2, k * 0.1, hip, back, side, kneeY, kneeZ);
         limb(pants, 0.166, side, kneeY, kneeZ, side, footY, footZ);
@@ -256,7 +245,7 @@ export function models(squads: Squad[], selected: number[]) {
           0.17,
           0.165,
           0.3,
-          prone * 0.38,
+          toe,
         );
         const arm = gun?.arm(k);
         const grip = front ? 0.28 : 0.61;
