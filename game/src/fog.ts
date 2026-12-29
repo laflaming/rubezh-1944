@@ -16,6 +16,8 @@ let mask = new Uint8Array(size * size);
 // Cache only exact observer positions. A changed occluder mask invalidates every footprint.
 let previousMask = new Uint8Array(mask.length);
 let generation = 0;
+let maskBlocks: Block[] | undefined;
+let maskRevision: number | undefined;
 const footprints = new WeakMap<
   Man,
   {
@@ -41,11 +43,19 @@ export function configureFog(world: World) {
   previousMask = new Uint8Array(size * size);
   traced = new Uint32Array(size * size);
   marked = new Uint8Array(size * size);
+  maskBlocks = undefined;
   generation++;
 }
-export function reveal(own: Squad[], blocks: Block[]) {
-  configureFog(worldOf(blocks));
-  const half = size / 2;
+function updateMask(blocks: Block[], half: number, revision?: number) {
+  // Calls without a battle revision may edit the supplied blocks in place.
+  if (
+    revision !== undefined &&
+    blocks === maskBlocks &&
+    revision === maskRevision
+  )
+    return;
+  maskBlocks = blocks;
+  maskRevision = revision;
   mask.fill(0);
   for (const b of blocks) {
     if (b.hp <= 0 || b.kind === "wall" || b.kind === "fence") continue;
@@ -65,6 +75,11 @@ export function reveal(own: Squad[], blocks: Block[]) {
     generation++;
     previousMask.set(mask);
   }
+}
+export function reveal(own: Squad[], blocks: Block[], revision?: number) {
+  configureFog(worldOf(blocks));
+  const half = size / 2;
+  updateMask(blocks, half, revision);
   for (let i = 0; i < explored.length; i++) {
     explored[i] = explored[i] > 50 ? 108 : 48;
   }

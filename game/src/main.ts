@@ -415,7 +415,7 @@ let fogGeneration = 0,
 function update() {
   const own = g.side(g.player);
   if (g.time >= fogTime) {
-    reveal(own, blocks);
+    reveal(own, blocks, g.revision);
     fogGeneration++;
     fogMap.needsUpdate = true;
     fogTime = g.time + 0.3;
