@@ -53,6 +53,8 @@ try {
       turret = 0,
       dead = false,
       recoil = 0,
+      phase = 0,
+      hullYaw = 0,
       zoom = 24,
       quality = 2,
       army = 2,
@@ -64,7 +66,8 @@ try {
         tank(0, i, kinds.length === 1 ? 0 : i ? 5 : -5, 14, kind, army),
       );
       for (const s of squads) {
-        s.men[0].angle = 0;
+        s.men[0].angle = hullYaw;
+        s.men[0].phase = phase;
         s.vehicle.turret = turret;
         s.vehicle.recoil = recoil;
         s.men[0].hp = dead ? 0 : 100;
@@ -100,6 +103,14 @@ try {
   const samples = [];
   for (const [name, config] of [
     ["light-front", { kinds: ["scout", "light"], zoom: 17 }],
+    [
+      "track-forward",
+      { kinds: ["light"], phase: 1.2, hullYaw: 0.35, zoom: 16, angle: 1.1 },
+    ],
+    [
+      "track-reverse",
+      { kinds: ["light"], phase: -0.7, hullYaw: -0.35, zoom: 16, angle: 1.1 },
+    ],
     ["light-rear", { kinds: ["scout", "light"], angle: 3.7, zoom: 17 }],
     [
       "light-traverse",

@@ -1,7 +1,7 @@
 import { armyOf } from "./armies";
 import { vehicleShadows } from "./contactShadow";
 import { runningGear } from "./suspension";
-import { linkCount, linkPose, pitch, treadTravel } from "./treads";
+import { lightTrack, linkCount, linkPose, pitch, treadTravel } from "./treads";
 import { graspTime, liftTime } from "./retrieve";
 import { gunPose } from "./carry";
 import { bipodFoot } from "./bipod";
@@ -703,9 +703,28 @@ function drawTank(s: Squad, selected: boolean) {
           part(0, paint, axle, 0.96, z, 0.48, 0.095, 1.25);
       } else part(0, paint, axle, 1.01, 0, 0.49, 0.11, 4.14);
       if (!car) {
-        for (const y of [0.04, 0.87])
-          part(0, rubber, axle, y, 0, 0.46, 0.14, 3.73);
-        if (!distant) lowerRun(axle, -1.85, 17);
+        if (soviet && !distant && zoom < 31) {
+          const run = m.phase - axle * m.angle;
+          for (let i = 0; i < lightTrack.count; i++) {
+            const link = lightTrack.pose(i * lightTrack.pitch + run);
+            gear.flex(k, link);
+            part(
+              0,
+              v.tracks && k === 1 && i % 10 === 0 ? 0x673f27 : steel,
+              axle,
+              link.y,
+              link.z,
+              0.46,
+              0.1,
+              lightTrack.pitch * 0.88,
+              link.angle,
+            );
+          }
+        } else {
+          for (const y of [0.04, 0.87])
+            part(0, rubber, axle, y, 0, 0.46, 0.14, 3.73);
+          if (!soviet && !distant) lowerRun(axle, -1.85, 17);
+        }
       }
       const axles = car
         ? german || soviet
