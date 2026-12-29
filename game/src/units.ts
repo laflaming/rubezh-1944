@@ -40,6 +40,7 @@ export function recruit(
     marchContact: undefined as
       import("./marchContact").MarchContact | undefined,
     nextMarchFire: 0,
+    nextAntiTank: undefined as number | undefined,
     forceMarch: false,
     stress: 0,
     stance: 0,

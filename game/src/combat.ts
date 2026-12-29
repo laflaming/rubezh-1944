@@ -1,4 +1,5 @@
 import { marchContacts } from "./marchContact";
+import { aiAntiTank } from "./antiTank";
 import type { RecoveryCourse } from "./recoveryCourse";
 import { armyOf, type Army } from "./armies";
 import { bindWorld, worldOf, type WorldId } from "./worlds";
@@ -252,6 +253,7 @@ export class Battle {
         continue;
       }
       recover(s, dt, (this.supply?.teams[s.team].rallyUntil ?? 0) > this.time);
+      aiAntiTank(this, s);
       if (s.mg) {
         retrieve(s, this.blocks, this.squads);
         approach(s, dt);

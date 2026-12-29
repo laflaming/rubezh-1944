@@ -1,3 +1,11 @@
+import {
+  antiTankAmmo,
+  antiTankRange,
+  antiTankStatus,
+  antiTankWeapons,
+  canUseAntiTank,
+  useAntiTank,
+} from "./antiTank";
 import { createMap } from "./maps";
 import { worldOf, worlds, type WorldId } from "./worlds";
 import { armyOf, armyNames } from "./armies";
@@ -28,7 +36,8 @@ import { rank, resetBounds } from "./cohesion";
 import { nearestHouse, occupy, leave } from "./garrison";
 import { pickup, drop } from "./transport";
 import { pixelRatio } from "./quality";
-let turning = -1;
+let turning = -1,
+  antiTankUnit = -1;
 let targeting = false;
 let dirty = true,
   lost = false;
@@ -101,7 +110,7 @@ let g = new Battle(blocks, 0, 1, Math.random, true),
   started = false;
 document.body.insertAdjacentHTML(
   "beforeend",
-  '<div id="hud"><div id="slotsPreview"></div><div id="tags"></div><div id="score"></div><div id="fps"></div><button id="pause" aria-label="Пауза"></button><div id="hint"></div><div id="squadsBar"></div><div id="cards"></div><button id="lessonTarget" hidden></button><div id="actions"><div id="maneuvers"><button id="turn" hidden></button><button id="bounds" hidden></button><button id="house" hidden></button><button id="stance" hidden></button><button id="bomb" hidden>По цели</button></div><button id="repair" hidden>Ремонт</button><button id="reverse" hidden>Назад</button><button id="group">Группа</button><button id="stop">Стоп</button><button id="back">Отход</button></div><section id="menu"></section></div>',
+  '<div id="hud"><div id="slotsPreview"></div><div id="tags"></div><div id="score"></div><div id="fps"></div><button id="pause" aria-label="Пауза"></button><div id="hint"></div><div id="squadsBar"></div><div id="cards"></div><button id="lessonTarget" hidden></button><div id="actions"><div id="maneuvers"><button id="turn" hidden></button><button id="bounds" hidden></button><button id="house" hidden></button><button id="stance" hidden></button><button id="bomb" hidden>По цели</button><button id="antiTank" hidden>ПТ</button></div><button id="repair" hidden>Ремонт</button><button id="reverse" hidden>Назад</button><button id="group">Группа</button><button id="stop">Стоп</button><button id="back">Отход</button></div><section id="menu"></section></div>',
 );
 const el = (id: string) => document.getElementById(id)!;
 const menu = el("menu");
@@ -135,6 +144,7 @@ function show() {
   aimPoint = undefined;
   aiming = false;
   turning = -1;
+  antiTankUnit = -1;
   targeting = false;
   dirty = true;
   for (const [id, r] of [
@@ -215,7 +225,8 @@ function show() {
     el("level").parentElement!.hidden = training;
     if (g.winner >= 0) return;
     el("theatre").textContent = "РУБЕЖ 1944";
-    if (!started) el("menuTitle").textContent = worlds[mapSelect.value as WorldId].name;
+    if (!started)
+      el("menuTitle").textContent = worlds[mapSelect.value as WorldId].name;
     const lessons = {
       recovery:
         "Пополните неполный отряд и отремонтируйте танк у связанного склада. Пополнение стоит 19 резервов, ремонт — 12 топлива. До конца урока враг удерживает свой берег.",
@@ -257,9 +268,11 @@ function show() {
           "Займите круг у центрального брода.",
         );
       const world = worlds[mapSelect.value as WorldId];
-      mapBrief.textContent = world.description ?? (world.id === "valley"
-        ? "144 × 144 м · Два моста, центральный брод и шесть деревень."
-        : "192 × 192 м · Три направления наступления и восемь деревень.");
+      mapBrief.textContent =
+        world.description ??
+        (world.id === "valley"
+          ? "144 × 144 м · Два моста, центральный брод и шесть деревень."
+          : "192 × 192 м · Три направления наступления и восемь деревень.");
       if (
         worlds[mapSelect.value as WorldId].links &&
         [2, 5].includes(mode.selectedIndex)
@@ -373,6 +386,7 @@ function resume() {
 }
 function choose(s: Squad) {
   turning = -1;
+  antiTankUnit = -1;
   targeting = false;
   if (g.armorCourse?.step === 0 && s.id === g.armorCourse.unit)
     g.armorCourse.step = 1;
@@ -615,6 +629,26 @@ function update() {
     viewportWidth,
     viewportHeight,
   );
+  const antiTank = el("antiTank");
+  antiTank.hidden = !t || !canUseAntiTank(g, t);
+  if (antiTank.hidden || t?.id !== antiTankUnit) antiTankUnit = -1;
+  if (!antiTank.hidden && t) {
+    const weapon = antiTankWeapons[armyOf(t)];
+    const remaining = Math.ceil((t.nextAntiTank ?? 0) - g.time);
+    const label =
+      antiTankUnit >= 0
+        ? "Отмена"
+        : remaining > 0
+          ? `ПТ · ${remaining} с`
+          : "ПТ";
+    if (antiTank.textContent !== label) antiTank.textContent = label;
+    antiTank.title = weapon + (g.supply ? ` · ${antiTankAmmo} боеп.` : "");
+    antiTank.setAttribute(
+      "aria-label",
+      antiTankUnit >= 0 ? "Отменить противотанковый приказ" : antiTank.title,
+    );
+  }
+  antiTank.classList.toggle("active", antiTankUnit >= 0);
   const stance = el("stance");
   const house = el("house");
   house.hidden =
@@ -731,14 +765,19 @@ function update() {
       const c = center(s);
       reserveHull(screen(c, 1.2), Math.min(160, (viewportHeight * 3.1) / zoom));
     }
-  const selectedUnit = selected.length === 1 ? g.squads[selected[0]] : undefined;
-  const pending = selectedUnit?.team === g.player
-    ? routeDisplay(selectedUnit)?.pending
-    : undefined;
+  const selectedUnit =
+    selected.length === 1 ? g.squads[selected[0]] : undefined;
+  const pending =
+    selectedUnit?.team === g.player
+      ? routeDisplay(selectedUnit)?.pending
+      : undefined;
   const destination = pending && screen(pending.goal);
-  const showDestination = destination &&
-    destination.x >= 65 && destination.x <= viewportWidth - 65 &&
-    destination.z >= 65 && destination.z <= viewportHeight - 80;
+  const showDestination =
+    destination &&
+    destination.x >= 65 &&
+    destination.x <= viewportWidth - 65 &&
+    destination.z >= 65 &&
+    destination.z <= viewportHeight - 80;
   markup(
     el("tags"),
     (warningBadges.size
@@ -772,12 +811,12 @@ function update() {
       (pending && showDestination
         ? `<div class="tag pendingOrder" style="left:${destination.x}px;top:${destination.z}px">${pending.caption}</div>`
         : mark && !pending
-        ? '<div class="tag" style="left:' +
-          screen(mark).x +
-          "px;top:" +
-          screen(mark).z +
-          'px">⌖</div>'
-        : ""),
+          ? '<div class="tag" style="left:' +
+            screen(mark).x +
+            "px;top:" +
+            screen(mark).z +
+            'px">⌖</div>'
+          : ""),
   );
 }
 let aimPoint: Point | undefined;
@@ -832,17 +871,38 @@ let reverse = false,
   until = 0;
 el("turn").onclick = () => {
   if (paused) return;
+  antiTankUnit = -1;
   targeting = aiming = reverse = false;
   turning = turning < 0 ? selected[0] : -1;
   until = 0;
 };
 function targetBattery() {
   turning = -1;
+  antiTankUnit = -1;
   targeting = true;
   aiming = reverse = false;
 }
+el("antiTank").onclick = () => {
+  const unit = selected.length === 1 ? g.squads[selected[0]] : undefined;
+  if (paused || !unit) return;
+  if (antiTankUnit === unit.id) {
+    antiTankUnit = -1;
+    return;
+  }
+  turning = -1;
+  targeting = aiming = reverse = false;
+  placing = undefined;
+  const status = antiTankStatus(g, unit);
+  if (status) {
+    notice = status;
+    until = g.time + 2.5;
+    return;
+  }
+  antiTankUnit = unit.id;
+};
 el("bomb").onclick = () => {
   turning = -1;
+  antiTankUnit = -1;
   targeting = false;
   const unit = g.squads[selected[0]];
   if (!unit || paused) return;
@@ -888,6 +948,7 @@ el("bomb").onclick = () => {
 };
 el("repair").onclick = () => {
   turning = -1;
+  antiTankUnit = -1;
   targeting = false;
   const s = g.squads[selected[0]];
   if (paused || !s?.vehicle) return;
@@ -911,19 +972,23 @@ el("repair").onclick = () => {
 };
 el("reverse").onclick = () => {
   turning = -1;
+  antiTankUnit = -1;
   targeting = false;
   aiming = false;
   reverse = !reverse;
 };
-function unitAt(x: number, y: number) {
+function unitAt(x: number, y: number, enemyVehicleOnly = false) {
+  const candidates = enemyVehicleOnly
+    ? shown.filter((s) => s.team !== g.player && s.vehicle)
+    : shown;
   return (
-    shown.find((s) => {
+    candidates.find((s) => {
       let b = badges.get(s.id);
       return (
         b && Math.abs(b.x - x) < (s.vehicle ? 43 : 25) && Math.abs(b.z - y) < 17
       );
     }) ??
-    shown.find((s) =>
+    candidates.find((s) =>
       [
         screen(center(s), s.vehicle ? 3.6 : 2.6),
         ...alive(s).map((m) => screen(m, 1)),
@@ -949,6 +1014,7 @@ function tapTerrain(x: number, y: number) {
   if (turning >= 0) {
     const unit = g.squads[turning];
     turning = -1;
+    antiTankUnit = -1;
     if (unit.vehicle) {
       if (faceHull(unit, ground(x, y))) {
         courseCommand(g, unit.id, "hull", ground(x, y));
@@ -976,6 +1042,7 @@ function tapTerrain(x: number, y: number) {
   if (targeting) {
     const p = ground(x, y);
     turning = -1;
+    antiTankUnit = -1;
     targeting = false;
     notice =
       request(g, g.player, "barrage", undefined, pt(p.x, p.z)) ||
@@ -995,7 +1062,18 @@ function tapTerrain(x: number, y: number) {
     }
     return;
   }
-  const s = unitAt(x, y);
+  const s = unitAt(x, y, antiTankUnit >= 0);
+  if (antiTankUnit >= 0) {
+    const unit = g.squads[antiTankUnit];
+    antiTankUnit = -1;
+    const target = s && g.squads[s.id];
+    const error = useAntiTank(g, unit, target);
+    notice =
+      error ||
+      `${antiTankWeapons[armyOf(unit)]} · ${target?.vehicle?.engine ? "двигатель повреждён" : "машина поражена"}`;
+    until = g.time + 2.5;
+    return;
+  }
   if (s?.team === g.player) {
     choose(s);
     return;
@@ -1104,7 +1182,13 @@ controls(
   tapTerrain,
   (x, y) => {
     if (placing) {
-      if (paused || !sameSelection(placing.squads) || targeting || turning >= 0)
+      if (
+        paused ||
+        !sameSelection(placing.squads) ||
+        targeting ||
+        antiTankUnit >= 0 ||
+        turning >= 0
+      )
         return false;
       const p = ground(x, y);
       placing.p = pt(p.x, p.z);
@@ -1131,6 +1215,7 @@ controls(
       paused ||
       g.tutorial >= 0 ||
       targeting ||
+      antiTankUnit >= 0 ||
       turning >= 0 ||
       !canPlace(squads) ||
       unitAt(x, y)
@@ -1145,6 +1230,7 @@ controls(
 );
 el("house").onclick = () => {
   turning = -1;
+  antiTankUnit = -1;
   const t = g.squads[selected[0]];
   if (paused || !t || t.vehicle || selected.length !== 1) return;
   if (t.house != null) {
@@ -1161,6 +1247,7 @@ el("bounds").onclick = () => {
   const t = g.squads[selected[0]];
   if (paused || !t || t.vehicle || selected.length !== 1) return;
   turning = -1;
+  antiTankUnit = -1;
   targeting = false;
   if (t.bounding) {
     resetBounds(t);
@@ -1179,6 +1266,7 @@ el("bounds").onclick = () => {
 };
 el("stance").onclick = () => {
   turning = -1;
+  antiTankUnit = -1;
   const t = g.squads[selected[0]];
   if (paused || !t || t.vehicle || selected.length !== 1) return;
   t.stance = (t.stance + 1) % 3;
@@ -1208,6 +1296,7 @@ function useGroup(i: number, assign: boolean) {
     until = 0;
   }
   turning = -1;
+  antiTankUnit = -1;
   targeting = reverse = aiming = group = false;
   el("group").classList.remove("active");
 }
@@ -1234,6 +1323,7 @@ addEventListener("keydown", (e) => {
 });
 el("group").onclick = () => {
   turning = -1;
+  antiTankUnit = -1;
   targeting = false;
   if (!paused) {
     group = !group;
@@ -1248,9 +1338,10 @@ el("stop").onclick = () => {
     placing = undefined;
     return;
   }
-  if (targeting || aiming || turning >= 0) {
+  if (targeting || aiming || turning >= 0 || antiTankUnit >= 0) {
     aiming = false;
     turning = -1;
+    antiTankUnit = -1;
     targeting = false;
     return;
   }
@@ -1277,6 +1368,7 @@ el("stop").onclick = () => {
 };
 el("back").onclick = () => {
   turning = -1;
+  antiTankUnit = -1;
   targeting = false;
   if (!paused)
     for (let i of selected) {
@@ -1736,13 +1828,17 @@ function frame(now: number) {
   const formationHint = showPlacement();
   el("hint").classList.toggle(
     "direction",
-    turning >= 0 || aiming || !!formationHint,
+    turning >= 0 || antiTankUnit >= 0 || aiming || !!formationHint,
   );
   if (!paused && turning >= 0) {
     el("hint").hidden = false;
     el("hint").textContent = g.squads[turning].vehicle
       ? "Укажите направление лобовой брони"
       : "Коснитесь карты для поворота · 90° / 23 м";
+  } else if (!paused && antiTankUnit >= 0) {
+    el("hint").hidden = false;
+    el("hint").textContent =
+      `${antiTankWeapons[armyOf(g.squads[antiTankUnit])]} · выберите машину в пределах ${antiTankRange} м`;
   } else if (!paused && (targeting || aiming || g.time < until)) {
     el("hint").hidden = false;
     el("hint").textContent = targeting
