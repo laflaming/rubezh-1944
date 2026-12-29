@@ -100,7 +100,7 @@ let g = new Battle(blocks, 0, 1, Math.random, true),
   started = false;
 document.body.insertAdjacentHTML(
   "beforeend",
-  '<div id="hud"><div id="slotsPreview"></div><div id="tags"></div><div id="score"></div><div id="fps"></div><button id="pause">II</button><div id="hint"></div><div id="squadsBar"></div><div id="cards"></div><button id="lessonTarget" hidden></button><div id="actions"><div id="maneuvers"><button id="turn" hidden></button><button id="bounds" hidden></button><button id="house" hidden></button><button id="stance" hidden></button><button id="bomb" hidden>По цели</button></div><button id="repair" hidden>Ремонт</button><button id="reverse" hidden>Назад</button><button id="group">Группа</button><button id="stop">Стоп</button><button id="back">Отход</button></div><section id="menu"></section></div>',
+  '<div id="hud"><div id="slotsPreview"></div><div id="tags"></div><div id="score"></div><div id="fps"></div><button id="pause" aria-label="Пауза"></button><div id="hint"></div><div id="squadsBar"></div><div id="cards"></div><button id="lessonTarget" hidden></button><div id="actions"><div id="maneuvers"><button id="turn" hidden></button><button id="bounds" hidden></button><button id="house" hidden></button><button id="stance" hidden></button><button id="bomb" hidden>По цели</button></div><button id="repair" hidden>Ремонт</button><button id="reverse" hidden>Назад</button><button id="group">Группа</button><button id="stop">Стоп</button><button id="back">Отход</button></div><section id="menu"></section></div>',
 );
 const el = (id: string) => document.getElementById(id)!;
 const menu = el("menu");
@@ -147,7 +147,8 @@ function show() {
     el(id).textContent = r;
   paused = true;
   menu.hidden = false;
-  menu.innerHTML = `<small id="theatre">РУБЕЖ 1944 · ${g.armies[g.player] === 2 ? "ЕВРОПА" : "НОРМАНДИЯ"}</small><h1>${g.winner < 0 ? "Переправа" : g.winner === 2 ? "Ничья" : g.winner == g.player ? "Победа" : "Поражение"}</h1><p id="brief">${
+  menu.setAttribute("aria-labelledby", "menuTitle");
+  menu.innerHTML = `<small id="theatre">РУБЕЖ 1944 · ${g.armies[g.player] === 2 ? "ЕВРОПА" : "НОРМАНДИЯ"}</small><h1 id="menuTitle">${g.winner < 0 ? (started ? "Пауза" : "Переправа") : g.winner === 2 ? "Ничья" : g.winner == g.player ? "Победа" : "Поражение"}</h1><p id="brief">${
     g.winner < 0
       ? "Займите круг у моста. Удерживайте его 90 секунд или уничтожьте врага. Нажмите на стену, чтобы укрыться."
       : Math.floor(g.time) +
@@ -159,10 +160,10 @@ function show() {
         (g.supply
           ? " бойцов · Захватов " + g.supply.teams[g.player].captured
           : " из 10")
-  }</p>${debrief(g)}
-<div id="setup"><select id="mode" aria-label="Режим"><option>Пехота и танки</option><option>Только пехота</option><option>Снабжение</option><option>Уничтожение</option><option>Обучение</option><option>Прорыв</option></select><select id="mapSelect" aria-label="Карта"><option value="crossing">Переправа</option><option value="valley">Речная долина</option><option value="forest">Лесной узел</option><option value="farmland">Поля и переправы</option><option value="railway">Железнодорожный район</option></select><select id="side" aria-label="Сторона"><option>США</option><option>Германия</option><option>СССР</option></select><select id="level" aria-label="Сложность"><option>Новичок</option><option>Тактик</option><option>Ветеран</option></select><select id="lesson" hidden aria-label="Тема обучения"><option value="infantry">Пехота</option><option value="armor">Танк</option><option value="supply">Снабжение</option><option value="transport">БТР</option><option value="recovery">Восстановление</option></select></div>
-<div><button id="mute">${muted ? "Без звука" : "Звук вкл."}</button><select id="quality"><option>Низкое</option><option>Среднее</option><option>Высокое</option><option>Ультра</option></select><button id="help" aria-label="Управление" title="Управление">?</button></div>
-<div>${started && g.winner < 0 ? '<button id="resume">' + "Продолжить" + "</button>" : ""}<button class="gold" id="new">${started ? "Новый бой" : "Начать бой"}</button></div>
+  }</p><p id="mapBrief" hidden></p>${debrief(g)}
+<div id="setup"><label class="setupField"><span>Режим</span><select id="mode" aria-label="Режим"><option>Пехота и танки</option><option>Только пехота</option><option>Снабжение</option><option>Уничтожение</option><option>Обучение</option><option>Прорыв</option></select></label><label class="setupField"><span>Карта</span><select id="mapSelect" aria-label="Карта"><option value="crossing">Переправа</option><option value="valley">Речная долина</option><option value="forest">Лесной узел</option><option value="farmland">Поля и переправы</option><option value="railway">Железнодорожный район</option></select></label><label class="setupField"><span>Армия</span><select id="side" aria-label="Армия"><option>США</option><option>Германия</option><option>СССР</option></select></label><label class="setupField"><span>Сложность</span><select id="level" aria-label="Сложность"><option>Новичок</option><option>Тактик</option><option>Ветеран</option></select></label><label class="setupField" hidden><span>Тема обучения</span><select id="lesson" hidden aria-label="Тема обучения"><option value="infantry">Пехота</option><option value="armor">Танк</option><option value="supply">Снабжение</option><option value="transport">БТР</option><option value="recovery">Восстановление</option></select></label></div>
+<div class="menuSettings"><button id="mute">${muted ? "Без звука" : "Звук вкл."}</button><label class="setupField"><span>Графика</span><select id="quality"><option>Низкое</option><option>Среднее</option><option>Высокое</option><option>Ультра</option></select></label><button id="help" aria-label="Управление" title="Управление">?</button></div>
+<div class="menuActions">${started && g.winner < 0 ? '<button id="resume">' + "Продолжить" + "</button>" : ""}<button class="gold" id="new">${started ? "Новый бой" : "Начать бой"}</button></div>
 <div id="saves">${started && g.winner < 0 ? '<button id="save">' + "Сохранить" + "</button>" : ""}<button hidden id="manual"></button><button hidden id="auto"></button></div>`;
   el("help").onclick = showGuide;
   slots(g, selected, groups, reports, (game, v) => {
@@ -209,12 +210,11 @@ function show() {
     previewMatch();
     lesson.hidden = !training;
     el("level").hidden = training;
+    lesson.parentElement!.hidden = !training;
+    el("level").parentElement!.hidden = training;
     if (g.winner >= 0) return;
-    el("theatre").textContent =
-      "РУБЕЖ 1944 · " +
-      ((el("side") as HTMLSelectElement).selectedIndex === 2
-        ? "ЕВРОПА"
-        : "НОРМАНДИЯ");
+    el("theatre").textContent = "РУБЕЖ 1944";
+    if (!started) el("menuTitle").textContent = worlds[mapSelect.value as WorldId].name;
     const lessons = {
       recovery:
         "Пополните неполный отряд и отремонтируйте танк у связанного склада. Пополнение стоит 19 резервов, ремонт — 12 топлива. До конца урока враг удерживает свой берег.",
@@ -246,27 +246,25 @@ function show() {
       mode.selectedIndex,
       worlds[mapSelect.value as WorldId].allies,
     );
-    if (advice)
-      el("brief").textContent += " " + (started ? "Новый бой · " : "") + advice;
+    if (advice) el("brief").textContent += " " + advice;
+    const mapBrief = el("mapBrief");
+    mapBrief.hidden = mapSelect.value === "crossing";
     if (mapSelect.value !== "crossing") {
       if (mapSelect.value === "valley")
         el("brief").textContent = el("brief").textContent!.replace(
           "Займите круг у моста.",
           "Займите круг у центрального брода.",
         );
-      el("brief").textContent += worlds[mapSelect.value as WorldId].description
-        ? " " + worlds[mapSelect.value as WorldId].description
-        : mapSelect.value === "valley"
-          ? " Большая карта 144 × 144 м: два моста, центральный брод и шесть деревень."
-          : " Большая карта 192 × 192 м: три направления наступления, дорожные узлы и восемь деревень.";
-      el("theatre").textContent =
-        "РУБЕЖ 1944 · " + worlds[mapSelect.value as WorldId].name.toUpperCase();
+      const world = worlds[mapSelect.value as WorldId];
+      mapBrief.textContent = world.description ?? (world.id === "valley"
+        ? "144 × 144 м · Два моста, центральный брод и шесть деревень."
+        : "192 × 192 м · Три направления наступления и восемь деревень.");
       if (
         worlds[mapSelect.value as WorldId].links &&
         [2, 5].includes(mode.selectedIndex)
       )
-        el("brief").textContent +=
-          " Захватывайте арсеналы и топливо, соединяйте точки со штабом. Три передовые позиции снимают очки противника; перерезанная цепь прекращает доход.";
+        el("brief").textContent =
+          "Захватывайте арсеналы и топливо. Соединяйте сектора со штабом для получения ресурсов и удерживайте передовые позиции, чтобы снимать очки противника.";
       if (!worlds[mapSelect.value as WorldId].river)
         el("brief").textContent = el("brief")
           .textContent!.replaceAll("переправы", "узлы дорог")

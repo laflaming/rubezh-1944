@@ -543,9 +543,11 @@ export function terrain(blocks: Block[]) {
     ctx.fillStyle = "#77695b";
     ctx.fillRect(-24, -90, 48, 180);
     for (const x of [-16, -8, 8, 16]) {
-      ctx.fillStyle = "#473c32";
+      ctx.fillStyle = "#5c5650";
+      ctx.fillRect(x - 2.3, -90, 4.6, 180);
+      ctx.fillStyle = "#40332b";
       for (let z = -88; z <= 88; z += 1.6) ctx.fillRect(x - 1.6, z, 3.2, 0.3);
-      ctx.fillStyle = "#b6ab8a";
+      ctx.fillStyle = "#c8bfaa";
       for (const dx of [-0.9, 0.9]) ctx.fillRect(x + dx, -90, 0.16, 180);
     }
   }
@@ -628,10 +630,17 @@ export function terrain(blocks: Block[]) {
     ctx.fillStyle = i % 2 ? "#d3dec414" : "#39565e25";
     ctx.fillRect(-half, rand() * 5.7 - 2.85, world.span, 0.14);
   }
+  // Terrain colour is baked once and stays stable as the camera moves.
+  const soilVariation = new Float32Array(2048);
+  for (let x = 0; x < soilVariation.length; x++)
+    soilVariation[x] = Math.sin(x / (pixelScale * 5.7));
   let pixels = ctx.getImageData(0, 0, 2048, 2048),
     data = pixels.data;
+  let mottling = 0;
   for (let i = 0; i < data.length; i += 4) {
-    let z = Math.abs(Math.floor(i / 8192) / pixelScale - half),
+    const row = i >>> 13;
+    if ((i & 8191) === 0) mottling = Math.sin(row / (pixelScale * 6.3));
+    let z = Math.abs(row / pixelScale - half),
       x = (i % 8192) / 4 / pixelScale - half,
       v = (rand() - 0.5) * 42;
     if (
@@ -644,7 +653,12 @@ export function terrain(blocks: Block[]) {
       data[i] = 68 + v * 0.36;
       data[i + 1] = 97 + v * 0.36;
       data[i + 2] = 95 + v * 0.36;
-    } else for (let j = 0; j < 3; j++) data[i + j] += v;
+    } else {
+      const tint = soilVariation[(i & 8191) >>> 2] * mottling;
+      data[i] += v + tint * 7;
+      data[i + 1] += v + tint * 9;
+      data[i + 2] += v + tint * 5;
+    }
   }
   ctx.putImageData(pixels, 0, 0);
   const map = new T.CanvasTexture(c);

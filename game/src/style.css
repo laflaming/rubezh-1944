@@ -910,46 +910,116 @@ small {
   min-width: 0;
   width: 100%;
 }
-@media (max-height: 450px) and (min-width: 540px) {
-  #menu:not(:has(#debrief)) {
-    display: grid;
-    width: min(720px, 94vw);
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-    column-gap: 16px;
-    align-items: center;
-  }
-  #menu:not(:has(#debrief))[hidden] {
-    display: none;
-  }
-  #menu:not(:has(#debrief)) > small {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  #menu:not(:has(#debrief)) > h1 {
-    grid-column: 1;
-    grid-row: 2;
-  }
-  #menu:not(:has(#debrief)) > #brief {
-    grid-column: 1;
-    grid-row: 3 / 7;
-    align-self: start;
-  }
-  #menu:not(:has(#debrief)) > div {
-    grid-column: 2;
-  }
-  #menu:not(:has(#debrief)) > #setup {
-    grid-row: 1 / 4;
-  }
-  #menu:not(:has(#debrief)) > div:nth-of-type(2) {
-    grid-row: 4;
-  }
-  #menu:not(:has(#debrief)) > div:nth-of-type(3) {
-    grid-row: 5;
-  }
-  #menu:not(:has(#debrief)) > div:nth-of-type(4) {
-    grid-row: 6;
-  }
-}
-
 #jumps { flex-wrap: wrap; }
 #jumps button { flex: 1 1 72px; min-height: 36px; }
+
+/* Menu and controls share the colours used on the tactical map. */
+#hud:has(#menu:not([hidden]))::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(110deg, #0b1417bd, #0c15175c);
+}
+#menu {
+  width: min(440px, calc(100vw - 28px));
+  max-height: 100%;
+  overscroll-behavior: contain;
+  color-scheme: dark;
+  background: linear-gradient(145deg, #203033, #111b1e 74%);
+  border: 1px solid #6f858170;
+  border-top: 3px solid var(--gold);
+  border-radius: 9px;
+  padding: clamp(12px, 3vw, 24px);
+}
+#menu h1 {
+  font-size: clamp(20px, 3.25vw, 32px);
+  line-height: 1.04;
+  letter-spacing: 0;
+  color: #fff1d2;
+  overflow-wrap: anywhere;
+}
+#menu #theatre { color: var(--gold); }
+#menu #brief { margin: 6px 0; }
+#menu #mapBrief {
+  margin: 7px 0 0;
+  padding-left: 9px;
+  border-left: 2px solid #829790;
+  color: #bdccc8;
+  font-size: 12px;
+}
+#menu .setupField {
+  display: grid;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+#menu .setupField[hidden] { display: none; }
+.setupField span {
+  color: #cad7d3;
+  font-size: 11px;
+  font-weight: 700;
+}
+#menu select, #menu button { min-height: 42px; }
+#menu select { padding-left: 8px; }
+#menu .menuSettings { align-items: end; }
+#menu .menuActions .gold { color: #1b211e; }
+#menu .menuActions .gold:hover { background: #ffe0a2; }
+#menu button:focus-visible, #menu select:focus-visible,
+#hud button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -3px;
+}
+#cards button, #actions button, #pause, #score {
+  background: #142326f5;
+  box-shadow: 0 2px 6px #08101280;
+}
+#cards button.active, #actions button.active {
+  background: #255468;
+  border-color: var(--blue);
+}
+#pause::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 13px;
+  border-inline: 3px solid currentColor;
+  box-sizing: border-box;
+}
+#actions #stop { border-bottom-color: var(--gold); }
+#cards i { border-radius: 3px; }
+#mini {
+  border: 1px solid #97ada78c;
+  box-shadow: 0 2px 6px #08101290;
+  border-radius: 5px;
+}
+.tag { text-shadow: 0 1px 2px #091416; }
+.tag.enemy { background: #64291f; }
+
+@media (min-width: 620px) {
+  #menu:not(:has(#debrief)):not([hidden]) {
+    display: grid;
+    width: min(860px, calc(100vw - 36px));
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    gap: 5px 22px;
+    align-items: start;
+  }
+  #menu:not(:has(#debrief)) > #theatre { grid-area: 1 / 1; }
+  #menu:not(:has(#debrief)) > h1 { grid-area: 2 / 1; }
+  #menu:not(:has(#debrief)) > #brief { grid-area: 3 / 1; }
+  #menu:not(:has(#debrief)) > #mapBrief { grid-area: 4 / 1 / 7 / 2; }
+  #menu:not(:has(#debrief)) > #setup { grid-area: 1 / 2 / 4 / 3; }
+  #menu:not(:has(#debrief)) > .menuSettings { grid-area: 4 / 2; }
+  #menu:not(:has(#debrief)) > .menuActions { grid-area: 5 / 2; }
+  #menu:not(:has(#debrief)) > #saves { grid-area: 6 / 2; }
+}
+@media (max-width: 500px) {
+  #actions button { padding-inline: 5px; font-size: 11px; }
+  #score { gap: 6px; font-size: 14px; padding-inline: 8px; }
+  #mini { top: 66px; }
+}
+@media (max-width: 425px) {
+  .supply #score {
+    left: 0;
+    transform: none;
+  }
+}

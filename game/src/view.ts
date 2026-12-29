@@ -10,7 +10,7 @@ export const scene = new T.Scene(),
 document.body.append(renderer.domElement);
 scene.background = new T.Color(0xd7d6c0);
 scene.fog = new T.FogExp2(0xe4dac4, 0.006);
-const sun = new T.DirectionalLight(0xffe3b6, 2.55);
+const sun = new T.DirectionalLight(0xffedcf, 2.35);
 sun.position.set(-32, 47, -18);
 sun.castShadow = true;
 Object.assign(sun.shadow.camera, {
@@ -26,7 +26,7 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.autoUpdate = false;
 renderer.shadowMap.needsUpdate = true;
 renderer.shadowMap.type = T.PCFShadowMap;
-const sky = new T.HemisphereLight(0xe6eeff, 0xa49071, 1.66);
+const sky = new T.HemisphereLight(0xe2edff, 0x92937d, 1.72);
 export const landscape = new T.Scene();
 landscape.background = scene.background;
 landscape.fog = scene.fog;
@@ -34,7 +34,7 @@ scene.background = null;
 const fill = sun.clone();
 fill.castShadow = false;
 scene.add(fill, sky);
-landscape.add(sun, new T.HemisphereLight(0xe6eeff, 0xa49071, 1.66));
+landscape.add(sun, sky.clone());
 export const focus = new T.Vector3(0, 0, 5);
 export let yaw = 0.27,
   zoom = 46;
