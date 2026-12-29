@@ -9,6 +9,9 @@ import {
   sovietHullGeometry,
   t34TurretGeometry,
   is2TurretGeometry,
+  ba64HullGeometry,
+  ba64TurretGeometry,
+  t70TurretGeometry,
 } from "./sovietArmorGeometry";
 import * as T from "three";
 import { scene, renderer, camera, zoom, detail } from "./view";
@@ -23,6 +26,9 @@ const geom = [
   sovietHullGeometry(),
   t34TurretGeometry(),
   is2TurretGeometry(),
+  ba64HullGeometry(),
+  ba64TurretGeometry(),
+  t70TurretGeometry(),
 ];
 const coarse = [
   geom[0],
@@ -32,6 +38,9 @@ const coarse = [
   geom[4],
   geom[5],
   geom[6],
+  geom[7],
+  geom[8],
+  geom[9],
 ];
 const bounds = new T.Frustum(),
   sphere = new T.Sphere();
@@ -674,12 +683,25 @@ function drawTank(s: Squad, selected: boolean) {
       base = car ? 1.39 : 1.55;
 
     part(0, steel, 0, 0.68, 0, 1.52, 0.62, 3.8);
-    part(0, paint, 0, base - 0.34, -0.16, car ? 1.88 : 2.08, 0.67, 3.58);
-    part(0, paint, 0, base - 0.5, 1.78, car ? 1.88 : 2.08, 0.86, 0.27, -0.7);
-    part(0, paint, 0, base - 0.37, -1.92, 1.77, 0.62, 0.22, 0.38);
+    if (soviet && car) {
+      part(7, paint, 0, 0, 0, 1, 1, 1);
+      part(0, steel, 0, 1.37, 0.97, 0.58, 0.11, 0.06, -0.48);
+      if (!distant) part(0, paint, 0, 1.46, 0.93, 0.71, 0.045, 0.17);
+    } else if (soviet) {
+      part(4, paint, 0, 0.17, 0, 0.84, 0.88, 0.84);
+      part(0, paint, -0.37, 1.46, 0.93, 0.55, 0.1, 0.48, -0.16);
+      part(0, steel, -0.37, 1.52, 1.11, 0.24, 0.055, 0.08);
+    } else {
+      part(0, paint, 0, base - 0.34, -0.16, car ? 1.88 : 2.08, 0.67, 3.58);
+      part(0, paint, 0, base - 0.5, 1.78, car ? 1.88 : 2.08, 0.86, 0.27, -0.7);
+      part(0, paint, 0, base - 0.37, -1.92, 1.77, 0.62, 0.22, 0.38);
+    }
     for (const k of [-1, 1]) {
       const axle = k * (car ? 1 : 1.06);
-      part(0, paint, axle, 1.01, 0, 0.49, 0.11, 4.14);
+      if (soviet && car) {
+        for (const z of [-1.28, 1.28])
+          part(0, paint, axle, 0.96, z, 0.48, 0.095, 1.25);
+      } else part(0, paint, axle, 1.01, 0, 0.49, 0.11, 4.14);
       if (!car) {
         for (const y of [0.04, 0.87])
           part(0, rubber, axle, y, 0, 0.46, 0.14, 3.73);
@@ -743,33 +765,36 @@ function drawTank(s: Squad, selected: boolean) {
     for (let i = 0; i < 6; i++)
       part(0, steel, 0, base + 0.015, -1.05 - i * 0.13, 1.15, 0.048, 0.077);
     turnTurret();
-    part(2, steel, 0, base + 0.06, 0, 1.58, 0.14, 1.58);
-    part(
-      soviet ? 0 : car || !german ? 2 : 0,
-      paint,
-      soviet && !car ? 0.16 : 0,
-      base + 0.43,
-      0,
-      soviet && car ? 1.04 : 1.47,
-      soviet && car ? 0.48 : 0.66,
-      soviet && car ? 1.08 : 1.53,
-    );
-    if (car) {
-      part(2, rubber, 0, base + 0.77, 0, 1.15, 0.045, 1.18);
-      part(1, paint, 0.29, base + 0.84, -0.15, 0.38, 0.32, 0.38);
-      part(0, steel, 0, base + 0.94, 0.37, 0.11, 0.14, 0.95);
+    const gunX = soviet && !car ? 0.16 : 0;
+    if (soviet && car) {
+      part(8, paint, 0, 0, 0, 1, 1, 1);
+      part(0, steel, 0, 2.065, -0.035, 0.54, 0.025, 0.64);
+      part(0, steel, 0, base + 0.43, 0.49, 0.2, 0.18, 0.37);
+    } else if (soviet) {
+      part(9, paint, gunX, 0, 0, 1, 1, 1);
+      part(0, paint, gunX, 2.2, -0.18, 0.72, 0.065, 0.68);
+      part(0, steel, gunX, base + 0.43, 0.69, 0.45, 0.32, 0.26);
+      if (!distant) part(2, steel, gunX - 0.42, 2.43, -0.4, 0.027, 0.58, 0.027);
     } else {
-      part(2, steel, 0.26, base + 0.79, -0.26, 0.62, 0.11, 0.62);
-      part(2, paint, 0.26, base + 0.89, -0.26, 0.58, 0.11, 0.58);
-      part(0, paint, 0, base + 0.43, -0.69, 1.18, 0.54, 0.42);
+      part(2, steel, 0, base + 0.06, 0, 1.58, 0.14, 1.58);
+      part(car || !german ? 2 : 0, paint, 0, base + 0.43, 0, 1.47, 0.66, 1.53);
+      if (car) {
+        part(2, rubber, 0, base + 0.77, 0, 1.15, 0.045, 1.18);
+        part(1, paint, 0.29, base + 0.84, -0.15, 0.38, 0.32, 0.38);
+        part(0, steel, 0, base + 0.94, 0.37, 0.11, 0.14, 0.95);
+      } else {
+        part(2, steel, 0.26, base + 0.79, -0.26, 0.62, 0.11, 0.62);
+        part(2, paint, 0.26, base + 0.89, -0.26, 0.58, 0.11, 0.58);
+        part(0, paint, 0, base + 0.43, -0.69, 1.18, 0.54, 0.42);
+      }
+      part(2, steel, -0.56, base + 1.24, -0.39, 0.027, 1.65, 0.027);
+      part(0, steel, 0, base + 0.43, 0.75, 0.66, 0.42, 0.26);
     }
-    part(2, steel, -0.56, base + 1.24, -0.39, 0.027, 1.65, 0.027);
-    part(0, steel, 0, base + 0.43, 0.75, 0.66, 0.42, 0.26);
     const length = soviet ? (car ? 0.65 : 1.7) : german ? 1.29 : 1.67;
     part(
       2,
       paint,
-      0,
+      gunX,
       base + 0.43,
       0.78 + length / 2 - v.recoil,
       0.13,
@@ -780,7 +805,7 @@ function drawTank(s: Squad, selected: boolean) {
     part(
       2,
       steel,
-      0,
+      gunX,
       base + 0.43,
       0.78 + length - v.recoil,
       0.15,

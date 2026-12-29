@@ -5,12 +5,18 @@ import {
   sovietHullGeometry,
   t34TurretGeometry,
   is2TurretGeometry,
+  ba64HullGeometry,
+  ba64TurretGeometry,
+  t70TurretGeometry,
 } from "../src/sovietArmorGeometry";
 
 for (const [name, make] of [
   ["корпус", sovietHullGeometry],
   ["башня Т-34", t34TurretGeometry],
   ["башня ИС-2", is2TurretGeometry],
+  ["корпус БА-64", ba64HullGeometry],
+  ["башня БА-64", ba64TurretGeometry],
+  ["башня Т-70", t70TurretGeometry],
 ] as const) {
   test(`${name}: замкнутая поверхность с наружной ориентацией`, () => {
     const g = make(),

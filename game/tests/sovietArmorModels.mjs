@@ -10,7 +10,7 @@ const tag = `armor83-${label}-${wk ? "webkit" : "chromium"}`;
 await mkdir("reports", { recursive: true });
 const server = await createServer({
   root: process.env.GAME_SOURCE_ROOT ?? process.cwd(),
-  server: { host: "127.0.0.1", port: 5299, hmr: false },
+  server: { host: "127.0.0.1", port: wk ? 5300 : 5299, hmr: false },
   logLevel: "error",
 });
 await server.listen();
@@ -99,6 +99,14 @@ try {
   });
   const samples = [];
   for (const [name, config] of [
+    ["light-front", { kinds: ["scout", "light"], zoom: 17 }],
+    ["light-rear", { kinds: ["scout", "light"], angle: 3.7, zoom: 17 }],
+    [
+      "light-traverse",
+      { kinds: ["scout", "light"], turret: 1.2, recoil: 0.2, zoom: 17 },
+    ],
+    ["light-wreck", { kinds: ["scout", "light"], dead: true, zoom: 17 }],
+    ["light-battle", { kinds: ["scout", "light"], zoom: 46, quality: 0 }],
     ["front", { angle: 0.6 }],
     ["rear", { angle: 3.7 }],
     ["su85", { kinds: ["destroyer"], angle: 0.7, zoom: 15 }],
