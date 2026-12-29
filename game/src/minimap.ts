@@ -7,6 +7,7 @@ import { type Block } from "./map";
 import { adjust, focus, ground, currentWorld } from "./view";
 import { explored, size } from "./fog";
 import { worldOf } from "./worlds";
+import { routeDisplay } from "./routeDisplay";
 const map = document.createElement("canvas");
 map.width = map.height = 216;
 map.id = "mini";
@@ -31,6 +32,7 @@ export function mini(
   annihilation = false,
   shells: Shell[] = [],
   lost: Report[] = [],
+  selected: number[] = [],
 ) {
   const world = worldOf(blocks),
     extent = world.extent,
@@ -127,6 +129,32 @@ export function mini(
         4.8 * marker,
       );
     else ctx.arc(p.x, p.z, 2.5 * marker, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  for (const s of shown) {
+    if (s.team !== team || !selected.includes(s.id)) continue;
+    const route = routeDisplay(s);
+    if (!route) continue;
+    if (route.mover) {
+      ctx.beginPath();
+      ctx.moveTo(route.mover.x, route.mover.z);
+      for (const p of route.path) ctx.lineTo(p.x, p.z);
+      ctx.lineWidth = marker;
+      ctx.strokeStyle = "#b7ebff";
+      ctx.stroke();
+    }
+    const { x, z } = route.goal;
+    const r = 2.8 * marker;
+    ctx.beginPath();
+    ctx.moveTo(x, z - r);
+    ctx.lineTo(x + r, z);
+    ctx.lineTo(x, z + r);
+    ctx.lineTo(x - r, z);
+    ctx.closePath();
+    ctx.fillStyle = route.pending ? "#ffd68a" : "#b7ebff";
+    ctx.fill();
+    ctx.lineWidth = 0.6 * marker;
+    ctx.strokeStyle = "#142326";
     ctx.stroke();
   }
   for (let s of shown) {

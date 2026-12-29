@@ -3,7 +3,9 @@ import { readFile, writeFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 const wk = process.argv.includes("--webkit"),
   recovery = process.argv.includes("--recovery"),
+  display = process.argv.includes("--route-display"),
   suite = recovery ? "contactRecovery90" : "marchFire89",
+  output = display ? "routeDisplay93" : suite,
   infos = JSON.parse(await readFile(`reports/${suite}-fixtures.json`, "utf8"));
 const browser = wk
   ? await webkit.launch()
@@ -85,6 +87,26 @@ try {
       if (a.length > 900) a.splice(0, 400);
       return a.at(-1)?.[5] >= t;
     }, t);
+  // Find the solid centre of a destination diamond at its saved world point.
+  const destinationVisible = async (goal, pending, stopFrame = false) =>
+    p.waitForFunction(
+      ({ goal, pending, stopFrame }) => {
+        const canvas = document.querySelector("#mini");
+        const x = Math.round(108 + goal.x * 0.75);
+        const y = Math.round(108 + goal.z * 0.75);
+        const pixels = canvas
+          .getContext("2d")
+          .getImageData(x - 2, y - 2, 5, 5).data;
+        const color = pending ? [255, 214, 138] : [183, 235, 255];
+        for (let i = 0; i < pixels.length; i += 4)
+          if (color.every((channel, j) => pixels[i + j] === channel)) {
+            if (stopFrame) document.getElementById("pause").click();
+            return true;
+          }
+        return false;
+      },
+      { goal, pending, stopFrame },
+    );
   for (const info of infos) {
     const fixture = JSON.parse(
       await readFile(`reports/${suite}-fixture-${info.role}.json`, "utf8"),
@@ -104,30 +126,66 @@ try {
       0,
       "opponent starts outside current sight",
     );
-    await p.waitForFunction(
-      ({ id, pause }) => {
-        if (!document.getElementById("s" + id)?.textContent.includes("Бой"))
-          return false;
-        // Capture a short hold in the same browser task, before screenshot work.
-        if (pause) document.getElementById("pause").click();
-        return true;
-      },
-      { id: info.actor, pause: recovery },
-    );
+    if (display) {
+      await destinationVisible(info.goal, false);
+      await destinationVisible(info.goal, true, true);
+    } else {
+      await p.waitForFunction(
+        ({ id, pause }) => {
+          if (!document.getElementById("s" + id)?.textContent.includes("Бой"))
+            return false;
+          if (pause) document.getElementById("pause").click();
+          return true;
+        },
+        { id: info.actor, pause: recovery },
+      );
+    }
     assert((await p.locator(".tag.enemy").count()) > 0);
     await p.screenshot({
-      path: `reports/${suite}-contact-${Number(wk)}-${info.role}.png`,
+      path: `reports/${output}-contact-${Number(wk)}-${info.role}.png`,
+      ...(display
+        ? {
+            style:
+              "#menu { visibility: hidden } #hud::before { display: none } #hud > :not(#menu) { visibility: visible !important }",
+          }
+        : {}),
     });
-    const middle = await save(!recovery),
+    const middle = await save(!recovery && !display),
       actor = middle.state.squads[info.actor];
     await writeFile(
-      `reports/${suite}-middle-${Number(wk)}-${info.role}.json`,
+      `reports/${output}-middle-${Number(wk)}-${info.role}.json`,
       JSON.stringify(middle),
     );
     assert(actor.marchContact);
     if (recovery) assert.deepEqual(actor.vehicle.recovery, info.goal);
     assert.deepEqual(actor.goal, info.goal);
     assert(actor.men.every((m) => m.hp <= 0 || m.route.length === 0));
+    if (display) {
+      await run();
+      await destinationVisible(info.goal, true);
+      console.log("Цель восстановлена после загрузки");
+      await p.tap("#stop");
+      const stopped = await save();
+      const unit = stopped.state.squads[info.actor];
+      assert(!unit.marchContact && !unit.vehicle?.recovery);
+      assert(unit.men.every((m) => !m.route.length));
+      await p.tap("#resume");
+      await time(stopped.state.time + 0.3);
+      await p.waitForFunction((goal) => {
+        const canvas = document.querySelector("#mini");
+        const pixel = canvas
+          .getContext("2d")
+          .getImageData(
+            Math.round(108 + goal.x * 0.75),
+            Math.round(108 + goal.z * 0.75),
+            1,
+            1,
+          ).data;
+        return pixel[0] !== 255 || pixel[1] !== 214 || pixel[2] !== 138;
+      }, info.goal);
+      rows.push({ role: info.role, restoredDestination: true, stopped: true });
+      continue;
+    }
     if (info.role === "rifle" || recovery) {
       await p.tap("#resume");
       await p.tap("#s" + info.actor);
@@ -196,7 +254,7 @@ try {
       };
     });
     await p.screenshot({
-      path: `reports/${suite}-arrived-${Number(wk)}-${info.role}.png`,
+      path: `reports/${output}-arrived-${Number(wk)}-${info.role}.png`,
     });
     const final = await save(),
       unit = final.state.squads[info.actor];
@@ -217,7 +275,7 @@ try {
       0,
     );
     await writeFile(
-      `reports/${suite}-state-${Number(wk)}-${info.role}.json`,
+      `reports/${output}-state-${Number(wk)}-${info.role}.json`,
       JSON.stringify(final),
     );
     rows.push({
@@ -235,7 +293,7 @@ try {
   }
   assert.deepEqual(errors, []);
   await writeFile(
-    `reports/${suite}-browser-${Number(wk)}.json`,
+    `reports/${output}-browser-${Number(wk)}.json`,
     JSON.stringify(
       { engine: browser.browserType().name(), rows, errors },
       null,

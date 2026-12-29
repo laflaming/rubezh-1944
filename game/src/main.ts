@@ -23,6 +23,7 @@ import { sight } from "./sight";
 import { faceHull } from "./armor";
 import { available, controlGroups } from "./groups";
 import { debrief } from "./debrief";
+import { routeDisplay } from "./routeDisplay";
 import { rank, resetBounds } from "./cohesion";
 import { nearestHouse, occupy, leave } from "./garrison";
 import { pickup, drop } from "./transport";
@@ -450,6 +451,7 @@ function update() {
       g.annihilation,
       g.shells,
       lostContacts,
+      selected,
     );
     nextMini = g.time + 0.1;
     miniBlocks = blocks;
@@ -724,6 +726,14 @@ function update() {
       const c = center(s);
       reserveHull(screen(c, 1.2), Math.min(160, (viewportHeight * 3.1) / zoom));
     }
+  const selectedUnit = selected.length === 1 ? g.squads[selected[0]] : undefined;
+  const pending = selectedUnit?.team === g.player
+    ? routeDisplay(selectedUnit)?.pending
+    : undefined;
+  const destination = pending && screen(pending.goal);
+  const showDestination = destination &&
+    destination.x >= 65 && destination.x <= viewportWidth - 65 &&
+    destination.z >= 65 && destination.z <= viewportHeight - 80;
   markup(
     el("tags"),
     (warningBadges.size
@@ -754,7 +764,9 @@ function update() {
           return `<div class="memory ${r.vehicle ? "armoured" : ""}" aria-label="Последняя позиция" style="left:${Math.round(p.x)}px;top:${Math.round(p.z)}px;opacity:${fade.toFixed(1)}"><b>?</b></div>`;
         })
         .join("") +
-      (mark
+      (pending && showDestination
+        ? `<div class="tag pendingOrder" style="left:${destination.x}px;top:${destination.z}px">${pending.caption}</div>`
+        : mark && !pending
         ? '<div class="tag" style="left:' +
           screen(mark).x +
           "px;top:" +
@@ -1689,6 +1701,7 @@ function frame(now: number) {
       (id) =>
         g.squads[id].vehicle?.aim ||
         g.squads[id].vehicle?.traffic ||
+        g.squads[id].marchContact ||
         alive(g.squads[id]).some((m) => m.route.length),
     )
   )
