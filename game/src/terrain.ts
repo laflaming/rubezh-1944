@@ -394,10 +394,22 @@ export function rebuild(blocks: Block[]) {
     }
   }
   for (const mesh of meshes.values()) mesh.visible = false;
-  const updates: (() => boolean)[] = [];
+  const ray = new T.Ray(),
+    hit = new T.Vector3(),
+    hidden = new T.Matrix4().makeTranslation(0, -100, 0);
+  const updates: ((close: boolean) => boolean)[] = [];
+  let wasClose = false;
   scene.userData.cutaway = () => {
+    const close = zoom < 26;
+    if (!close && !wasClose) return false;
+    wasClose = close;
+    if (close) {
+      ray.origin.copy(focus);
+      ray.origin.y = height(focus.x, focus.z) + 0.9;
+      ray.direction.subVectors(camera.position, ray.origin).normalize();
+    }
     let changed = false;
-    for (const update of updates) if (update()) changed = true;
+    for (const update of updates) if (update(close)) changed = true;
     return changed;
   };
   for (const [cell, { parts: batches, groups }] of chunks)
@@ -442,20 +454,24 @@ export function rebuild(blocks: Block[]) {
       );
       const portions = groups.get(geometry);
       if (portions?.length) {
-        const ray = new T.Ray(),
-          hit = new T.Vector3(),
-          hidden = new T.Matrix4().makeTranslation(0, -100, 0);
-        updates.push(() => {
-          ray.origin.copy(focus);
-          ray.origin.y = height(focus.x, focus.z) + 0.9;
-          ray.direction.subVectors(camera.position, ray.origin).normalize();
+        const bounds = new T.Box3();
+        for (const portion of portions) bounds.union(portion.bounds);
+        let hasCut = false;
+        updates.push((close) => {
+          const mayCut =
+            close &&
+            (bounds.containsPoint(ray.origin) ||
+              !!ray.intersectBox(bounds, hit));
+          if (!mayCut && !hasCut) return false;
+          hasCut = false;
           let changed = false;
           for (const house of portions) {
             const cut =
-              zoom < 26 &&
+              mayCut &&
               (house.bounds.containsPoint(ray.origin) ||
                 (!!ray.intersectBox(house.bounds, hit) &&
                   ray.origin.distanceTo(hit) < zoom));
+            hasCut ||= cut;
             if (cut === house.cut) continue;
             house.cut = cut;
             changed = true;

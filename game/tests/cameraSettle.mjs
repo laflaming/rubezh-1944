@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 const wk = process.argv.includes("--webkit"),
   probe = process.argv.includes("--probe"),
   server = await createServer({
-    server: { host: "127.0.0.1", port: 5191, hmr: false },
+    server: { host: "127.0.0.1", port: wk ? 5192 : 5191, hmr: false },
     logLevel: "error",
   });
 await server.listen();
@@ -123,6 +123,17 @@ try {
           v.invalidate();
           draw();
           const cutDiff = different(cutImage, image());
+          v.adjust(0, 46 / v.zoom);
+          clock += 300;
+          draw();
+          clock += 300;
+          draw();
+          const restored = image();
+          t.terrain(createMap("crossing"));
+          t.terrain(blocks);
+          v.invalidate();
+          draw();
+          const restoredDiff = different(restored, image());
           const idle = draw();
           rows.push({
             id,
@@ -134,6 +145,7 @@ try {
             cutMoving,
             cutStopped,
             cutDiff,
+            restoredDiff,
             idle,
             error: gl.getError(),
           });
@@ -157,6 +169,7 @@ try {
     assert.equal(row.cutMoving.landscape, true);
     assert.equal(row.cutStopped.landscape, true);
     assert.equal(row.cutDiff.changed, 0);
+    assert.equal(row.restoredDiff.changed, 0);
   }
   assert.deepEqual(errors, []);
   console.log(
