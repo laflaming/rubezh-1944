@@ -37,6 +37,10 @@ export function recruit(
     id,
     goal: pt(x, z),
     target: -1,
+    marchContact: undefined as
+      import("./marchContact").MarchContact | undefined,
+    nextMarchFire: 0,
+    forceMarch: false,
     stress: 0,
     stance: 0,
     house: undefined as number | undefined,
@@ -109,6 +113,9 @@ export function order(
   reserved: Reservation[] = [],
 ) {
   if (s.carrier != null) return;
+  s.marchContact = undefined;
+  s.nextMarchFire = 0;
+  s.forceMarch = false;
   p = pt(p.x, p.z);
   if (s.mg) {
     pack(s);

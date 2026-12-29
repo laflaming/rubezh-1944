@@ -73,6 +73,7 @@ export function bombard(s: Squad, p: Point, blocks: Block[]) {
     plan = shotPlan(s, p, blocks);
   if (!v || !plan?.valid) return false;
   const { hit } = plan;
+  s.marchContact = undefined;
   cancelYield(s);
   v.facing = undefined;
   v.coverMove = undefined;

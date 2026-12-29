@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Battle } from "../src/combat";
-import { pt, village, dist, clear } from "../src/map";
+import { pt, village, dist, clear, free } from "../src/map";
 import {
   connected,
   request,
@@ -11,7 +11,8 @@ import {
   check,
 } from "../src/supply";
 import { alive, center } from "../src/units";
-import { spec } from "../src/weapons";
+import { spec, dangerRadius, hullRadius } from "../src/weapons";
+import { vehicleObstacles } from "../src/mobility";
 import { armyOf } from "../src/armies";
 function match() {
   const g = new Battle(village(), 0, 1, () => 0.53, true, true);
@@ -139,7 +140,7 @@ test("defend disconnected depot and recover damaged tank", () => {
   strategy(g, 0);
   assert(s.vehicle?.repair);
 });
-test("Veteran armour supports the bridge while riflemen pause to fire", () => {
+test("Veteran armour supports the bridge and yields to a warned barrage", () => {
   const g = match();
   g.level = 2;
   g.next = Infinity;
@@ -150,6 +151,24 @@ test("Veteran armour supports the bridge while riflemen pause to fire", () => {
         const s = g.squads[4 + team],
           goal = pt(0, team ? -6 : 6);
         if (dist(s.goal, goal) > 0.001) {
+          const zones = g.shells
+            .filter((f) => f.kind === "barrage" && f.age > 0)
+            .map((f) => f.from);
+          if (zones.some((p) => dist(center(s), p) < dangerRadius)) {
+            assert(zones.every((p) => dist(s.goal, p) > dangerRadius));
+            assert(
+              free(
+                s.goal,
+                vehicleObstacles(g.blocks, s.vehicle!.kind),
+                hullRadius(s.vehicle!.kind),
+              ),
+            );
+            assert(
+              s.men[0].route.length &&
+                dist(s.men[0].route.at(-1)!, s.goal) < 0.01,
+            );
+            continue;
+          }
           // Smoother motion can put the opposing tank in range earlier.
           const enemy = g.squads.find((u) => u.id === s.target);
           assert.ok(

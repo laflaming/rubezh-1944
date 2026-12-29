@@ -1,3 +1,4 @@
+import { marchContacts } from "./marchContact";
 import type { RecoveryCourse } from "./recoveryCourse";
 import { armyOf, type Army } from "./armies";
 import { bindWorld, worldOf, type WorldId } from "./worlds";
@@ -177,6 +178,7 @@ export class Battle {
         near = foes
           .slice()
           .sort((a, b) => dist(center(a), c) - dist(center(b), c))[0];
+      let retreating = false;
       let dest = pt(0, sign * 1.6);
       if (this.level && i > 0) dest = pt(-6 * sign, 6 * sign);
       if (this.level && i === 0 && this.time < 4) dest = pt(1 * sign, 5 * sign);
@@ -187,9 +189,10 @@ export class Battle {
         alive(s).length <= 2 &&
         own.length > 1 &&
         this.time < 36
-      )
+      ) {
         dest = pt(0, sign * (worldOf(this.blocks).hub + 3));
-      else if (
+        retreating = true;
+      } else if (
         this.level == 2 &&
         near &&
         i > 0 &&
@@ -199,11 +202,14 @@ export class Battle {
         dest = pt(worldOf(this.blocks).crossings[2] * sign, -sign * 5);
       else if (i > 0 && (this.zone * sign < -0.3 || this.time >= 36))
         dest = pt(2 * sign, sign * 2);
+      if (retreating) s.marchContact = undefined;
       if (
-        dist(s.goal, dest) > 1.1 ||
-        (!alive(s).some((m) => m.route.length) && dist(c, dest) > 3)
+        !(s.marchContact && dist(s.goal, dest) < 1.1) &&
+        (dist(s.goal, dest) > 1.1 ||
+          (!alive(s).some((m) => m.route.length) && dist(c, dest) > 3))
       )
         order(s, dest, this.blocks);
+      if (retreating) s.forceMarch = true;
       if (near) s.target = near.id;
     }
   }
@@ -219,6 +225,7 @@ export class Battle {
       this.think(1 - this.player);
       this.next = this.time + [5, 2.5, 1.25][this.level];
     }
+    marchContacts(this);
     for (const b of march(this.squads, this.blocks, dt)) {
       this.revision++;
       this.shots.push({

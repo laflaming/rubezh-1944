@@ -180,7 +180,8 @@ export function strategy(g: Battle, t: number) {
       .slice()
       .sort((a, b) => dist(c, center(a)) - dist(c, center(b)))[0];
     function go(p: { x: number; z: number }) {
-      if (s.vehicle?.traffic && dist(s.goal, p) < 1.35) return;
+      if ((s.vehicle?.traffic || s.marchContact) && dist(s.goal, p) < 1.35)
+        return;
       if (
         dist(s.goal, p) > 1.35 ||
         (!alive(s).some((m) => m.route.length) && dist(c, p) > 4.3)
@@ -247,11 +248,13 @@ export function strategy(g: Battle, t: number) {
         : depleted) &&
       !supplied(map, t, c)
     ) {
+      s.marchContact = undefined;
       go(
         map.nodes[t].owner === t && !map.nodes[t].contested
           ? map.nodes[t]
           : basesOf(map)[t],
       );
+      s.forceMarch = true;
       if (s.vehicle) s.vehicle.reverse = true;
       continue;
     }

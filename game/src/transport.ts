@@ -32,6 +32,7 @@ export function pickup(g: Battle, car: Squad, inf: Squad) {
     return "Уже идёт посадка";
   if (inf.stress > 0.75) return "Отряд подавлен";
   const m = car.men[0];
+  car.marchContact = undefined;
   m.route = [];
   car.goal = pt(m.x, m.z);
   v.reverse = false;

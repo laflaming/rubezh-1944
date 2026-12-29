@@ -512,6 +512,7 @@ function update() {
         b,
         label(s) +
           (v.passenger != null ? " + " + label(g.squads[v.passenger]) : "") +
+          (s.marchContact ? " · Бой" : "") +
           " · " +
           (v.repair
             ? "Ремонт"
@@ -533,6 +534,7 @@ function update() {
     markup(
       b,
       label(s) +
+        (s.marchContact ? " · Бой" : "") +
         "　" +
         alive(s).length +
         "/" +
@@ -883,6 +885,7 @@ el("repair").onclick = () => {
     }
     return;
   }
+  s.marchContact = undefined;
   cancelYield(s);
   s.vehicle.facing = undefined;
   s.vehicle.coverMove = undefined;
@@ -941,6 +944,7 @@ function tapTerrain(x: number, y: number) {
       return;
     }
     if (face(unit, ground(x, y))) {
+      unit.marchContact = undefined;
       resetBounds(unit);
       for (const m of alive(unit)) m.route = [];
       unit.goal = center(unit);
@@ -1020,6 +1024,7 @@ function tapTerrain(x: number, y: number) {
   for (let [i, id] of selected.entries()) {
     let squad = g.squads[id];
     if (s) {
+      squad.marchContact = undefined;
       if (squad.vehicle) {
         cancelYield(squad);
         squad.vehicle.repair = false;
@@ -1147,6 +1152,10 @@ el("bounds").onclick = () => {
     return;
   }
   t.byRush = !t.byRush;
+  if (t.marchContact) {
+    t.marchContact.rush = t.byRush;
+    t.marchContact.bounds = t.byRush;
+  }
   if (!t.byRush) until = 0;
   if (t.byRush && g.tutorial < 0) {
     notice = "Укажите цель перебежек";
@@ -1235,6 +1244,7 @@ el("stop").onclick = () => {
       mark = undefined;
       if (!g.squads[i].inside) leave(g.squads[i], blocks);
       if (g.squads[i].retrieval) pack(g.squads[i]);
+      g.squads[i].marchContact = undefined;
       resetBounds(g.squads[i]);
       g.squads[i].boarding = undefined;
       g.squads[i].target = -1;
@@ -1254,12 +1264,14 @@ el("back").onclick = () => {
   turning = -1;
   targeting = false;
   if (!paused)
-    for (let i of selected)
+    for (let i of selected) {
       order(
         g.squads[i],
         pt((i % 2) * 4, (g.player ? -1 : 1) * (worldOf(blocks).base - 5)),
         blocks,
       );
+      g.squads[i].forceMarch = true;
+    }
 };
 el("pause").onclick = () => {
   if (!paused) show();

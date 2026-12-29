@@ -299,6 +299,7 @@ export function request(
     state.replaced++;
   }
   if (a === "repair" && s?.vehicle) {
+    s.marchContact = undefined;
     cancelYield(s);
     s.vehicle.facing = undefined;
     s.vehicle.coverMove = undefined;

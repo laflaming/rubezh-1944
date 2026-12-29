@@ -87,6 +87,7 @@ export function faceHull(s: Squad, point: Point) {
   const v = s.vehicle,
     m = s.men[0];
   if (!v || m.hp <= 0 || dist(m, point) < 0.75) return false;
+  s.marchContact = undefined;
   cancelYield(s);
   v.coverMove = undefined;
   m.route = [];
