@@ -190,8 +190,8 @@ export function drive(s: Squad, blocks: Block[], squads: Squad[], dt: number) {
             ...blocks,
             {
               ...pt(obstacle.men[0].x, obstacle.men[0].z),
-              w: 3.5,
-              d: 3.5,
+              w: 2 * (hullRadius(obstacle.vehicle!.kind) + 0.24),
+              d: 2 * (hullRadius(obstacle.vehicle!.kind) + 0.24),
               kind: "hull",
               hp: 1,
             },
