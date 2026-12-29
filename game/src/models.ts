@@ -5,6 +5,11 @@ import { linkCount, linkPose, pitch, treadTravel } from "./treads";
 import { graspTime, liftTime } from "./retrieve";
 import { gunPose } from "./carry";
 import { bipodFoot } from "./bipod";
+import {
+  sovietHullGeometry,
+  t34TurretGeometry,
+  is2TurretGeometry,
+} from "./sovietArmorGeometry";
 import * as T from "three";
 import { scene, renderer, camera, zoom, detail } from "./view";
 import { height } from "./map";
@@ -15,12 +20,18 @@ const geom = [
   new T.SphereGeometry(0.5, 9, 7),
   new T.CylinderGeometry(0.46, 0.52, 1, 9),
   new T.TorusGeometry(0.54, 0.023, 5, 26),
+  sovietHullGeometry(),
+  t34TurretGeometry(),
+  is2TurretGeometry(),
 ];
 const coarse = [
   geom[0],
   new T.SphereGeometry(0.5, 6, 4),
   new T.CylinderGeometry(0.46, 0.52, 1, 5),
   new T.TorusGeometry(0.54, 0.023, 3, 16),
+  geom[4],
+  geom[5],
+  geom[6],
 ];
 const bounds = new T.Frustum(),
   sphere = new T.Sphere();
@@ -787,8 +798,11 @@ function drawTank(s: Squad, selected: boolean) {
     root.updateMatrix();
   }
   part(0, steel, 0, 0.78, 0, 2, 0.85, 4.8);
-  part(0, paint, 0, 1.23, -0.12, 2.56, 0.68, 4.47);
-  part(0, paint, 0, 1.13, 2.14, 2.48, 0.94, 0.35, -0.62);
+  if (soviet) part(4, paint, 0, 0, 0, 1, 1, 1);
+  else {
+    part(0, paint, 0, 1.23, -0.12, 2.56, 0.68, 4.47);
+    part(0, paint, 0, 1.13, 2.14, 2.48, 0.94, 0.35, -0.62);
+  }
   for (let k of [-1, 1]) {
     let side = k * 1.19;
     const run = treadTravel(m.phase, m.angle, k, root.scale.x, root.scale.z);
@@ -915,10 +929,12 @@ function drawTank(s: Squad, selected: boolean) {
     const edge = dead ? steel : german ? 0xb5a076 : 0x727952;
     for (const k of [-1, 1]) {
       // Driver hatches, vision blocks and armoured lamp guards.
-      part(2, steel, k * 0.59, 1.58, 1.54, 0.64, 0.06, 0.65);
-      part(2, paint, k * 0.59, 1.64, 1.54, 0.59, 0.08, 0.61);
-      part(0, edge, k * 0.59, 1.72, 1.66, 0.25, 0.12, 0.15);
-      part(0, rubber, k * 0.59, 1.73, 1.742, 0.18, 0.052, 0.025);
+      if (!soviet) {
+        part(2, steel, k * 0.59, 1.58, 1.54, 0.64, 0.06, 0.65);
+        part(2, paint, k * 0.59, 1.64, 1.54, 0.59, 0.08, 0.61);
+        part(0, edge, k * 0.59, 1.72, 1.66, 0.25, 0.12, 0.15);
+        part(0, rubber, k * 0.59, 1.73, 1.742, 0.18, 0.052, 0.025);
+      }
       part(0, steel, k * 0.93, 1.55, 2.18, 0.34, 0.043, 0.24);
       part(0, steel, k * 1.36, 1.16, -0.54, 0.25, 0.08, 1.5);
       for (const z of [-1.12, -0.07])
@@ -950,11 +966,21 @@ function drawTank(s: Squad, selected: boolean) {
   if (v.engine || m.hp < 70)
     part(1, 0x19191a, -0.62, 1.63, -1.52, 0.84, 0.15, 0.8);
   if (soviet) {
-    // Sloped Soviet hull sides and external cylindrical fuel tanks.
+    // Glacis fittings remain on the hull when the turret turns.
+    if (!m10) {
+      part(0, steel, -0.48, 1.37, 1.84, 0.68, 0.065, 0.61, 0.59);
+      part(0, paint, -0.48, 1.41, 1.81, 0.59, 0.055, 0.53, 0.59);
+      part(0, steel, -0.48, 1.6, 1.61, 0.32, 0.1, 0.07, 0.59);
+      part(1, steel, 0.68, 1.36, 1.84, 0.23, 0.22, 0.24);
+    }
+    // External fuel tanks, end caps and retaining bands.
     for (const k of [-1, 1]) {
-      part(0, paint, k * 1.08, 1.51, -0.1, 0.28, 0.74, 3.62, 0, k * 0.4);
-      part(2, steel, k * 1.23, 1.51, -1.32, 0.43, 1.24, 0.43, Math.PI / 2);
-      part(2, paint, k * 1.23, 1.51, -1.97, 0.45, 0.07, 0.45, Math.PI / 2);
+      part(2, paint, k * 1.23, 1.51, -1.32, 0.43, 1.24, 0.43, Math.PI / 2);
+      for (const z of [-1.97, -0.67])
+        part(2, steel, k * 1.23, 1.51, z, 0.43, 0.055, 0.43, Math.PI / 2);
+      if (!distant)
+        for (const z of [-1.73, -0.91])
+          part(2, steel, k * 1.23, 1.51, z, 0.45, 0.045, 0.45, Math.PI / 2);
     }
     if (m10) {
       // SU-85 casemate remains fixed to the hull; only the gun has small traverse.
@@ -966,12 +992,46 @@ function drawTank(s: Squad, selected: boolean) {
       part(1, steel, 0, 2.03, 1.45, 0.86, 0.76, 0.43);
     } else {
       turnTurret();
-      const size = heavy ? 2.26 : 1.94;
-      part(2, paint, 0, 2.02, 0.06, size, heavy ? 1.04 : 0.79, size * 1.06);
-      part(0, paint, 0, 2, -0.91, heavy ? 1.86 : 1.49, 0.6, 0.71);
-      part(2, steel, 0.48, 2.5, -0.35, 0.62, 0.14, 0.62);
-      part(2, paint, 0.48, 2.6, -0.35, 0.62, 0.08, 0.62);
-      part(0, steel, 0, 2.03, 1.05, 0.86, 0.52, 0.41);
+      part(heavy ? 6 : 5, paint, 0, 0, 0, 1, 1, 1);
+      if (heavy) {
+        part(2, steel, -0.43, 2.48, -0.45, 0.58, 0.19, 0.58);
+        part(2, paint, -0.43, 2.61, -0.45, 0.62, 0.075, 0.62);
+        part(2, paint, 0.43, 2.47, -0.12, 0.54, 0.06, 0.54);
+        part(1, paint, 0, 2.03, 0.98, 1.05, 0.7, 0.69);
+      } else {
+        for (const k of [-1, 1]) {
+          part(2, steel, k * 0.36, 2.305, -0.16, 0.51, 0.04, 0.55);
+          part(2, paint, k * 0.36, 2.34, -0.16, 0.46, 0.04, 0.49);
+        }
+        part(0, paint, 0, 2.02, 0.91, 0.88, 0.48, 0.33);
+      }
+      if (!distant) {
+        part(0, steel, -0.37, heavy ? 2.67 : 2.39, 0.17, 0.2, 0.12, 0.11);
+        part(2, steel, 0.47, heavy ? 2.48 : 2.3, -0.56, 0.035, 0.47, 0.035);
+        for (const k of [-1, 1]) {
+          part(
+            0,
+            steel,
+            k * (heavy ? 1.01 : 0.85),
+            2.02,
+            -0.19,
+            0.04,
+            0.055,
+            0.63,
+          );
+          for (const z of [-0.46, 0.08])
+            part(
+              0,
+              paint,
+              k * (heavy ? 1.01 : 0.85),
+              1.96,
+              z,
+              0.06,
+              0.15,
+              0.055,
+            );
+        }
+      }
     }
     const len = heavy ? 3.8 : m10 ? 3.55 : 2.85;
     part(
@@ -985,23 +1045,31 @@ function drawTank(s: Squad, selected: boolean) {
       heavy ? 0.24 : 0.18,
       Math.PI / 2,
     );
-    part(
-      2,
-      steel,
-      0,
-      2.03,
-      1.14 + len - v.recoil,
-      heavy ? 0.36 : 0.23,
-      heavy ? 0.48 : 0.2,
-      heavy ? 0.36 : 0.23,
-      Math.PI / 2,
-    );
+    if (heavy) {
+      // Two visible side chambers distinguish the IS-2 muzzle brake.
+      const end = 1.14 + len - v.recoil;
+      part(0, steel, 0, 2.03, end + 0.1, 0.39, 0.31, 0.5);
+      for (const k of [-1, 1])
+        for (const z of [-0.04, 0.2])
+          part(0, 0x141612, k * 0.198, 2.03, end + z, 0.012, 0.17, 0.13);
+    } else
+      part(
+        2,
+        steel,
+        0,
+        2.03,
+        1.14 + len - v.recoil,
+        0.23,
+        0.2,
+        0.23,
+        Math.PI / 2,
+      );
     part(
       2,
       0x151713,
       0,
       2.03,
-      1.4 + len - v.recoil,
+      1.14 + len + (heavy ? 0.355 : 0.106) - v.recoil,
       0.13,
       0.025,
       0.13,

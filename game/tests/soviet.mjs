@@ -2,6 +2,7 @@ import { chromium, webkit } from "playwright";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 await mkdir("reports", { recursive: true });
+const reportPrefix = process.env.REPORT_PREFIX ?? "soviet69";
 const wk = process.argv.includes("--webkit"),
   b = wk
     ? await webkit.launch()
@@ -62,7 +63,7 @@ try {
   }
   await p.selectOption("#mode", { index: 2 });
   await p.selectOption("#level", { index: 1 });
-  await p.screenshot({ path: `reports/soviet69-menu-${Number(wk)}.png` });
+  await p.screenshot({ path: `reports/${reportPrefix}-menu-${Number(wk)}.png` });
   await p.tap("#new");
   await p.tap("#openHQ");
   assert((await p.locator("#buy-heavy").textContent()).includes("ИС-2"));
@@ -118,7 +119,7 @@ try {
   await p.mouse.move(370, 180);
   if (!wk) await p.mouse.wheel(0, -400);
   await ready();
-  await p.screenshot({ path: `reports/soviet69-t34-${Number(wk)}.png` });
+  await p.screenshot({ path: `reports/${reportPrefix}-t34-${Number(wk)}.png` });
   const profile = await p.evaluate(async () => {
     window.frameCosts.length = 0;
     const frames = [];
