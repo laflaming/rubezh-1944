@@ -1,5 +1,4 @@
 import * as T from "three";
-import { surface } from "./suspension";
 import type { Squad } from "./units";
 
 // A single transparent pass shared by visible vehicles. Opaque roofs and
@@ -60,7 +59,7 @@ export function vehicleShadows(scene: T.Scene) {
     begin() {
       count = 0;
     },
-    add(s: Squad) {
+    add(s: Squad, surface: (x: number, z: number) => number) {
       if (count === capacity) {
         const old = patch.geometry;
         patch.geometry = geometry((capacity *= 2));

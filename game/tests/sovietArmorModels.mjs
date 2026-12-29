@@ -41,6 +41,7 @@ try {
       { tank } = await import("/src/armor.ts"),
       { recordScoutTurn } = await import("/src/scoutSteering.ts"),
       { spec } = await import("/src/weapons.ts");
+    const { worlds, bindWorld } = await import("/src/worlds.ts");
     v.resize(1, 2);
     v.focus.set(0, 0, 14);
     v.adjust(0, 24 / v.zoom);
@@ -60,12 +61,23 @@ try {
       zoom = 24,
       quality = 2,
       army = 2,
+      world = "crossing",
+      x = 0,
+      z = 14,
+      caption,
     } = {}) => {
+      if (v.currentWorld.id !== world) {
+        v.configureWorld(worlds[world]);
+        t.terrain(bindWorld([], world));
+        v.fogMap.image.data.fill(255);
+        v.fogMap.needsUpdate = true;
+      }
+      v.focus.set(x, 0, z);
       v.resize(1, quality);
       v.adjust(angle - v.yaw, zoom / v.zoom);
       v.settleCamera();
       const squads = kinds.map((kind, i) =>
-        tank(0, i, kinds.length === 1 ? 0 : i ? 5 : -5, 14, kind, army),
+        tank(0, i, x + (kinds.length === 1 ? 0 : i ? 5 : -5), z, kind, army),
       );
       for (const s of squads) {
         s.men[0].angle = hullYaw;
@@ -79,9 +91,8 @@ try {
       models(squads, []);
       v.invalidate();
       v.draw();
-      document.querySelector("#caption").textContent = kinds
-        .map((k) => spec(army, k).name)
-        .join(" · ");
+      document.querySelector("#caption").textContent =
+        caption ?? kinds.map((k) => spec(army, k).name).join(" · ");
       const timings = [];
       for (let i = 0; i < 31; i++) {
         const start = performance.now();
@@ -92,7 +103,11 @@ try {
       const batches = v.scene.children.filter(
         (x) => x.isInstancedMesh && x.count,
       );
+      const contact = v.scene.getObjectByName("vehicle-contact");
+      const positions = contact.geometry.attributes.position;
+      const centerY = positions.getY(38);
       return {
+        centerY,
         error: v.renderer.getContext().getError(),
         calls: v.renderer.info.render.calls,
         triangles: v.renderer.info.render.triangles,
@@ -106,6 +121,50 @@ try {
   });
   const samples = [];
   for (const [name, config] of [
+    [
+      "bridge-west",
+      {
+        world: "valley",
+        x: -42,
+        z: 0,
+        kinds: ["light"],
+        zoom: 13,
+        caption: "Западный мост · Речная долина",
+      },
+    ],
+    [
+      "bridge-east",
+      {
+        world: "valley",
+        x: 42,
+        z: 0,
+        kinds: ["scout"],
+        zoom: 13,
+        caption: "Восточный мост · Речная долина",
+      },
+    ],
+    [
+      "central-ford",
+      {
+        world: "valley",
+        x: 0,
+        z: 0,
+        kinds: ["armor"],
+        zoom: 13,
+        caption: "Центральный брод · Речная долина",
+      },
+    ],
+    [
+      "railway-ground",
+      {
+        world: "railway",
+        x: 0,
+        z: 0,
+        kinds: ["armor"],
+        zoom: 13,
+        caption: "Грунт · Железнодорожный район",
+      },
+    ],
     ["scout-forward", { kinds: ["scout"], steeringTravel: 0.15, zoom: 14 }],
     ["scout-reverse", { kinds: ["scout"], steeringTravel: -0.15, zoom: 14 }],
     [
@@ -146,6 +205,10 @@ try {
     if (only && !only.includes(name)) continue;
     const result = await p.evaluate((c) => window.gallery(c), config);
     assert.equal(result.error, 0);
+    if (name.startsWith("bridge-"))
+      assert(Math.abs(result.centerY - 0.134) < 1e-6);
+    if (["central-ford", "railway-ground"].includes(name))
+      assert(Math.abs(result.centerY - 0.034) < 1e-6);
     samples.push({ name, ...result });
     await p.screenshot({ path: `reports/${tag}-${name}.png` });
   }

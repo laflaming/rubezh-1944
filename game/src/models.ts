@@ -8,7 +8,7 @@ import {
 } from "./infantryFooting";
 import { armyOf } from "./armies";
 import { vehicleShadows } from "./contactShadow";
-import { runningGear } from "./suspension";
+import { runningGear, surface } from "./suspension";
 import { lightTrack, linkCount, linkPose, pitch, treadTravel } from "./treads";
 import { graspTime, liftTime } from "./retrieve";
 import { gunPose } from "./carry";
@@ -157,7 +157,7 @@ export function models(squads: Squad[], selected: number[]) {
   shadows.begin();
   for (const s of squads)
     if (s.vehicle && inFrame(s.men[0].x, s.men[0].z, 5)) {
-      shadows.add(s);
+      shadows.add(s, groundSurface);
       drawTank(s, selected.includes(s.id));
     }
   shadows.finish();
@@ -464,6 +464,8 @@ export function models(squads: Squad[], selected: number[]) {
     }
   }
 }
+const groundSurface = (x: number, z: number) => surface(x, z, currentWorld);
+
 function drawTank(s: Squad, selected: boolean) {
   const m = s.men[0],
     v = s.vehicle!,
@@ -479,7 +481,7 @@ function drawTank(s: Squad, selected: boolean) {
           : 0x555d38,
     steel = dead ? 0x221e1b : 0x343731,
     rubber = 0x201f1d;
-  const gear = runningGear(m.x, m.z, m.angle, v.kind);
+  const gear = runningGear(m.x, m.z, m.angle, v.kind, groundSurface);
   root.scale.setScalar(1);
   root.position.set(m.x, gear.y + (v.kind === "light" ? 0.03 : 0.008), m.z);
   root.rotation.set(gear.pitch, m.angle, gear.roll, "YXZ");

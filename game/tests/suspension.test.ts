@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { runningGear, surface } from "../src/suspension";
 import { linkPose, loopLength } from "../src/treads";
 import { height } from "../src/map";
+import { worlds } from "../src/worlds";
 import { Euler, Vector3 } from "three";
 const near = (a: number, b: number) =>
   assert.ok(Math.abs(a - b) < 1e-8, a + " vs " + b);
@@ -48,6 +49,19 @@ test("Bridge raises the support plane continuously and does not lift vehicles at
     assert.ok(Math.abs(current.pitch - prev.pitch) < 0.002);
     prev = current;
   }
+});
+test("each map supplies its real bridge positions to wheels and shadows", () => {
+  for (const x of [-42, 42]) {
+    const sample = (a: number, b: number) => surface(a, b, worlds.valley);
+    near(sample(x, 0), 0.1);
+    near(runningGear(x, 0, 0.8, "armor", sample).y, 0.1);
+    near(sample(x + 4, 0), height(x + 4, 0));
+    const before = runningGear(x, 3.58, 0, "armor", sample);
+    const after = runningGear(x, 3.6, 0, "armor", sample);
+    assert(Math.abs(before.y - after.y) < 0.004);
+  }
+  for (const world of [worlds.valley, worlds.forest, worlds.railway])
+    near(surface(0, 0, world), height(0, 0));
 });
 test("A bump under one side lifts lower links, leaving the return run unchanged", () => {
   const g = runningGear(0, 0, 0, "armor", (x, z) =>

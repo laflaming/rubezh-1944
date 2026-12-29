@@ -1,13 +1,20 @@
 import { height } from "./map";
 import type { Chassis } from "./weapons";
+import { deckEnd, deckTop, deckWidth, plankSpacing } from "./bridgeDeck";
+import { worlds, type World } from "./worlds";
 
 // The timber deck is 10 cm high. Blend the lip over a wheel contact patch.
-export function surface(x: number, z: number) {
+export function surface(x: number, z: number, world: World = worlds.crossing) {
   const ground = height(x, z);
-  const lip = Math.min(3.45 - Math.abs(x), 3.59 - Math.abs(z));
+  const end = deckEnd - Math.abs(z);
+  if (end <= -plankSpacing / 2) return ground;
+  let lip = -Infinity;
+  for (const center of world.bridges)
+    lip = Math.max(lip, Math.min(deckWidth / 2 - Math.abs(x - center), end));
   return (
     ground +
-    Math.max(0, 0.1 - ground) * Math.min(1, Math.max(0, 0.5 + lip / 0.48))
+    Math.max(0, deckTop - ground) *
+      Math.min(1, Math.max(0, 0.5 + lip / plankSpacing))
   );
 }
 

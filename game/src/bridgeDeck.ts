@@ -7,8 +7,8 @@ export const plankSpacing = 0.48;
 export const planksPerSide = 7;
 export const deckY = 0.035;
 
-const deckTop = deckY + plankHeight / 2;
-const deckEnd = planksPerSide * plankSpacing + plankDepth / 2;
+export const deckTop = deckY + plankHeight / 2;
+export const deckEnd = planksPerSide * plankSpacing + plankDepth / 2;
 
 export function bridgeDeck(x: number, z: number, world: World, ground: number) {
   if (
