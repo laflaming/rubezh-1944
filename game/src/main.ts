@@ -54,7 +54,7 @@ import { spec, automaticWeapon } from "./weapons";
 import { attach, mini } from "./minimap";
 import "./style.css";
 import * as T from "three";
-import { reveal, explored } from "./fog";
+import { refreshFog, restoreFog, explored } from "./fog";
 import {
   fogMap,
   invalidate,
@@ -175,7 +175,7 @@ function show() {
     resetTracks();
     el("cards").replaceChildren();
     mark = undefined;
-    explored.set(v.fog);
+    restoreFog(v.fog);
     fogTime = -1;
     acc = 0;
     selected = v.selected;
@@ -307,7 +307,7 @@ function show() {
     nextSave = 15;
     el("cards").replaceChildren();
     mark = undefined;
-    explored.fill(0);
+    restoreFog();
     fogTime = -1;
     acc = 0;
     selected = [g.player * 2];
@@ -355,7 +355,7 @@ function previewMatch() {
   refreshMatchMap();
   selected = [g.player * 2];
   reports = reportBook();
-  explored.fill(0);
+  restoreFog();
   fogTime = -1;
   nextMini = 0;
   el("cards").replaceChildren();
@@ -415,9 +415,10 @@ let fogGeneration = 0,
 function update() {
   const own = g.side(g.player);
   if (g.time >= fogTime) {
-    reveal(own, blocks, g.revision);
-    fogGeneration++;
-    fogMap.needsUpdate = true;
+    if (refreshFog(own, blocks, g.revision)) {
+      fogGeneration++;
+      fogMap.needsUpdate = true;
+    }
     fogTime = g.time + 0.3;
   }
   const contacts = g.contacts(g.player);
@@ -1314,6 +1315,7 @@ renderer.domElement.addEventListener("webglcontextlost", (e) => {
 renderer.domElement.addEventListener("webglcontextrestored", () => {
   lost = false;
   invalidate();
+  fogMap.needsUpdate = true;
   fogTime = -1;
   scale();
 });

@@ -9,6 +9,7 @@ const browser = await chromium.launch({
   args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
 });
 const rows = [];
+const output = process.env.CONTEXT_REPORT ?? "reports/contextRestore85";
 try {
   for (const quality of [0, 2]) {
     const p = await browser.newPage({
@@ -89,7 +90,7 @@ try {
     );
     await p.waitForTimeout(300);
     const a = await p.screenshot({
-      path: `reports/contextRestore85-${quality}-before.png`,
+      path: `${output}-${quality}-before.png`,
     });
     await p.evaluate(() => {
       const c = document.querySelector("canvas"),
@@ -125,7 +126,7 @@ try {
     await p.waitForFunction(() => window.restored85 && window.draws85 > 0);
     await p.waitForTimeout(350);
     const b = await p.screenshot({
-      path: `reports/contextRestore85-${quality}-after.png`,
+      path: `${output}-${quality}-after.png`,
     });
     const pixels = await p.evaluate(
       async ({ a, b }) => {
@@ -172,7 +173,7 @@ try {
     await p.close();
   }
   await writeFile(
-    "reports/contextRestore85-pixels.json",
+    `${output}-pixels.json`,
     JSON.stringify(rows, null, 2),
   );
   console.log(JSON.stringify(rows));

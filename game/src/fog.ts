@@ -29,6 +29,32 @@ const footprints = new WeakMap<
     cells: Uint32Array;
   }
 >();
+// Only the display path owns its previous result. Standalone reveal() calls
+// can replace explored directly and always recompute it.
+let lastView:
+  | {
+      generation: number;
+      observers: NonNullable<ReturnType<typeof footprints.get>>[];
+    }
+  | undefined;
+
+export function restoreFog(saved?: Uint8Array) {
+  if (saved) explored.set(saved);
+  else explored.fill(0);
+  lastView = undefined;
+}
+
+function matchesObserver(m: Man, range: number, sign: number) {
+  const cached = footprints.get(m);
+  return cached &&
+    cached.x === m.x &&
+    cached.z === m.z &&
+    cached.sign === sign &&
+    cached.range === range &&
+    cached.generation === generation
+    ? cached
+    : undefined;
+}
 let traced = new Uint32Array(mask.length);
 let marked = new Uint8Array(mask.length);
 export function configureFog(world: World) {
@@ -44,6 +70,7 @@ export function configureFog(world: World) {
   traced = new Uint32Array(size * size);
   marked = new Uint8Array(size * size);
   maskBlocks = undefined;
+  lastView = undefined;
   generation++;
 }
 function updateMask(blocks: Block[], half: number, revision?: number) {
@@ -80,6 +107,40 @@ export function reveal(own: Squad[], blocks: Block[], revision?: number) {
   configureFog(worldOf(blocks));
   const half = size / 2;
   updateMask(blocks, half, revision);
+  lastView = undefined;
+  paintVisibility(own, half);
+}
+
+// A repeated view with the same observers and mask has identical bytes.
+export function refreshFog(own: Squad[], blocks: Block[], revision: number) {
+  configureFog(worldOf(blocks));
+  const half = size / 2;
+  updateMask(blocks, half, revision);
+  const observers = own.flatMap((s) =>
+    alive(s).map((m) => ({
+      man: m,
+      range: sight(s.vehicle?.kind),
+      sign: m.port?.sign ?? 0,
+    })),
+  );
+  if (
+    lastView?.generation === generation &&
+    lastView.observers.length === observers.length &&
+    observers.every(
+      ({ man, range, sign }, i) =>
+        matchesObserver(man, range, sign) === lastView?.observers[i],
+    )
+  )
+    return false;
+  paintVisibility(own, half);
+  lastView = {
+    generation,
+    observers: observers.map(({ man }) => footprints.get(man)!),
+  };
+  return true;
+}
+
+function paintVisibility(own: Squad[], half: number) {
   for (let i = 0; i < explored.length; i++) {
     explored[i] = explored[i] > 50 ? 108 : 48;
   }
@@ -87,15 +148,8 @@ export function reveal(own: Squad[], blocks: Block[], revision?: number) {
     for (let m of alive(s)) {
       const range = sight(s.vehicle?.kind),
         sign = m.port?.sign ?? 0;
-      const cached = footprints.get(m);
-      if (
-        cached &&
-        cached.x === m.x &&
-        cached.z === m.z &&
-        cached.sign === sign &&
-        cached.range === range &&
-        cached.generation === generation
-      ) {
+      const cached = matchesObserver(m, range, sign);
+      if (cached) {
         for (let i = 0; i < cached.cells.length; i++)
           explored[cached.cells[i]] = 255;
         continue;

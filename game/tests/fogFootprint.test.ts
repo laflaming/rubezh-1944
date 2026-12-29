@@ -1,6 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { configureFog, explored, reveal } from "../src/fog";
+import {
+  configureFog,
+  explored,
+  refreshFog,
+  restoreFog,
+  reveal,
+} from "../src/fog";
 import { bindWorld, worlds } from "../src/worlds";
 import { recruit } from "../src/units";
 import type { Block } from "../src/map";
@@ -89,6 +95,30 @@ test("battle revision and map identity refresh sight after a blast and reload", 
   reveal([squad], loaded.blocks, loaded.revision);
   assert.equal(
     explored.findIndex((value, i) => value !== hidden[i]),
+    -1,
+  );
+});
+
+test("display fog skips stationary frames and refreshes for movement, losses and reload", () => {
+  configureFog(worlds.railway);
+  const blocks = bindWorld<Block[]>([], "railway");
+  const squad = recruit(0, 0, 84, 0);
+  restoreFog();
+  assert.equal(refreshFog([squad], blocks, 0), true);
+  const saved = explored.slice();
+  assert.equal(refreshFog([squad], blocks, 0), false);
+  squad.men[0].x += 4;
+  assert.equal(refreshFog([squad], blocks, 0), true);
+  assert.equal(refreshFog([squad], blocks, 0), false);
+  squad.men[0].hp = 0;
+  assert.equal(refreshFog([squad], blocks, 0), true);
+  restoreFog(saved);
+  assert.equal(refreshFog([squad], blocks, 0), true);
+  const actual = explored.slice();
+  restoreFog(saved);
+  reveal([squad], blocks);
+  assert.equal(
+    explored.findIndex((value, i) => value !== actual[i]),
     -1,
   );
 });
