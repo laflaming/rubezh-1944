@@ -188,3 +188,62 @@ for (const map of ["farmland", "railway"] as const) {
     }
   });
 }
+
+test("a loaded resource delivery redirects after capture and unloads after the supply cut", () => {
+  for (const map of ["farmland", "railway"] as const) {
+    for (const team of [0, 1]) {
+      const g = new Battle(createMap(map), team, 1, Math.random, true, true);
+      g.seed = 19440606;
+      g.next = Infinity;
+      assert.equal(request(g, team, "carrier"), "");
+      g.time = 10;
+      logistics(g, 0);
+      const car = g.squads[6];
+      strategy(g, team);
+      const rider = g.squads.find((unit) => unit.boarding === car.id)!;
+      for (let i = 0; i < 250 && rider.carrier == null; i++) g.step();
+      assert.equal(rider.carrier, car.id);
+      strategy(g, team);
+      const deadline = car.holdUntil;
+      const sector = g.supply!.nodes.find(
+        (n, i) => i >= 5 && dist(n, car.goal) <= 1.2,
+      )!;
+      const fog = map === "farmland" ? 320 : 384;
+      const view = {
+        x: 0,
+        z: 0,
+        yaw: 0,
+        zoom: 46,
+        selected: [],
+        fog: new Uint8Array(fog ** 2),
+      };
+      const loaded = restore(snapshot(g, view));
+      for (const game of [g, loaded]) {
+        const carrier = game.squads[car.id];
+        const node = game.supply!.nodes[g.supply!.nodes.indexOf(sector)];
+        node.owner = team;
+        node.progress = team ? -1 : 1;
+        strategy(game, team);
+        assert(dist(carrier.goal, node) > 10);
+        assert(carrier.men[0].route.length);
+        assert.equal(carrier.holdUntil, deadline);
+        assert.equal(carrier.vehicle!.passenger, rider.id);
+        for (let i = 0; i < 10; i++) game.step();
+        assert(Math.abs(carrier.vehicle!.speed) > 0.1);
+        const headquarters = game.supply!.nodes[team];
+        headquarters.owner = 1 - team;
+        headquarters.progress = team ? 1 : -1;
+        strategy(game, team);
+        assert.equal(carrier.men[0].route.length, 0);
+        assert.equal(carrier.vehicle!.passenger, rider.id);
+        for (let i = 0; i < 30 && carrier.vehicle!.passenger != null; i++) {
+          game.step();
+          strategy(game, team);
+        }
+        assert.equal(carrier.vehicle!.passenger, undefined);
+        assert.equal(game.squads[rider.id].carrier, undefined);
+      }
+      assert.deepEqual(snapshot(g, view).state, snapshot(loaded, view).state);
+    }
+  }
+});

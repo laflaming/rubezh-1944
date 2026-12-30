@@ -1,7 +1,7 @@
 import { recoverCoveredArmor } from "./coverRecovery";
 import { guardResource } from "./resourceGuard";
 import { decisionContacts } from "./decisionContacts";
-import { worldOf } from "./worlds";
+import { worldOf, type World } from "./worlds";
 import { armyOf } from "./armies";
 import { engageArmor } from "./engagement";
 import { defender, rememberFord } from "./fordMemory";
@@ -31,38 +31,52 @@ import {
   supplied,
   connected,
   resourceOf,
+  type Supply,
 } from "./supply";
 function damagedSystems(s: Squad) {
   const v = s.vehicle;
   return s.men[0].hp < 100 && !!v && (v.engine || v.tracks || v.gun);
 }
+function deliverySector(
+  map: Supply,
+  links: NonNullable<World["links"]>,
+  team: number,
+  index: number,
+) {
+  const node = map.nodes[index];
+  return (
+    index >= 2 &&
+    node.z * (team ? -1 : 1) > 0 &&
+    node.owner !== team &&
+    !node.contested &&
+    links.some(
+      ([a, b]) =>
+        (a === index && connected(map, team, b)) ||
+        (b === index && connected(map, team, a)),
+    )
+  );
+}
+
+function deliveryPoint(node: { x: number; z: number }, sign: number) {
+  return pt(node.x, node.z + sign * 1.1);
+}
+
 function delivery(g: Battle, car: Squad) {
   const map = g.supply!,
     team = car.team,
     sign = team ? -1 : 1;
-  const world = worldOf(g.blocks);
+  const { links } = worldOf(g.blocks);
   const c = center(car);
-  if (!world.links)
+  if (!links)
     return pt(
       map.nodes[2].owner !== team ? map.nodes[2].x : map.nodes[4].x,
       sign * 5,
     );
   const candidates = map.nodes
-    .filter(
-      (node, index) =>
-        index >= 2 &&
-        node.z * sign > 0 &&
-        node.owner !== team &&
-        !node.contested &&
-        world.links!.some(
-          ([a, b]) =>
-            (a === index && connected(map, team, b)) ||
-            (b === index && connected(map, team, a)),
-        ),
-    )
+    .filter((_, index) => deliverySector(map, links, team, index))
     .sort((a, b) => dist(c, a) - dist(c, b));
   for (const node of candidates) {
-    const point = pt(node.x, node.z + sign * 1.1);
+    const point = deliveryPoint(node, sign);
     const route = vehiclePath(
       c,
       point,
@@ -157,15 +171,29 @@ export function strategy(g: Battle, t: number) {
       own.filter((s) => escapeBarrage(g, s, zones)).map((s) => s.id),
     );
   const assigned = new Map<number, number>();
+  const { links } = worldOf(g.blocks);
   for (const car of tanks.filter((u) => u.vehicle?.kind === "carrier")) {
     if (escaping.has(car.id)) continue;
     const c = center(car);
     if (car.vehicle!.passenger != null) {
-      if (
-        contacts.some((u) => dist(c, center(u)) < 13) ||
-        dist(c, car.goal) < 4 ||
-        g.time >= car.holdUntil
-      ) {
+      const danger = contacts.some((u) => dist(c, center(u)) < 13);
+      if (links && !danger && g.time < car.holdUntil) {
+        const index = map.nodes.findIndex(
+          (node, i) =>
+            i >= 2 &&
+            node.z * sign > 0 &&
+            dist(car.goal, deliveryPoint(node, sign)) < 0.01,
+        );
+        if (index >= 0 && !deliverySector(map, links, t, index)) {
+          const replacement = delivery(g, car);
+          if (replacement) {
+            order(car, replacement, g.blocks);
+            continue;
+          }
+          car.holdUntil = g.time;
+        }
+      }
+      if (danger || dist(c, car.goal) < 4 || g.time >= car.holdUntil) {
         car.men[0].route = [];
         drop(g, car);
       } else if (!car.men[0].route.length) order(car, car.goal, g.blocks);
@@ -186,7 +214,7 @@ export function strategy(g: Battle, t: number) {
         const speed = spec(armyOf(car), "carrier").speed;
         car.holdUntil =
           g.time +
-          (worldOf(g.blocks).links
+          (links
             ? Math.max(32, 24 + (dist(c, destination) / speed) * 1.8)
             : 32);
       }
