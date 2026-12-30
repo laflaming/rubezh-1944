@@ -117,4 +117,4 @@ npx tsc --noEmit > reports/combined-arms-types-final.log 2>&1
 
 Новый tsc прошёл. npm test/build не повторялись: runtime и site не менялись,1159/1159 относятся к прежнему этапу. Нет оценки производительности физических телефонов, непрерывной10-минутной отрисовки или общей оценки баланса; пропускная способность переправ отдельно не измерялась. maxStateBytes в JSON — длина JSON снимка, включая развернутый нулевой fog, а не физическая память. reports исключён из Git; компактные результаты сохраняются в docs/evidence.
 
-Публикация T2: атомарный push0fe929a в обе ветки,566 файлов совпали с remote tree, root17/classic7 сохранены. Run0.20.83 52850951231 теперь build/deploy success; QA run52859299620 build success/deploy queued. [Доказательство](docs/evidence/PUBLICATION_T2.json).
+Публикация T2: атомарный push0fe929a в обе ветки,566 файлов совпали с remote tree, root17/classic7 сохранены. Run0.20.83 52850951231 теперь build/deploy success; QA run52859299620 build/deploy success. [Доказательство](docs/evidence/PUBLICATION_T2.json).

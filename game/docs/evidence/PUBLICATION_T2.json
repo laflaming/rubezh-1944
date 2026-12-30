@@ -21,8 +21,8 @@
   "qaPublication": {
     "run": 52859299620,
     "build": "success",
-    "deploy": "queued",
-    "conclusion": null
+    "deploy": "success",
+    "conclusion": "success"
   },
   "directHttp": "github.io proxy access blocked in Cloud; deployment checked through GitHub API"
 }
