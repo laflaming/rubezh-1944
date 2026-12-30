@@ -12,7 +12,14 @@ import { operatorOf, face, withinArc } from "./support";
 import { resetBounds } from "./cohesion";
 import { defendHouse } from "./garrison";
 import { pickup, drop } from "./transport";
-import { rocketRange, spec, reinforcement, dangerRadius } from "./weapons";
+import {
+  rocketRange,
+  spec,
+  reinforcement,
+  dangerRadius,
+  hullRadius,
+} from "./weapons";
+import { vehiclePath } from "./mobility";
 import { react, guardFord } from "./tactics";
 import type { Battle } from "./combat";
 import { clear, dist, pt } from "./map";
@@ -28,6 +35,43 @@ import {
 function damagedSystems(s: Squad) {
   const v = s.vehicle;
   return s.men[0].hp < 100 && !!v && (v.engine || v.tracks || v.gun);
+}
+function delivery(g: Battle, car: Squad) {
+  const map = g.supply!,
+    team = car.team,
+    sign = team ? -1 : 1;
+  const world = worldOf(g.blocks);
+  const c = center(car);
+  if (!world.links)
+    return pt(
+      map.nodes[2].owner !== team ? map.nodes[2].x : map.nodes[4].x,
+      sign * 5,
+    );
+  const candidates = map.nodes
+    .filter(
+      (node, index) =>
+        index >= 2 &&
+        node.z * sign > 0 &&
+        node.owner !== team &&
+        !node.contested &&
+        world.links!.some(
+          ([a, b]) =>
+            (a === index && connected(map, team, b)) ||
+            (b === index && connected(map, team, a)),
+        ),
+    )
+    .sort((a, b) => dist(c, a) - dist(c, b));
+  for (const node of candidates) {
+    const point = pt(node.x, node.z + sign * 1.1);
+    const route = vehiclePath(
+      c,
+      point,
+      g.blocks,
+      "carrier",
+      hullRadius("carrier"),
+    );
+    if (route.length && dist(route.at(-1)!, point) < 1.5) return point;
+  }
 }
 export function strategy(g: Battle, t: number) {
   const map = g.supply!,
@@ -135,16 +179,17 @@ export function strategy(g: Battle, t: number) {
         u.boarding == null &&
         (!g.level || alive(u).length > (u.mg ? 1 : 2)),
     );
-    if (
-      rider &&
-      !inf.some((u) => u.boarding === car.id) &&
-      !pickup(g, car, rider)
-    ) {
-      car.goal = pt(
-        map.nodes[2].owner !== t ? map.nodes[2].x : map.nodes[4].x,
-        sign * 5,
-      );
-      car.holdUntil = g.time + 32;
+    if (rider && !inf.some((u) => u.boarding === car.id)) {
+      const destination = delivery(g, car);
+      if (destination && !pickup(g, car, rider)) {
+        car.goal = destination;
+        const speed = spec(armyOf(car), "carrier").speed;
+        car.holdUntil =
+          g.time +
+          (worldOf(g.blocks).links
+            ? Math.max(32, 24 + (dist(c, destination) / speed) * 1.8)
+            : 32);
+      }
     }
   }
   const covered = new Set<number>();

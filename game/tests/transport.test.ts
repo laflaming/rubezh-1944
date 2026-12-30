@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Battle } from "../src/combat";
+import { createMap } from "../src/maps";
 import { village, dist, pt, free } from "../src/map";
 import { tank, fire } from "../src/armor";
 import { alive, order } from "../src/units";
@@ -158,3 +159,32 @@ for (const kind of ["wall", "fence"])
     transport(g);
     assert.equal(s.carrier, car.id);
   });
+
+for (const map of ["farmland", "railway"] as const) {
+  test(`AI transport delivers to a nearby resource on ${map}`, () => {
+    for (const team of [0, 1]) {
+      const g = new Battle(createMap(map), team, 1, Math.random, true, true);
+      g.next = Infinity;
+      assert.equal(request(g, team, "carrier"), "");
+      g.time = 10;
+      logistics(g, 0);
+      const car = g.squads[6];
+      strategy(g, team);
+      const sector = g.supply!.nodes.find(
+        (n, i) => i >= 5 && dist(n, car.goal) <= 1.2,
+      );
+      assert(sector && sector.z * (team ? -1 : 1) > 0);
+      const rider = g.squads.find((unit) => unit.boarding === car.id);
+      assert(rider);
+      let boarded = false;
+      for (let i = 0; i < 1500; i++) {
+        if (i % 25 === 0) strategy(g, team);
+        g.step();
+        if (rider.carrier === car.id) boarded = true;
+        if (boarded && rider.carrier == null) break;
+      }
+      assert(boarded && rider.carrier == null);
+      assert(dist(car.men[0], sector) < 6);
+    }
+  });
+}
