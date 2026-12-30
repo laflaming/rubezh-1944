@@ -1,0 +1,1581 @@
+{
+  "version": "0.20.83",
+  "sourceCommit": "d4c94a6e8be3ed13ccdc50b5c3c1476e1a611bdd",
+  "runtimeFingerprint": "f5e29ba03e453418ff6d56d681862d9e97f34ac07f0e4c1173e9b00a71d3517c",
+  "summary": {
+    "battles": 28,
+    "completed": 20,
+    "long600Seconds": 8,
+    "simulatedSeconds": 8749.8,
+    "loadCheckpoints": 36,
+    "mixedLoadCheckpoints": 24,
+    "naturalLoadCheckpoints": 12,
+    "mixedMaxLiveActors": 41,
+    "mixedMaxSquadRecords": 35
+  },
+  "conditions": {
+    "mixed": "farmland/railway × СССР/США против Германии × supply/breakthrough × standard/long; level2; seed19440826 player0 score120, seed19440903 player1 score1200. До боя по одному пехотному отряду каждой стороны считается погибшим, банк480/120/80; все расчёты куплены через настоящую очередь при замороженных движении/бое. Подготовка53.1с; далее обычная экономика и бой без пополнения извне. Начальный лимит30/30, в breakthrough немецкая сторона29.",
+    "natural": "Обычный старт supply, level2, player0, по три seed19440606/19441011/19441012 на каждую карту и пару армий. strategy обеих сторон каждые1.25с, автоматический think отключён.",
+    "loads": "Смешанные: снимок на30с и180с длинных боёв; SHA256 полного simulation state равен через6с параллельного продолжения. Обычные: снимок на40с, полное равенство каждого из300 шагов за15с.",
+    "metrics": "maxSquads — накопленные записи, включая погибших; maxActors — живые бойцы/машины. maxStateBytes — длина JSON снимка, включая развернутый нулевой fog; не память процесса. supplyCuts/Connections — изменения связанности отдельных узлов, не уникальные сражения.",
+    "browser": "Chromium/Linux, сенсорная эмуляция, качество0, звук выключен; реальные UI сохранения/загрузки и снимки после программного продвижения механики до80с."
+  },
+  "mixedCases": [
+    {
+      "id": "farmland-2-1-supply-standard-19440826",
+      "config": {
+        "world": "farmland",
+        "ally": 2,
+        "mode": "supply",
+        "profile": "standard",
+        "seed": 19440826,
+        "player": 0
+      },
+      "preparationSeconds": 53.09999999999912,
+      "opening": [
+        {
+          "population": 30,
+          "squads": 6,
+          "actors": 19,
+          "produced": 4,
+          "men": 76.50999999999951,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        },
+        {
+          "population": 30,
+          "squads": 6,
+          "actors": 19,
+          "produced": 4,
+          "men": 76.50999999999951,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        }
+      ],
+      "seconds": 239.25,
+      "winner": 1,
+      "completed": true,
+      "score": [
+        0,
+        102.10000000000102
+      ],
+      "producedDuringBattle": [
+        3,
+        2
+      ],
+      "captures": [
+        7,
+        7
+      ],
+      "metrics": {
+        "shells": {
+          "1/armor": 12,
+          "1/barrage": 16,
+          "0/barrage": 12,
+          "0/mortar": 14,
+          "0/armor": 12,
+          "1/mortar": 7
+        },
+        "jobs": {
+          "sandbags": 2,
+          "repair": 0
+        },
+        "repairStarts": 1,
+        "supplyCuts": 8,
+        "supplyConnections": 15,
+        "maxSquads": 19,
+        "maxActors": 38,
+        "maxPopulation": [
+          30,
+          30
+        ],
+        "maxStateBytes": 1080887
+      },
+      "loads": [
+        {
+          "at": 30.00000000000029,
+          "verifiedSeconds": 6
+        }
+      ]
+    },
+    {
+      "id": "farmland-2-1-supply-long-19440903",
+      "config": {
+        "world": "farmland",
+        "ally": 2,
+        "mode": "supply",
+        "profile": "long",
+        "seed": 19440903,
+        "player": 1
+      },
+      "preparationSeconds": 53.09999999999912,
+      "opening": [
+        {
+          "population": 30,
+          "squads": 6,
+          "actors": 19,
+          "produced": 4,
+          "men": 76.50999999999951,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        },
+        {
+          "population": 30,
+          "squads": 6,
+          "actors": 19,
+          "produced": 4,
+          "men": 76.50999999999951,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        }
+      ],
+      "seconds": 600,
+      "winner": -1,
+      "completed": false,
+      "score": [
+        733.40000000019,
+        941.6500000000914
+      ],
+      "producedDuringBattle": [
+        8,
+        7
+      ],
+      "captures": [
+        19,
+        21
+      ],
+      "metrics": {
+        "shells": {
+          "1/armor": 18,
+          "0/armor": 28,
+          "0/barrage": 32,
+          "1/barrage": 32,
+          "1/mortar": 21,
+          "0/mortar": 23,
+          "1/atGun": 3,
+          "0/destroyer": 3
+        },
+        "jobs": {
+          "sandbags": 7,
+          "repair": 1
+        },
+        "repairStarts": 5,
+        "supplyCuts": 39,
+        "supplyConnections": 43,
+        "maxSquads": 29,
+        "maxActors": 38,
+        "maxPopulation": [
+          30,
+          30
+        ],
+        "maxStateBytes": 1128885
+      },
+      "loads": [
+        {
+          "at": 30.00000000000029,
+          "verifiedSeconds": 6
+        },
+        {
+          "at": 180.00000000000668,
+          "verifiedSeconds": 6
+        }
+      ]
+    },
+    {
+      "id": "farmland-2-1-breakthrough-standard-19440826",
+      "config": {
+        "world": "farmland",
+        "ally": 2,
+        "mode": "breakthrough",
+        "profile": "standard",
+        "seed": 19440826,
+        "player": 0
+      },
+      "preparationSeconds": 53.09999999999912,
+      "opening": [
+        {
+          "population": 30,
+          "squads": 6,
+          "actors": 19,
+          "produced": 4,
+          "men": 76.50999999999951,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        },
+        {
+          "population": 29,
+          "squads": 5,
+          "actors": 16,
+          "produced": 3,
+          "men": 181.5099999999971,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        }
+      ],
+      "seconds": 293.4,
+      "winner": 1,
+      "completed": true,
+      "score": [
+        0,
+        1.3500000000039145
+      ],
+      "producedDuringBattle": [
+        6,
+        4
+      ],
+      "captures": [
+        9,
+        12
+      ],
+      "metrics": {
+        "shells": {
+          "0/destroyer": 10,
+          "1/heavy": 12,
+          "1/barrage": 12,
+          "0/barrage": 16,
+          "1/mortar": 13,
+          "0/atGun": 4,
+          "0/mortar": 7
+        },
+        "jobs": {
+          "sandbags": 3,
+          "repair": 0
+        },
+        "repairStarts": 5,
+        "supplyCuts": 16,
+        "supplyConnections": 23,
+        "maxSquads": 23,
+        "maxActors": 35,
+        "maxPopulation": [
+          30,
+          29
+        ],
+        "maxStateBytes": 1085934
+      },
+      "loads": [
+        {
+          "at": 30.00000000000029,
+          "verifiedSeconds": 6
+        }
+      ]
+    },
+    {
+      "id": "farmland-2-1-breakthrough-long-19440903",
+      "config": {
+        "world": "farmland",
+        "ally": 2,
+        "mode": "breakthrough",
+        "profile": "long",
+        "seed": 19440903,
+        "player": 1
+      },
+      "preparationSeconds": 53.09999999999912,
+      "opening": [
+        {
+          "population": 30,
+          "squads": 6,
+          "actors": 19,
+          "produced": 4,
+          "men": 76.50999999999951,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        },
+        {
+          "population": 29,
+          "squads": 5,
+          "actors": 16,
+          "produced": 3,
+          "men": 181.5099999999971,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        }
+      ],
+      "seconds": 600,
+      "winner": -1,
+      "completed": false,
+      "score": [
+        1002.3500000001798,
+        744.9000000002155
+      ],
+      "producedDuringBattle": [
+        10,
+        5
+      ],
+      "captures": [
+        16,
+        17
+      ],
+      "metrics": {
+        "shells": {
+          "0/destroyer": 20,
+          "1/heavy": 38,
+          "0/barrage": 24,
+          "1/mortar": 19,
+          "0/mortar": 34,
+          "1/barrage": 28,
+          "1/atGun": 2
+        },
+        "jobs": {
+          "sandbags": 6,
+          "repair": 0
+        },
+        "repairStarts": 4,
+        "supplyCuts": 34,
+        "supplyConnections": 40,
+        "maxSquads": 28,
+        "maxActors": 36,
+        "maxPopulation": [
+          30,
+          30
+        ],
+        "maxStateBytes": 1122265
+      },
+      "loads": [
+        {
+          "at": 30.00000000000029,
+          "verifiedSeconds": 6
+        },
+        {
+          "at": 180.00000000000668,
+          "verifiedSeconds": 6
+        }
+      ]
+    },
+    {
+      "id": "farmland-0-1-supply-standard-19440826",
+      "config": {
+        "world": "farmland",
+        "ally": 0,
+        "mode": "supply",
+        "profile": "standard",
+        "seed": 19440826,
+        "player": 0
+      },
+      "preparationSeconds": 53.09999999999912,
+      "opening": [
+        {
+          "population": 30,
+          "squads": 6,
+          "actors": 19,
+          "produced": 4,
+          "men": 76.50999999999951,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        },
+        {
+          "population": 30,
+          "squads": 6,
+          "actors": 19,
+          "produced": 4,
+          "men": 76.50999999999951,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        }
+      ],
+      "seconds": 108,
+      "winner": 1,
+      "completed": true,
+      "score": [
+        0,
+        120
+      ],
+      "producedDuringBattle": [
+        1,
+        0
+      ],
+      "captures": [
+        2,
+        5
+      ],
+      "metrics": {
+        "shells": {
+          "0/armor": 3,
+          "1/armor": 8,
+          "1/barrage": 8,
+          "0/barrage": 8,
+          "0/mortar": 5,
+          "1/mortar": 2
+        },
+        "jobs": {
+          "sandbags": 1,
+          "repair": 0
+        },
+        "repairStarts": 1,
+        "supplyCuts": 1,
+        "supplyConnections": 7,
+        "maxSquads": 15,
+        "maxActors": 38,
+        "maxPopulation": [
+          30,
+          30
+        ],
+        "maxStateBytes": 1077098
+      },
+      "loads": [
+        {
+          "at": 30.00000000000029,
+          "verifiedSeconds": 6
+        }
+      ]
+    },
+    {
+      "id": "farmland-0-1-supply-long-19440903",
+      "config": {
+        "world": "farmland",
+        "ally": 0,
+        "mode": "supply",
+        "profile": "long",
+        "seed": 19440903,
+        "player": 1
+      },
+      "preparationSeconds": 53.09999999999912,
+      "opening": [
+        {
+          "population": 30,
+          "squads": 6,
+          "actors": 19,
+          "produced": 4,
+          "men": 76.50999999999951,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        },
+        {
+          "population": 30,
+          "squads": 6,
+          "actors": 19,
+          "produced": 4,
+          "men": 76.50999999999951,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        }
+      ],
+      "seconds": 600,
+      "winner": -1,
+      "completed": false,
+      "score": [
+        473.7499999999759,
+        792.9500000000166
+      ],
+      "producedDuringBattle": [
+        12,
+        9
+      ],
+      "captures": [
+        17,
+        19
+      ],
+      "metrics": {
+        "shells": {
+          "1/armor": 21,
+          "0/armor": 17,
+          "0/barrage": 28,
+          "1/barrage": 36,
+          "1/mortar": 28,
+          "0/mortar": 24,
+          "1/atGun": 3,
+          "0/atGun": 1
+        },
+        "jobs": {
+          "sandbags": 6,
+          "repair": 2
+        },
+        "repairStarts": 4,
+        "supplyCuts": 31,
+        "supplyConnections": 38,
+        "maxSquads": 35,
+        "maxActors": 38,
+        "maxPopulation": [
+          30,
+          30
+        ],
+        "maxStateBytes": 1144010
+      },
+      "loads": [
+        {
+          "at": 30.00000000000029,
+          "verifiedSeconds": 6
+        },
+        {
+          "at": 180.00000000000668,
+          "verifiedSeconds": 6
+        }
+      ]
+    },
+    {
+      "id": "farmland-0-1-breakthrough-standard-19440826",
+      "config": {
+        "world": "farmland",
+        "ally": 0,
+        "mode": "breakthrough",
+        "profile": "standard",
+        "seed": 19440826,
+        "player": 0
+      },
+      "preparationSeconds": 53.09999999999912,
+      "opening": [
+        {
+          "population": 30,
+          "squads": 6,
+          "actors": 19,
+          "produced": 4,
+          "men": 76.50999999999951,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        },
+        {
+          "population": 29,
+          "squads": 5,
+          "actors": 16,
+          "produced": 3,
+          "men": 181.5099999999971,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        }
+      ],
+      "seconds": 144.3,
+      "winner": 1,
+      "completed": true,
+      "score": [
+        0,
+        120
+      ],
+      "producedDuringBattle": [
+        0,
+        1
+      ],
+      "captures": [
+        3,
+        7
+      ],
+      "metrics": {
+        "shells": {
+          "0/destroyer": 4,
+          "1/heavy": 3,
+          "0/barrage": 8,
+          "1/barrage": 8,
+          "1/mortar": 7,
+          "0/mortar": 7
+        },
+        "jobs": {
+          "sandbags": 1,
+          "repair": 0
+        },
+        "repairStarts": 1,
+        "supplyCuts": 4,
+        "supplyConnections": 10,
+        "maxSquads": 14,
+        "maxActors": 35,
+        "maxPopulation": [
+          30,
+          29
+        ],
+        "maxStateBytes": 1077378
+      },
+      "loads": [
+        {
+          "at": 30.00000000000029,
+          "verifiedSeconds": 6
+        }
+      ]
+    },
+    {
+      "id": "farmland-0-1-breakthrough-long-19440903",
+      "config": {
+        "world": "farmland",
+        "ally": 0,
+        "mode": "breakthrough",
+        "profile": "long",
+        "seed": 19440903,
+        "player": 1
+      },
+      "preparationSeconds": 53.09999999999912,
+      "opening": [
+        {
+          "population": 30,
+          "squads": 6,
+          "actors": 19,
+          "produced": 4,
+          "men": 76.50999999999951,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        },
+        {
+          "population": 29,
+          "squads": 5,
+          "actors": 16,
+          "produced": 3,
+          "men": 181.5099999999971,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        }
+      ],
+      "seconds": 600,
+      "winner": -1,
+      "completed": false,
+      "score": [
+        1113.5000000000787,
+        707.5000000001424
+      ],
+      "producedDuringBattle": [
+        6,
+        9
+      ],
+      "captures": [
+        19,
+        15
+      ],
+      "metrics": {
+        "shells": {
+          "0/destroyer": 30,
+          "1/heavy": 10,
+          "0/barrage": 36,
+          "0/mortar": 37,
+          "1/mortar": 46,
+          "1/barrage": 16,
+          "1/atGun": 2
+        },
+        "jobs": {
+          "sandbags": 4,
+          "repair": 4
+        },
+        "repairStarts": 4,
+        "supplyCuts": 37,
+        "supplyConnections": 44,
+        "maxSquads": 28,
+        "maxActors": 41,
+        "maxPopulation": [
+          30,
+          30
+        ],
+        "maxStateBytes": 1131914
+      },
+      "loads": [
+        {
+          "at": 30.00000000000029,
+          "verifiedSeconds": 6
+        },
+        {
+          "at": 180.00000000000668,
+          "verifiedSeconds": 6
+        }
+      ]
+    },
+    {
+      "id": "railway-2-1-supply-standard-19440826",
+      "config": {
+        "world": "railway",
+        "ally": 2,
+        "mode": "supply",
+        "profile": "standard",
+        "seed": 19440826,
+        "player": 0
+      },
+      "preparationSeconds": 53.09999999999912,
+      "opening": [
+        {
+          "population": 30,
+          "squads": 6,
+          "actors": 19,
+          "produced": 4,
+          "men": 76.50999999999951,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        },
+        {
+          "population": 30,
+          "squads": 6,
+          "actors": 19,
+          "produced": 4,
+          "men": 76.50999999999951,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        }
+      ],
+      "seconds": 164.35,
+      "winner": 1,
+      "completed": true,
+      "score": [
+        0,
+        118.40000000000009
+      ],
+      "producedDuringBattle": [
+        3,
+        0
+      ],
+      "captures": [
+        4,
+        7
+      ],
+      "metrics": {
+        "shells": {
+          "1/armor": 11,
+          "0/armor": 3,
+          "0/barrage": 4,
+          "1/barrage": 8,
+          "0/mortar": 3,
+          "1/mortar": 2,
+          "0/atGun": 2
+        },
+        "jobs": {
+          "sandbags": 2,
+          "repair": 1
+        },
+        "repairStarts": 3,
+        "supplyCuts": 6,
+        "supplyConnections": 11,
+        "maxSquads": 17,
+        "maxActors": 38,
+        "maxPopulation": [
+          30,
+          30
+        ],
+        "maxStateBytes": 1589958
+      },
+      "loads": [
+        {
+          "at": 30.00000000000029,
+          "verifiedSeconds": 6
+        }
+      ]
+    },
+    {
+      "id": "railway-2-1-supply-long-19440903",
+      "config": {
+        "world": "railway",
+        "ally": 2,
+        "mode": "supply",
+        "profile": "long",
+        "seed": 19440903,
+        "player": 1
+      },
+      "preparationSeconds": 53.09999999999912,
+      "opening": [
+        {
+          "population": 30,
+          "squads": 6,
+          "actors": 19,
+          "produced": 4,
+          "men": 76.50999999999951,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        },
+        {
+          "population": 30,
+          "squads": 6,
+          "actors": 19,
+          "produced": 4,
+          "men": 76.50999999999951,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        }
+      ],
+      "seconds": 600,
+      "winner": -1,
+      "completed": false,
+      "score": [
+        917.3000000002407,
+        685.8500000001052
+      ],
+      "producedDuringBattle": [
+        3,
+        4
+      ],
+      "captures": [
+        17,
+        19
+      ],
+      "metrics": {
+        "shells": {
+          "1/armor": 13,
+          "0/armor": 28,
+          "1/barrage": 16,
+          "0/barrage": 20,
+          "0/mortar": 15,
+          "1/mortar": 5,
+          "1/atGun": 2
+        },
+        "jobs": {
+          "sandbags": 5,
+          "repair": 1
+        },
+        "repairStarts": 4,
+        "supplyCuts": 30,
+        "supplyConnections": 37,
+        "maxSquads": 21,
+        "maxActors": 38,
+        "maxPopulation": [
+          30,
+          30
+        ],
+        "maxStateBytes": 1620851
+      },
+      "loads": [
+        {
+          "at": 30.00000000000029,
+          "verifiedSeconds": 6
+        },
+        {
+          "at": 180.00000000000668,
+          "verifiedSeconds": 6
+        }
+      ]
+    },
+    {
+      "id": "railway-2-1-breakthrough-standard-19440826",
+      "config": {
+        "world": "railway",
+        "ally": 2,
+        "mode": "breakthrough",
+        "profile": "standard",
+        "seed": 19440826,
+        "player": 0
+      },
+      "preparationSeconds": 53.09999999999912,
+      "opening": [
+        {
+          "population": 30,
+          "squads": 6,
+          "actors": 19,
+          "produced": 4,
+          "men": 76.50999999999951,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        },
+        {
+          "population": 29,
+          "squads": 5,
+          "actors": 16,
+          "produced": 3,
+          "men": 181.5099999999971,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        }
+      ],
+      "seconds": 151.8,
+      "winner": 0,
+      "completed": true,
+      "score": [
+        120,
+        0
+      ],
+      "producedDuringBattle": [
+        1,
+        0
+      ],
+      "captures": [
+        6,
+        4
+      ],
+      "metrics": {
+        "shells": {
+          "0/destroyer": 6,
+          "1/heavy": 3,
+          "1/barrage": 4,
+          "0/barrage": 4,
+          "0/mortar": 1,
+          "1/mortar": 3
+        },
+        "jobs": {
+          "sandbags": 1,
+          "repair": 0
+        },
+        "repairStarts": 1,
+        "supplyCuts": 3,
+        "supplyConnections": 9,
+        "maxSquads": 14,
+        "maxActors": 35,
+        "maxPopulation": [
+          30,
+          29
+        ],
+        "maxStateBytes": 1586381
+      },
+      "loads": [
+        {
+          "at": 30.00000000000029,
+          "verifiedSeconds": 6
+        }
+      ]
+    },
+    {
+      "id": "railway-2-1-breakthrough-long-19440903",
+      "config": {
+        "world": "railway",
+        "ally": 2,
+        "mode": "breakthrough",
+        "profile": "long",
+        "seed": 19440903,
+        "player": 1
+      },
+      "preparationSeconds": 53.09999999999912,
+      "opening": [
+        {
+          "population": 30,
+          "squads": 6,
+          "actors": 19,
+          "produced": 4,
+          "men": 76.50999999999951,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        },
+        {
+          "population": 29,
+          "squads": 5,
+          "actors": 16,
+          "produced": 3,
+          "men": 181.5099999999971,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        }
+      ],
+      "seconds": 600,
+      "winner": -1,
+      "completed": false,
+      "score": [
+        1194.2500000000052,
+        126.05000000027147
+      ],
+      "producedDuringBattle": [
+        2,
+        9
+      ],
+      "captures": [
+        12,
+        11
+      ],
+      "metrics": {
+        "shells": {
+          "0/destroyer": 23,
+          "1/heavy": 5,
+          "1/barrage": 24,
+          "0/barrage": 28,
+          "1/mortar": 18,
+          "0/mortar": 18
+        },
+        "jobs": {
+          "sandbags": 7,
+          "repair": 0
+        },
+        "repairStarts": 2,
+        "supplyCuts": 16,
+        "supplyConnections": 23,
+        "maxSquads": 24,
+        "maxActors": 37,
+        "maxPopulation": [
+          30,
+          30
+        ],
+        "maxStateBytes": 1613975
+      },
+      "loads": [
+        {
+          "at": 30.00000000000029,
+          "verifiedSeconds": 6
+        },
+        {
+          "at": 180.00000000000668,
+          "verifiedSeconds": 6
+        }
+      ]
+    },
+    {
+      "id": "railway-0-1-supply-standard-19440826",
+      "config": {
+        "world": "railway",
+        "ally": 0,
+        "mode": "supply",
+        "profile": "standard",
+        "seed": 19440826,
+        "player": 0
+      },
+      "preparationSeconds": 53.09999999999912,
+      "opening": [
+        {
+          "population": 30,
+          "squads": 6,
+          "actors": 19,
+          "produced": 4,
+          "men": 76.50999999999951,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        },
+        {
+          "population": 30,
+          "squads": 6,
+          "actors": 19,
+          "produced": 4,
+          "men": 76.50999999999951,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        }
+      ],
+      "seconds": 132.4,
+      "winner": 0,
+      "completed": true,
+      "score": [
+        120,
+        0
+      ],
+      "producedDuringBattle": [
+        0,
+        1
+      ],
+      "captures": [
+        4,
+        2
+      ],
+      "metrics": {
+        "shells": {
+          "1/armor": 8,
+          "0/armor": 3,
+          "0/barrage": 4,
+          "1/barrage": 4,
+          "0/mortar": 4,
+          "1/mortar": 9
+        },
+        "jobs": {
+          "sandbags": 1,
+          "repair": 0
+        },
+        "repairStarts": 1,
+        "supplyCuts": 0,
+        "supplyConnections": 6,
+        "maxSquads": 15,
+        "maxActors": 38,
+        "maxPopulation": [
+          30,
+          30
+        ],
+        "maxStateBytes": 1584596
+      },
+      "loads": [
+        {
+          "at": 30.00000000000029,
+          "verifiedSeconds": 6
+        }
+      ]
+    },
+    {
+      "id": "railway-0-1-supply-long-19440903",
+      "config": {
+        "world": "railway",
+        "ally": 0,
+        "mode": "supply",
+        "profile": "long",
+        "seed": 19440903,
+        "player": 1
+      },
+      "preparationSeconds": 53.09999999999912,
+      "opening": [
+        {
+          "population": 30,
+          "squads": 6,
+          "actors": 19,
+          "produced": 4,
+          "men": 76.50999999999951,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        },
+        {
+          "population": 30,
+          "squads": 6,
+          "actors": 19,
+          "produced": 4,
+          "men": 76.50999999999951,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        }
+      ],
+      "seconds": 600,
+      "winner": -1,
+      "completed": false,
+      "score": [
+        521.1000000002399,
+        1150.8000000000447
+      ],
+      "producedDuringBattle": [
+        9,
+        4
+      ],
+      "captures": [
+        15,
+        17
+      ],
+      "metrics": {
+        "shells": {
+          "1/armor": 16,
+          "0/armor": 18,
+          "1/barrage": 28,
+          "0/barrage": 28,
+          "0/mortar": 25,
+          "1/mortar": 29,
+          "1/atGun": 1
+        },
+        "jobs": {
+          "sandbags": 9,
+          "repair": 0
+        },
+        "repairStarts": 5,
+        "supplyCuts": 29,
+        "supplyConnections": 32,
+        "maxSquads": 27,
+        "maxActors": 38,
+        "maxPopulation": [
+          30,
+          30
+        ],
+        "maxStateBytes": 1635543
+      },
+      "loads": [
+        {
+          "at": 30.00000000000029,
+          "verifiedSeconds": 6
+        },
+        {
+          "at": 180.00000000000668,
+          "verifiedSeconds": 6
+        }
+      ]
+    },
+    {
+      "id": "railway-0-1-breakthrough-standard-19440826",
+      "config": {
+        "world": "railway",
+        "ally": 0,
+        "mode": "breakthrough",
+        "profile": "standard",
+        "seed": 19440826,
+        "player": 0
+      },
+      "preparationSeconds": 53.09999999999912,
+      "opening": [
+        {
+          "population": 30,
+          "squads": 6,
+          "actors": 19,
+          "produced": 4,
+          "men": 76.50999999999951,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        },
+        {
+          "population": 29,
+          "squads": 5,
+          "actors": 16,
+          "produced": 3,
+          "men": 181.5099999999971,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        }
+      ],
+      "seconds": 151.15,
+      "winner": 0,
+      "completed": true,
+      "score": [
+        118.70000000000007,
+        0
+      ],
+      "producedDuringBattle": [
+        2,
+        1
+      ],
+      "captures": [
+        6,
+        3
+      ],
+      "metrics": {
+        "shells": {
+          "0/destroyer": 6,
+          "1/heavy": 6,
+          "1/barrage": 4,
+          "0/barrage": 4,
+          "0/mortar": 4,
+          "1/mortar": 2,
+          "0/atGun": 4
+        },
+        "jobs": {
+          "sandbags": 3,
+          "repair": 0
+        },
+        "repairStarts": 2,
+        "supplyCuts": 3,
+        "supplyConnections": 10,
+        "maxSquads": 16,
+        "maxActors": 35,
+        "maxPopulation": [
+          30,
+          29
+        ],
+        "maxStateBytes": 1586382
+      },
+      "loads": [
+        {
+          "at": 30.00000000000029,
+          "verifiedSeconds": 6
+        }
+      ]
+    },
+    {
+      "id": "railway-0-1-breakthrough-long-19440903",
+      "config": {
+        "world": "railway",
+        "ally": 0,
+        "mode": "breakthrough",
+        "profile": "long",
+        "seed": 19440903,
+        "player": 1
+      },
+      "preparationSeconds": 53.09999999999912,
+      "opening": [
+        {
+          "population": 30,
+          "squads": 6,
+          "actors": 19,
+          "produced": 4,
+          "men": 76.50999999999951,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        },
+        {
+          "population": 29,
+          "squads": 5,
+          "actors": 16,
+          "produced": 3,
+          "men": 181.5099999999971,
+          "ammo": 136.9919999999977,
+          "fuel": 94.86799999999553
+        }
+      ],
+      "seconds": 600,
+      "winner": -1,
+      "completed": false,
+      "score": [
+        815.6000000002144,
+        1071.250000000117
+      ],
+      "producedDuringBattle": [
+        10,
+        7
+      ],
+      "captures": [
+        19,
+        19
+      ],
+      "metrics": {
+        "shells": {
+          "0/destroyer": 16,
+          "1/heavy": 23,
+          "1/barrage": 24,
+          "0/barrage": 20,
+          "1/mortar": 16,
+          "0/mortar": 6,
+          "0/atGun": 2
+        },
+        "jobs": {
+          "sandbags": 8,
+          "repair": 0
+        },
+        "repairStarts": 4,
+        "supplyCuts": 34,
+        "supplyConnections": 37,
+        "maxSquads": 30,
+        "maxActors": 35,
+        "maxPopulation": [
+          30,
+          30
+        ],
+        "maxStateBytes": 1631336
+      },
+      "loads": [
+        {
+          "at": 30.00000000000029,
+          "verifiedSeconds": 6
+        },
+        {
+          "at": 180.00000000000668,
+          "verifiedSeconds": 6
+        }
+      ]
+    }
+  ],
+  "naturalCases": [
+    {
+      "seed": 19440606,
+      "worldId": "farmland",
+      "armies": [
+        2,
+        1
+      ],
+      "simulatedSeconds": 219.2500000000156,
+      "winner": 1,
+      "compared": 300,
+      "maxSquads": 17,
+      "maxShells": 9,
+      "maxRevision": 28,
+      "survivors": [
+        28,
+        30
+      ],
+      "elapsedMs": 14654.302687000001
+    },
+    {
+      "seed": 19441011,
+      "worldId": "farmland",
+      "armies": [
+        2,
+        1
+      ],
+      "simulatedSeconds": 186.05000000000805,
+      "winner": 0,
+      "compared": 300,
+      "maxSquads": 15,
+      "maxShells": 9,
+      "maxRevision": 25,
+      "survivors": [
+        21,
+        26
+      ],
+      "elapsedMs": 12497.394266
+    },
+    {
+      "seed": 19441012,
+      "worldId": "farmland",
+      "armies": [
+        2,
+        1
+      ],
+      "simulatedSeconds": 321.0000000000387,
+      "winner": 0,
+      "compared": 300,
+      "maxSquads": 18,
+      "maxShells": 10,
+      "maxRevision": 29,
+      "survivors": [
+        13,
+        27
+      ],
+      "elapsedMs": 5024.444661999998
+    },
+    {
+      "seed": 19440606,
+      "worldId": "farmland",
+      "armies": [
+        0,
+        1
+      ],
+      "simulatedSeconds": 220.70000000001593,
+      "winner": 1,
+      "compared": 300,
+      "maxSquads": 14,
+      "maxShells": 6,
+      "maxRevision": 20,
+      "survivors": [
+        29,
+        27
+      ],
+      "elapsedMs": 13261.318331999999
+    },
+    {
+      "seed": 19441011,
+      "worldId": "farmland",
+      "armies": [
+        0,
+        1
+      ],
+      "simulatedSeconds": 167.90000000000393,
+      "winner": 1,
+      "compared": 300,
+      "maxSquads": 14,
+      "maxShells": 5,
+      "maxRevision": 21,
+      "survivors": [
+        18,
+        28
+      ],
+      "elapsedMs": 7773.189862000001
+    },
+    {
+      "seed": 19441012,
+      "worldId": "farmland",
+      "armies": [
+        0,
+        1
+      ],
+      "simulatedSeconds": 187.6000000000084,
+      "winner": 1,
+      "compared": 300,
+      "maxSquads": 15,
+      "maxShells": 6,
+      "maxRevision": 20,
+      "survivors": [
+        26,
+        29
+      ],
+      "elapsedMs": 7482.465425999999
+    },
+    {
+      "seed": 19440606,
+      "worldId": "railway",
+      "armies": [
+        2,
+        1
+      ],
+      "simulatedSeconds": 230.85000000001824,
+      "winner": 0,
+      "compared": 300,
+      "maxSquads": 14,
+      "maxShells": 9,
+      "maxRevision": 11,
+      "survivors": [
+        27,
+        26
+      ],
+      "elapsedMs": 11808.634684
+    },
+    {
+      "seed": 19441011,
+      "worldId": "railway",
+      "armies": [
+        2,
+        1
+      ],
+      "simulatedSeconds": 176.00000000000577,
+      "winner": 1,
+      "compared": 300,
+      "maxSquads": 12,
+      "maxShells": 8,
+      "maxRevision": 16,
+      "survivors": [
+        25,
+        29
+      ],
+      "elapsedMs": 8052.597249000002
+    },
+    {
+      "seed": 19441012,
+      "worldId": "railway",
+      "armies": [
+        2,
+        1
+      ],
+      "simulatedSeconds": 216.80000000001505,
+      "winner": 1,
+      "compared": 300,
+      "maxSquads": 15,
+      "maxShells": 8,
+      "maxRevision": 7,
+      "survivors": [
+        22,
+        30
+      ],
+      "elapsedMs": 7321.376609000003
+    },
+    {
+      "seed": 19440606,
+      "worldId": "railway",
+      "armies": [
+        0,
+        1
+      ],
+      "simulatedSeconds": 299.0000000000337,
+      "winner": 1,
+      "compared": 300,
+      "maxSquads": 18,
+      "maxShells": 9,
+      "maxRevision": 16,
+      "survivors": [
+        29,
+        30
+      ],
+      "elapsedMs": 21230.843924
+    },
+    {
+      "seed": 19441011,
+      "worldId": "railway",
+      "armies": [
+        0,
+        1
+      ],
+      "simulatedSeconds": 176.50000000000588,
+      "winner": 1,
+      "compared": 300,
+      "maxSquads": 12,
+      "maxShells": 8,
+      "maxRevision": 9,
+      "survivors": [
+        27,
+        28
+      ],
+      "elapsedMs": 5919.985801999999
+    },
+    {
+      "seed": 19441012,
+      "worldId": "railway",
+      "armies": [
+        0,
+        1
+      ],
+      "simulatedSeconds": 163.50000000000293,
+      "winner": 1,
+      "compared": 300,
+      "maxSquads": 12,
+      "maxShells": 8,
+      "maxRevision": 8,
+      "survivors": [
+        17,
+        20
+      ],
+      "elapsedMs": 3615.483121999998
+    }
+  ],
+  "browserCases": [
+    {
+      "world": "farmland",
+      "ally": 2,
+      "player": 0,
+      "width": 740,
+      "height": 360,
+      "prepared": {
+        "time": 79.9999999999976,
+        "records": 14,
+        "live": 14,
+        "roles": 6
+      },
+      "loaded": true,
+      "saved": true,
+      "reloaded": true,
+      "errors": []
+    },
+    {
+      "world": "railway",
+      "ally": 0,
+      "player": 1,
+      "width": 390,
+      "height": 844,
+      "prepared": {
+        "time": 79.9999999999976,
+        "records": 14,
+        "live": 18,
+        "roles": 6
+      },
+      "loaded": true,
+      "saved": true,
+      "reloaded": true,
+      "errors": []
+    }
+  ],
+  "limits": [
+    "Нет новой игровой правки: runtime, версия, root сборка и classic сохранены.",
+    "Не выполнены заново npm test/build: предыдущие1159/1159 и build относятся к этапу инженеров. Новый tsc --noEmit прошёл.",
+    "Это ограниченная серия регрессии, не оценка общего баланса/побед и не приёмка всех режимов. Узкие проходы отдельно на пропускную способность не измерялись.",
+    "Нет непрерывной10-минутной отрисовки или измерений физических телефонов.",
+    "Новый драйвер после выполнения переименован из combinedArms.ts в combinedArmsMatrix.ts без изменения логики; прежний combinedArms.ts восстановлен точно из HEAD."
+  ],
+  "artifactSha256": {
+    "tests/combinedArmsMatrix.ts": "9f93e7ca1cc6e95fe4728292e5f2b6e0484e0ffcb92d1c2ca49fe48e172ae0d6",
+    "tests/combinedArmsFixture.ts": "b41d8f814d9abf2f7185ab581d7da60f0227c7ec25ed6208923299e43ad2db50",
+    "tests/combinedArms.mjs": "af8d8fa2d73f1f50ffda7e76a4e52b9b2a1899dede55f3b2c2073b43cbf83627",
+    "reports/combined-arms-farmland-740.png": "595906316013d554b9c4337e9f7ca45931e32755277abba1b45604800cbea754",
+    "reports/combined-arms-railway-390.png": "713c11e084072ce66c78fbae5fe557f7c6496c5efc1f659da7c355251b52f74b"
+  }
+}

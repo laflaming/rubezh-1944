@@ -98,3 +98,21 @@ GitHub Pages run 52833574910 пока pending, job build queued. Успех depl
 Локальные логи: reports/engineer-targeted-final.log, engineer-full-test.log, engineer-build-final.log, engineer-browser-final.log, engineer-static-smoke.log; снимки engineer-*-bags.png/engineer-*-model.png. Мины, разминирование, дым и ремонт вне снабжения в этот этап не входят. Публикацию фиксировать отдельно по push и Pages run.
 
 Публикация 0.20.83: атомарный push release 5fcbb69 в main/gh-pages успешен, 50 файлов совпали с удалённым tree; [результат](docs/evidence/PUBLICATION_0.20.83.json). Run 52850951231 пока pending/build queued, deployment не подтверждён. Прежний 0.20.82 run отменён новой отправкой. Runtime после QA не менялся; статус Pages проверять отдельно.
+
+## T2: большие бои смешанных армий
+
+Новая серия на runtime0.20.83 / d4c94a6, fingerprint и результаты — [COMBINED_ARMS.json](docs/evidence/COMBINED_ARMS.json), [отчёт](COMBINED_ARMS_QA.md). 16 контролируемых mixed +12 обычных стартов, 20 завершились и8 дошли до600с. 24 mixed checkpoints сравнили полный state через6с после загрузки;12 обычных сравнили каждый из300 шагов за15с. Ошибок нет. Условия подготовки, seed, стороны, карты, режимы и ограничения сохранены в данных.
+
+```sh
+npx tsx tests/combinedArmsMatrix.ts > reports/combined-arms.log 2>&1
+npx tsx tests/combinedArms.ts --world=farmland --soviet > reports/combined-natural-farmland-soviet.log 2>&1
+npx tsx tests/combinedArms.ts --world=farmland > reports/combined-natural-farmland-usa.log 2>&1
+npx tsx tests/combinedArms.ts --world=railway --soviet > reports/combined-natural-railway-soviet.log 2>&1
+npx tsx tests/combinedArms.ts --world=railway > reports/combined-natural-railway-usa.log 2>&1
+node tests/combinedArms.mjs > reports/combined-arms-browser.log 2>&1
+npx tsc --noEmit > reports/combined-arms-types-final.log 2>&1
+```
+
+Первый драйвер во время прогона временно занимал имя combinedArms.ts; после выполнения переименован в combinedArmsMatrix.ts без изменения логики. Прежний combinedArms.ts точно восстановлен из Git до обычных прогонов. Браузер: Chromium/Linux, сенсорная эмуляция, качество0, mute, farmland/СССР/740×360 и railway/Германия против США/390×844, state после80с; UI сохранения/загрузки и повторная загрузка прошли, консоль чиста. Снимки осмотрены, переполнения страницы нет. Сохранившиеся записи новых семейств включают погибших, это не проверка их выживания.
+
+Новый tsc прошёл. npm test/build не повторялись: runtime и site не менялись,1159/1159 относятся к прежнему этапу. Нет оценки производительности физических телефонов, непрерывной10-минутной отрисовки или общей оценки баланса; пропускная способность переправ отдельно не измерялась. maxStateBytes в JSON — длина JSON снимка, включая развернутый нулевой fog, а не физическая память. reports исключён из Git; компактные результаты сохраняются в docs/evidence.
