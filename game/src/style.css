@@ -1033,3 +1033,8 @@ small {
     transform: none;
   }
 }
+
+#cards .faults {
+  color: #ffbf9b;
+  letter-spacing: 0;
+}

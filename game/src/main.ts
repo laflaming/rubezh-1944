@@ -528,26 +528,29 @@ function update() {
       b.setAttribute("aria-pressed", pressed);
     if (s.vehicle) {
       const v = s.vehicle;
+      const faults = [
+        v.tracks ? "Ходовая" : "",
+        v.engine ? "Мотор" : "",
+        v.gun ? "Орудие" : "",
+      ].filter(Boolean);
+      b.title = faults.length
+        ? "Повреждения: " + faults.join(", ") + ". Требуется ремонт."
+        : "";
       markup(
         b,
         label(s) +
           (v.passenger != null ? " + " + label(g.squads[v.passenger]) : "") +
           (s.marchContact ? " · Бой" : "") +
           " · " +
-          (v.repair
-            ? "Ремонт"
-            : v.traffic
-              ? "Уступает"
-              : v.tracks
-                ? "Ходовая"
-                : v.engine
-                  ? "Мотор"
-                  : v.gun
-                    ? "Башня"
-                    : Math.ceil(s.men[0].hp) + "%") +
+          Math.ceil(s.men[0].hp) +
+          "%" +
+          (v.repair ? " · Ремонт" : v.traffic ? " · Уступает" : "") +
           '<i style="background:linear-gradient(90deg,#91caa2 ' +
           s.men[0].hp +
-          '%,#454b47 0)"></i>',
+          '%,#454b47 0)"></i>' +
+          (faults.length
+            ? '<small class="spirit faults">' + faults.join(" · ") + "</small>"
+            : ""),
       );
       continue;
     }
