@@ -1,6 +1,7 @@
 import { marchContacts } from "./marchContact";
 import { mortarStep, mortarAI } from "./mortar";
 import { atGunStep, atGunAI } from "./atGun";
+import { engineering, engineerAI } from "./engineer";
 import { aiAntiTank } from "./antiTank";
 import type { RecoveryCourse } from "./recoveryCourse";
 import { armyOf, type Army } from "./armies";
@@ -173,6 +174,7 @@ export class Battle {
     let own = this.side(team),
       sign = team ? -1 : 1;
     for (let [i, s] of own.entries()) {
+      if (s.engineer && engineerAI(this, s, foes)) continue;
       if (s.atGun) {
         atGunAI(this, s, foes);
         continue;
@@ -263,6 +265,7 @@ export class Battle {
         continue;
       }
       recover(s, dt, (this.supply?.teams[s.team].rallyUntil ?? 0) > this.time);
+      if (s.engineer?.job) continue;
       if (s.atGun) {
         atGunStep(this, s, dt);
         continue;
@@ -383,6 +386,7 @@ export class Battle {
       }
     }
     transport(this);
+    engineering(this, dt);
     transportCourseStep(this);
     courseStep(this);
     if (this.supply) return logistics(this, dt);

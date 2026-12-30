@@ -1,6 +1,7 @@
 import { markup } from "./markup";
 import { mortarNames, mortarRules } from "./mortar";
 import { atGunSpecs, atGunRules } from "./atGun";
+import { engineerNames } from "./engineer";
 import { specialAllowed } from "./armies";
 import { spec } from "./weapons";
 
@@ -35,6 +36,7 @@ function names(): Record<Action, string> {
     mg: "Пулемёт · 3",
     mortar: "Миномёт · " + mortarNames[army],
     atGun: "ПТ-пушка · " + atGunSpecs[army].name,
+    engineer: engineerNames[army] + " · 4",
     infantry: "Стрелки",
     armor: "Средний танк",
     drill: "Меткость +12%",
@@ -48,6 +50,7 @@ const actions: Action[] = [
   "mg",
   "mortar",
   "atGun",
+  "engineer",
   "scout",
   "light",
   "carrier",
@@ -147,13 +150,15 @@ export function setupCommand(targetBattery: () => void) {
       const err = request(game, game.player, a, s);
       el("why").textContent =
         err ||
-        (a === "atGun"
-          ? `Заказ принят. «Сектор» задаёт направление огня. Два бойца, установка ${atGunRules.setup} с; выстрел — ${atGunRules.ammo} боеп. Перекатка медленная, посадка в БТР недоступна.`
-          : a === "mortar"
-            ? `Заказ принят. Три бойца, установка ${mortarRules.setup} с. «Навесной огонь» — по видимой области, ${mortarRules.ammo} боеп. за мину.`
-            : a === "mg"
-              ? "Заказ принят. Остановите двух или трёх бойцов на 1,6 с для огня очередями."
-              : names()[a] + (c.time ? " — заказ принят" : " — выполнено"));
+        (a === "engineer"
+          ? "Заказ принят. «Мешки» — укрепление за 20 резервов. «Помочь ремонту» — к своей машине у связанного сектора; обычный ремонт стоит 12 топлива."
+          : a === "atGun"
+            ? `Заказ принят. «Сектор» задаёт направление огня. Два бойца, установка ${atGunRules.setup} с; выстрел — ${atGunRules.ammo} боеп. Перекатка медленная, посадка в БТР недоступна.`
+            : a === "mortar"
+              ? `Заказ принят. Три бойца, установка ${mortarRules.setup} с. «Навесной огонь» — по видимой области, ${mortarRules.ammo} боеп. за мину.`
+              : a === "mg"
+                ? "Заказ принят. Остановите двух или трёх бойцов на 1,6 с для огня очередями."
+                : names()[a] + (c.time ? " — заказ принят" : " — выполнено"));
     };
     el("orders").append(b);
   }

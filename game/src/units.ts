@@ -38,6 +38,7 @@ export function recruit(
     vehicle: undefined as Vehicle | undefined,
     mortar: undefined as import("./mortar").MortarState | undefined,
     atGun: undefined as import("./atGun").AtGunState | undefined,
+    engineer: undefined as import("./engineer").EngineerState | undefined,
     id,
     goal: pt(x, z),
     target: -1,
@@ -118,6 +119,10 @@ export function order(
   reserved: Reservation[] = [],
 ) {
   if (s.carrier != null) return;
+  if (s.engineer) {
+    if (s.engineer.job) s.engineer.job.cancelled = true;
+    s.engineer.approach = undefined;
+  }
   if (s.mortar) {
     s.mortar.aim = undefined;
     s.mortar.setup = 0;

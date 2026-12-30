@@ -162,6 +162,32 @@ export function models(squads: Squad[], selected: number[]) {
     }
   shadows.finish();
   for (const s of squads) {
+    const job = s.engineer?.job;
+    if (
+      job?.kind !== "sandbags" ||
+      !selected.includes(s.id) ||
+      !inFrame(job.point.x, job.point.z, 4)
+    )
+      continue;
+    const p = job.point;
+    root.position.set(p.x, height(p.x, p.z) + 0.04, p.z);
+    root.rotation.set(0, job.vertical ? Math.PI / 2 : 0, 0);
+    root.updateMatrix();
+    for (const k of [-1, 1]) part(0, 0xd1ae62, k * 2, 0.2, 0, 0.07, 0.4, 0.07);
+    for (let j = 0; j < Math.ceil(Math.min(1, job.progress / 8) * 3); j++)
+      for (let i = 0; i < 6; i++)
+        part(
+          0,
+          0x94835a,
+          (i - 2.5) * 0.66 + (j % 2 ? 0.12 : 0),
+          0.12 + j * 0.23,
+          0,
+          0.64,
+          0.24,
+          0.54,
+        );
+  }
+  for (const s of squads) {
     if (!s.atGun) continue;
     const m = alive(s)[0];
     if (!m || !inFrame(m.x, m.z, 4)) continue;
@@ -391,6 +417,33 @@ export function models(squads: Squad[], selected: number[]) {
       if (!compact)
         part(2, pants, -0.025, headY + 0.083, headZ, 0.42, 0.05, 0.445);
       if (collecting && s.retrieval?.lifting) continue;
+      if (s.engineer) {
+        part(0, 0x4e533b, 0, sy - 0.1, sz - 0.23, 0.34, 0.4, 0.16);
+        const working = !!s.engineer.job;
+        part(
+          2,
+          0x775d39,
+          working ? 0.3 : -0.22,
+          working ? sy - 0.14 : sy,
+          working ? sz + 0.38 : sz - 0.33,
+          0.04,
+          0.65,
+          0.04,
+          working ? -0.6 : 0.2,
+        );
+        part(
+          0,
+          0x3e4440,
+          working ? 0.3 : -0.22,
+          working ? sy - 0.4 : sy - 0.3,
+          working ? sz + 0.55 : sz - 0.38,
+          0.18,
+          0.24,
+          0.045,
+          working ? -0.6 : 0.2,
+        );
+        if (working) continue;
+      }
       if ((s.mortar || s.atGun) && m === alive(s)[0]) continue;
       part(
         0,

@@ -77,7 +77,7 @@ function part(
 const box = part.bind(null, cube);
 const props = new T.Group();
 scene.add(props);
-function buildBlock({ x, z, w, d, kind, hp }: Block) {
+function buildBlock({ x, z, w, d, kind, hp, fieldwork }: Block) {
   const batches = current.parts,
     groups = current.groups,
     houses = groups.get(cube)!;
@@ -234,6 +234,27 @@ function buildBlock({ x, z, w, d, kind, hp }: Block) {
     box(0x493b31, x + 1.9, y + 6.82, z - 0.55, 0.88, 0.21, 0.88);
     house.end = batches.get(cube)!.length;
   } else if (kind == "wall") {
+    if (fieldwork != null) {
+      const count = Math.ceil(Math.max(w, d) / 0.67);
+      for (let j = 0; j < (hp <= 60 ? 1 : 3); j++)
+        for (let i = 0; i < count; i++) {
+          const u = (i + 0.5 - count / 2) * 0.66 + (j % 2 ? 0.12 : 0);
+          const a = x + (w > d ? u : 0),
+            c = z + (d > w ? u : 0);
+          box(
+            [0x9a8b61, 0x897d54, 0xa0926e][(i + j) % 3],
+            a,
+            height(a, c) + 0.12 + j * 0.23,
+            c,
+            w > d ? 0.64 : 0.54,
+            0.24,
+            d > w ? 0.64 : 0.54,
+            0,
+            (rand() - 0.5) * 0.08,
+          );
+        }
+      return;
+    }
     let n = Math.ceil(Math.max(w, d));
     for (let i = 0; i < n; i++)
       for (let j = 0; j < (hp <= 60 ? 2 : 4); j++) {

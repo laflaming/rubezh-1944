@@ -536,6 +536,20 @@ small {
   position: static;
   padding: 0 12px;
 }
+#maneuvers.engineer {
+  width: min(420px, calc(100vw - 28px));
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  white-space: normal;
+}
+#hud:has(#maneuvers.engineer) #hint:not(.direction):not(.practice) {
+  bottom: 170px;
+}
+@media (max-width: 685px) {
+  #hud:has(#maneuvers.engineer) #hint:not(.direction):not(.practice) {
+    bottom: 230px;
+  }
+}
 #maneuvers:has(#stance[hidden]) #bomb:not(.ride) {
   position: absolute;
   bottom: 0;

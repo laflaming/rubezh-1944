@@ -11,7 +11,15 @@ export function sceneryCache<T>(create: (b: Block) => T, reuseLimit = 0) {
     let entry = entries.get(b);
     if (!entry || entry.level !== level) {
       if (reuseLimit > 0) {
-        const key = JSON.stringify([b.kind, b.x, b.z, b.w, b.d, level]);
+        const key = JSON.stringify([
+          b.kind,
+          b.x,
+          b.z,
+          b.w,
+          b.d,
+          level,
+          b.fieldwork,
+        ]);
         entry = shared.get(key);
         if (entry) shared.delete(key);
         else entry = { level, data: create(b) };

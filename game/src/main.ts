@@ -38,7 +38,9 @@ import { nearestHouse, occupy, leave } from "./garrison";
 import { pickup, drop } from "./transport";
 import { pixelRatio } from "./quality";
 let turning = -1,
-  antiTankUnit = -1;
+  antiTankUnit = -1,
+  engineerUnit = -1;
+let engineerAction: "sandbags" | "repair" = "sandbags";
 let targeting = false;
 let dirty = true,
   lost = false;
@@ -60,6 +62,13 @@ import {
 import { setupCommand, command } from "./command";
 import { request, check, costs } from "./supply";
 import { bombard } from "./destruction";
+import {
+  engineerNames,
+  engineerLabel,
+  startSandbags,
+  startEngineeringRepair,
+  cancelEngineering,
+} from "./engineer";
 import { faceGun, targetGun, atGunLabel, atGunSpecs } from "./atGun";
 import {
   aimMortar,
@@ -119,7 +128,7 @@ let g = new Battle(blocks, 0, 1, Math.random, true),
   started = false;
 document.body.insertAdjacentHTML(
   "beforeend",
-  '<div id="hud"><div id="slotsPreview"></div><div id="tags"></div><div id="score"></div><div id="fps"></div><button id="pause" aria-label="Пауза"></button><div id="hint"></div><div id="squadsBar"></div><div id="cards"></div><button id="lessonTarget" hidden></button><div id="actions"><div id="maneuvers"><button id="turn" hidden></button><button id="bounds" hidden></button><button id="house" hidden></button><button id="stance" hidden></button><button id="bomb" hidden>По цели</button><button id="antiTank" hidden>ПТ</button></div><button id="repair" hidden>Ремонт</button><button id="reverse" hidden>Назад</button><button id="group">Группа</button><button id="stop">Стоп</button><button id="back">Отход</button></div><section id="menu"></section></div>',
+  '<div id="hud"><div id="slotsPreview"></div><div id="tags"></div><div id="score"></div><div id="fps"></div><button id="pause" aria-label="Пауза"></button><div id="hint"></div><div id="squadsBar"></div><div id="cards"></div><button id="lessonTarget" hidden></button><div id="actions"><div id="maneuvers"><button id="turn" hidden></button><button id="bounds" hidden></button><button id="house" hidden></button><button id="stance" hidden></button><button id="bomb" hidden>По цели</button><button id="antiTank" hidden>ПТ</button><button id="bags" hidden>Мешки · 20 Р</button><button id="fieldRepair" hidden>Помочь ремонту</button></div><button id="repair" hidden>Ремонт</button><button id="reverse" hidden>Назад</button><button id="group">Группа</button><button id="stop">Стоп</button><button id="back">Отход</button></div><section id="menu"></section></div>',
 );
 const el = (id: string) => document.getElementById(id)!;
 const menu = el("menu");
@@ -130,13 +139,15 @@ const label = (s: Squad) =>
     ? spec(armyOf(s), s.vehicle.kind).name
     : s.atGun
       ? "ПТ-пушка " + atGunSpecs[armyOf(s)].name
-      : s.mortar
-        ? "Миномёт " + mortarNames[armyOf(s)]
-        : s.mg
-          ? "ПЛ" + (s.id - 4)
-          : s.id < 4
-            ? ["А", "Б"][s.id % 2]
-            : "П" + (s.id - 4);
+      : s.engineer
+        ? engineerNames[armyOf(s)]
+        : s.mortar
+          ? "Миномёт " + mortarNames[armyOf(s)]
+          : s.mg
+            ? "ПЛ" + (s.id - 4)
+            : s.id < 4
+              ? ["А", "Б"][s.id % 2]
+              : "П" + (s.id - 4);
 function refreshMatchMap() {
   const previous = propsRevision;
   configureWorld(worldOf(blocks));
@@ -583,35 +594,37 @@ function update() {
             ? "Посадка"
             : s.atGun
               ? atGunLabel(g, s)
-              : s.mortar
-                ? mortarLabel(g, s)
-                : s.stress > 0.5
-                  ? "Подавлен"
-                  : s.mg
-                    ? alive(s).length < 2
-                      ? "Один"
-                      : s.retrieval && s.setup < liftTime
-                        ? "Подбор"
-                        : s.beltTime > 0
-                          ? "Лента " + Math.ceil(s.beltTime)
-                          : gunReady(s)
-                            ? "Готов"
-                            : s.setup > 0
-                              ? "Установка"
-                              : "Перенос"
-                    : s.bounding
-                      ? "Рывок"
-                      : s.morale < 0.38
-                        ? "Дух низок"
-                        : safe
-                          ? heavy
-                            ? "Тяж. " +
-                              heavy +
-                              (safe > heavy ? " + " + (safe - heavy) : "")
-                            : "Лёгк. " + safe
-                          : alive(s).some((m) => m.fatigue > 0.6)
-                            ? "Усталость"
-                            : "Стрелки") +
+              : s.engineer
+                ? engineerLabel(g, s)
+                : s.mortar
+                  ? mortarLabel(g, s)
+                  : s.stress > 0.5
+                    ? "Подавлен"
+                    : s.mg
+                      ? alive(s).length < 2
+                        ? "Один"
+                        : s.retrieval && s.setup < liftTime
+                          ? "Подбор"
+                          : s.beltTime > 0
+                            ? "Лента " + Math.ceil(s.beltTime)
+                            : gunReady(s)
+                              ? "Готов"
+                              : s.setup > 0
+                                ? "Установка"
+                                : "Перенос"
+                      : s.bounding
+                        ? "Рывок"
+                        : s.morale < 0.38
+                          ? "Дух низок"
+                          : safe
+                            ? heavy
+                              ? "Тяж. " +
+                                heavy +
+                                (safe > heavy ? " + " + (safe - heavy) : "")
+                              : "Лёгк. " + safe
+                            : alive(s).some((m) => m.fatigue > 0.6)
+                              ? "Усталость"
+                              : "Стрелки") +
         '<i style="background:linear-gradient(90deg,#91caa2 ' +
         alive(s).reduce((a, m) => a + m.hp, 0) / s.men.length +
         '%,#454b47 0)"></i>' +
@@ -629,6 +642,54 @@ function update() {
     if (!own.some((s) => "s" + s.id == b.id)) b.remove();
   revealSelection(el("cards"), selected);
   const t = selected.length === 1 ? g.squads[selected[0]] : undefined;
+  if (
+    paused ||
+    !t?.engineer ||
+    t.id !== engineerUnit ||
+    group ||
+    aiming ||
+    targeting ||
+    turning >= 0 ||
+    antiTankUnit >= 0
+  )
+    engineerUnit = -1;
+  el("maneuvers").classList.toggle("engineer", !!t?.engineer);
+  el("bags").hidden =
+    !t?.engineer ||
+    t.boarding != null ||
+    t.house != null ||
+    t.engineer.job?.kind === "repair";
+  el("fieldRepair").hidden =
+    !t?.engineer ||
+    t.boarding != null ||
+    t.house != null ||
+    t.engineer.job?.kind === "sandbags";
+  el("bags").textContent =
+    t?.engineer?.job?.kind === "sandbags"
+      ? "Отменить мешки"
+      : engineerUnit >= 0 && engineerAction === "sandbags"
+        ? "Отмена"
+        : "Мешки · 20 Р";
+  el("fieldRepair").textContent =
+    t?.engineer?.job?.kind === "repair"
+      ? "Прервать помощь"
+      : engineerUnit >= 0 && engineerAction === "repair"
+        ? "Отмена"
+        : "Помочь ремонту";
+  el("bags").title =
+    "Мешки с песком: 20 резервов, до 6 м, 6 укреплений за бой. При отмене резервы возвращаются.";
+  el("fieldRepair").title =
+    "Ускорить оплаченный ремонт своей машины у связанного сектора. Без действующего ремонта — 12 топлива; Стоп прекращает только помощь.";
+  el("bags").classList.toggle(
+    "active",
+    t?.engineer?.job?.kind === "sandbags" ||
+      (engineerUnit >= 0 && engineerAction === "sandbags"),
+  );
+  el("fieldRepair").classList.toggle(
+    "active",
+    t?.engineer?.job?.kind === "repair" ||
+      (engineerUnit >= 0 && engineerAction === "repair"),
+  );
   const turn = el("turn");
   turn.classList.toggle("hull", !!t?.vehicle);
   turn.hidden =
@@ -675,6 +736,7 @@ function update() {
     !t ||
     !!t.mortar ||
     !!t.atGun ||
+    !!t.engineer?.job ||
     !!t.vehicle ||
     t.boarding != null ||
     (!t.inside && t.house == null && !nearestHouse(g, t));
@@ -690,6 +752,7 @@ function update() {
     !!t.vehicle ||
     !!t.mortar ||
     !!t.atGun ||
+    !!t.engineer?.job ||
     t.boarding != null;
   if (!stance.hidden && t) {
     stance.textContent = [
@@ -942,6 +1005,27 @@ let reverse = false,
   aiming = false,
   notice = "",
   until = 0;
+function chooseEngineering(action: "sandbags" | "repair") {
+  const s = g.squads[selected[0]];
+  if (paused || selected.length !== 1 || !s?.engineer) return;
+  if (s.engineer.job) {
+    cancelEngineering(g, s);
+    engineerUnit = -1;
+    return;
+  }
+  if (engineerUnit === s.id && engineerAction === action) {
+    engineerUnit = -1;
+    return;
+  }
+  targeting = aiming = reverse = false;
+  turning = antiTankUnit = -1;
+  placing = undefined;
+  engineerAction = action;
+  engineerUnit = s.id;
+  until = 0;
+}
+el("bags").onclick = () => chooseEngineering("sandbags");
+el("fieldRepair").onclick = () => chooseEngineering("repair");
 el("turn").onclick = () => {
   if (paused) return;
   antiTankUnit = -1;
@@ -1093,6 +1177,21 @@ function tapTerrain(x: number, y: number) {
     return;
   }
   if (paused) return;
+  if (engineerUnit >= 0) {
+    const worker = g.squads[engineerUnit];
+    engineerUnit = -1;
+    if (engineerAction === "sandbags")
+      notice =
+        startSandbags(g, worker, ground(x, y)) || "Мешки: работа началась";
+    else {
+      const target = unitAt(x, y);
+      notice = target
+        ? startEngineeringRepair(g, worker, g.squads[target.id])
+        : "Выберите свою повреждённую машину";
+    }
+    until = g.time + 3;
+    return;
+  }
   if (turning >= 0) {
     const unit = g.squads[turning];
     turning = -1;
@@ -1217,6 +1316,7 @@ function tapTerrain(x: number, y: number) {
         until = g.time + 2;
         continue;
       }
+      cancelEngineering(g, squad);
       if (squad.mortar) {
         notice = aimMortar(g, squad, center(s)) || "Миномёт: огонь по области";
         until = g.time + 2;
@@ -1291,6 +1391,7 @@ controls(
         paused ||
         !sameSelection(placing.squads) ||
         targeting ||
+        engineerUnit >= 0 ||
         antiTankUnit >= 0 ||
         turning >= 0
       )
@@ -1322,6 +1423,7 @@ controls(
       paused ||
       g.tutorial >= 0 ||
       targeting ||
+      engineerUnit >= 0 ||
       antiTankUnit >= 0 ||
       turning >= 0 ||
       !canPlace(squads) ||
@@ -1336,6 +1438,7 @@ controls(
   },
 );
 el("house").onclick = () => {
+  engineerUnit = -1;
   turning = -1;
   antiTankUnit = -1;
   const t = g.squads[selected[0]];
@@ -1372,6 +1475,7 @@ el("bounds").onclick = () => {
   }
 };
 el("stance").onclick = () => {
+  engineerUnit = -1;
   turning = -1;
   antiTankUnit = -1;
   const t = g.squads[selected[0]];
@@ -1445,7 +1549,14 @@ el("stop").onclick = () => {
     placing = undefined;
     return;
   }
-  if (targeting || aiming || turning >= 0 || antiTankUnit >= 0) {
+  if (
+    targeting ||
+    aiming ||
+    turning >= 0 ||
+    antiTankUnit >= 0 ||
+    engineerUnit >= 0
+  ) {
+    engineerUnit = -1;
     aiming = false;
     turning = -1;
     antiTankUnit = -1;
@@ -1458,6 +1569,7 @@ el("stop").onclick = () => {
       if (!g.squads[i].inside) leave(g.squads[i], blocks);
       if (g.squads[i].retrieval) pack(g.squads[i]);
       packMortar(g.squads[i]);
+      cancelEngineering(g, g.squads[i]);
       if (g.squads[i].atGun) g.squads[i].atGun!.setup = 0;
       g.squads[i].marchContact = undefined;
       resetBounds(g.squads[i]);
@@ -1947,9 +2059,19 @@ function frame(now: number) {
   const formationHint = showPlacement();
   el("hint").classList.toggle(
     "direction",
-    turning >= 0 || antiTankUnit >= 0 || aiming || !!formationHint,
+    turning >= 0 ||
+      antiTankUnit >= 0 ||
+      engineerUnit >= 0 ||
+      aiming ||
+      !!formationHint,
   );
-  if (!paused && turning >= 0) {
+  if (!paused && engineerUnit >= 0) {
+    el("hint").hidden = false;
+    el("hint").textContent =
+      engineerAction === "sandbags"
+        ? "Мешки: видимая точка до 6 м · 20 резервов · Стоп для отмены"
+        : "Коснитесь своей повреждённой машины · до 6 м · база или связанный сектор";
+  } else if (!paused && turning >= 0) {
     el("hint").hidden = false;
     el("hint").textContent = g.squads[turning].vehicle
       ? "Укажите направление лобовой брони"

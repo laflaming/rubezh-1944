@@ -1,6 +1,7 @@
 import { recoveryCourseStep } from "./recoveryCourse";
 import { recruitMortar } from "./mortar";
 import { recruitAtGun, atGunRules } from "./atGun";
+import { recruitEngineer } from "./engineer";
 import { specialAllowed } from "./armies";
 import { worlds, worldOf, worldBases, type WorldId } from "./worlds";
 import { supplyCourseStep } from "./supplyCourse";
@@ -26,6 +27,7 @@ export const costs = {
   mg: { men: 105, ammo: 0, fuel: 0, time: 11 },
   mortar: { men: 140, ammo: 0, fuel: 0, time: 14 },
   atGun: { men: 160, ammo: 0, fuel: 0, time: 16 },
+  engineer: { men: 110, ammo: 0, fuel: 0, time: 12 },
   infantry: { men: 115, ammo: 0, fuel: 0, time: 10 },
   carrier: { men: 95, ammo: 0, fuel: 24, time: 9 },
   scout: { men: 85, ammo: 0, fuel: 20, time: 8 },
@@ -38,7 +40,7 @@ export const costs = {
   rally: { men: 0, ammo: 30, fuel: 0, time: 0 },
 };
 export type Action = keyof typeof costs;
-type Unit = Chassis | "infantry" | "mg" | "mortar" | "atGun";
+type Unit = Chassis | "infantry" | "mg" | "mortar" | "atGun" | "engineer";
 export type Sector = Point & {
   owner: number;
   progress: number;
@@ -166,13 +168,15 @@ export function population(g: Battle, t: number) {
           n +
           (s.vehicle
             ? charge[s.vehicle.kind ?? "armor"]
-            : s.atGun
-              ? charge.atGun
-              : s.mortar
-                ? charge.mortar
-                : s.mg
-                  ? charge.mg
-                  : charge.infantry),
+            : s.engineer
+              ? charge.engineer
+              : s.atGun
+                ? charge.atGun
+                : s.mortar
+                  ? charge.mortar
+                  : s.mg
+                    ? charge.mg
+                    : charge.infantry),
         0,
       ) + (queue ? charge[queue.unit] : 0)
   );
@@ -189,6 +193,7 @@ export function check(g: Battle, t: number, a: Action, s?: Squad) {
     a === "mg" ||
     a === "mortar" ||
     a === "atGun" ||
+    a === "engineer" ||
     a === "infantry" ||
     a === "scout" ||
     a === "light"
@@ -201,6 +206,7 @@ export function check(g: Battle, t: number, a: Action, s?: Squad) {
       a !== "mg" &&
       a !== "mortar" &&
       a !== "atGun" &&
+      a !== "engineer" &&
       a !== "infantry" &&
       g.side(t).filter((u) => u.vehicle).length >= 2
     )
@@ -280,6 +286,7 @@ export function request(
     a === "mg" ||
     a === "mortar" ||
     a === "atGun" ||
+    a === "engineer" ||
     a === "infantry" ||
     a === "armor" ||
     a === "light" ||
@@ -332,13 +339,15 @@ function produce(g: Battle, t: number) {
   for (const x of [0, -5, 4, -10, 12, -14, 16]) {
     const p = pt(x * sign, basesOf(g.supply)[t].z);
     const s =
-      q.unit === "atGun"
-        ? recruitAtGun(t, p.x, p.z, id, g.armies[t])
-        : q.unit === "mortar"
-          ? recruitMortar(t, p.x, p.z, id, g.armies[t])
-          : q.unit !== "infantry" && q.unit !== "mg"
-            ? tank(t, id, p.x, p.z, q.unit, g.armies[t])
-            : recruit(t, p.x, p.z, id, q.unit === "mg", g.armies[t]);
+      q.unit === "engineer"
+        ? recruitEngineer(t, p.x, p.z, id, g.armies[t])
+        : q.unit === "atGun"
+          ? recruitAtGun(t, p.x, p.z, id, g.armies[t])
+          : q.unit === "mortar"
+            ? recruitMortar(t, p.x, p.z, id, g.armies[t])
+            : q.unit !== "infantry" && q.unit !== "mg"
+              ? tank(t, id, p.x, p.z, q.unit, g.armies[t])
+              : recruit(t, p.x, p.z, id, q.unit === "mg", g.armies[t]);
     if (
       !s.men.every((m) =>
         free(

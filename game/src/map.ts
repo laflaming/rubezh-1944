@@ -24,7 +24,13 @@ export function water(
     )
   );
 }
-export type Block = Point & { w: number; d: number; kind: string; hp: number };
+export type Block = Point & {
+  w: number;
+  d: number;
+  kind: string;
+  hp: number;
+  fieldwork?: number;
+};
 export function floorHeight(b: Block) {
   let top = height(b.x, b.z);
   for (const x of [-1, 0, 1])

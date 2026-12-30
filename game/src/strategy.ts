@@ -1,6 +1,7 @@
 import { recoverCoveredArmor } from "./coverRecovery";
 import { mortarAI, mortarRules } from "./mortar";
 import { atGunAI, atGunRules } from "./atGun";
+import { engineerAI } from "./engineer";
 import { guardResource } from "./resourceGuard";
 import { decisionContacts } from "./decisionContacts";
 import { worldOf, type World } from "./worlds";
@@ -168,6 +169,20 @@ export function strategy(g: Battle, t: number) {
       request(g, t, "atGun");
   }
   if (!bank.queue) {
+    if (
+      g.level > 0 &&
+      g.time > 30 &&
+      inf.length >= 2 &&
+      !g.squads.some(
+        (u) => u.team === t && u.engineer && u.men.some((m) => m.hp > 0),
+      ) &&
+      (tanks.some((u) => u.men[0].hp < 90 && supplied(map, t, u.men[0])) ||
+        g.time > 65) &&
+      bank.men >= costs.engineer.men + 20
+    )
+      request(g, t, "engineer");
+  }
+  if (!bank.queue) {
     const armor = g.level > 0 && !tanks.length && inf.length >= 2;
     const saving =
       armor && bank.fuel > 48 && connected(map, t, 4) && inf.length >= 3;
@@ -312,6 +327,7 @@ export function strategy(g: Battle, t: number) {
     )
       continue;
     if (s.vehicle) s.vehicle.facing = undefined;
+    if (s.engineer && engineerAI(g, s, contacts)) continue;
     const c = center(s);
     const closest = contacts
       .slice()

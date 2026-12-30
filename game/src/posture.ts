@@ -22,6 +22,7 @@ export function posture(m: Man, s: Squad, blocks: Block[], dt: number) {
     s.boarding == null;
   let goal = 0;
   if (s.inside) goal = 1;
+  else if (s.engineer?.job && !moving) goal = 1;
   else if (
     ((s.mortar && s.mortar.setup > 0) || (s.atGun && s.atGun.setup > 0)) &&
     !moving

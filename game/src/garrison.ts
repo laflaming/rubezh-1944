@@ -53,6 +53,7 @@ export function occupy(g: Battle, s: Squad, h: Block) {
   if (routes.some((r, i) => dist(r.at(-1) ?? alive(s)[i], dest) > 1.3))
     return "Нет пути";
   resetBounds(s);
+  if (s.engineer?.job) s.engineer.job.cancelled = true;
   if (s.mg) pack(s);
   s.boarding = undefined;
   s.house = idx;

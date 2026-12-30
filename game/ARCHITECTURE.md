@@ -16,6 +16,7 @@ TypeScript в строгом режиме, Three.js `^0.180.0`, Vite `^7.3.8`; �
 | ИИ и восстановление | strategy, armorCover, coverRecovery, resourceGuard | `tests/service.test.ts`, `tests/coverRecovery*`, `tests/repairSupply.test.ts` |
 | Миномётные расчёты | mortar, combat, armor/resolve, supply, main/sight, models | `tests/mortar.test.ts`, `tests/mortar.mjs`, `tests/mortarScene.ts` |
 | ПТ-пушки и перекатка | atGun, units/march, armor/resolve, strategy, supply, sector/support | `tests/atGun.test.ts`, `tests/atGun.mjs`, `tests/atGunScene.ts` |
+| Инженеры, полевые работы и помощь ремонту | engineer, combat, supply, main, terrain/scenery, models | `tests/engineer.test.ts`, `tests/engineer.mjs`, `tests/engineerScene.ts` |
 | Армии, вооружение, режимы, карты | armies, weapons, modes, worlds, maps | `tests/armyData*`, `tests/worldModes*`, `tests/strategicMaps*` |
 | Экономика, захват, транспорт | supply, transport, command | `tests/supply*`, `tests/transport*`, `tests/repairFrontline.mjs` |
 | Геометрия, туман, эффекты | view, models, terrain, terrainTiles, scenery, fog, fx | `tests/worldRender.mjs`, `tests/worlds*`, `tests/fog*` |
@@ -33,6 +34,7 @@ TypeScript в строгом режиме, Three.js `^0.180.0`, Vite `^7.3.8`; �
 - save сохраняет Battle без функции random и отдельный ViewState; restore восстанавливает seed и привязку карты. IndexedDB `pereprava`, схемы снимка 1 и 2. Слоты — manual и auto.
 - Необязательное Squad.mortar хранит установку, перезарядку и точку обстрела; отсутствие поля означает прежний тип пехоты. Это не vehicle и не mg. В resolve вид снаряда mortar использует навесной осколочный урон; прямое бронепробитие техники к нему не применяется. Баланс и дальности — mortarRules/costs/ordnance, без новой зависимости.
 - Squad.atGun — отдельное необязательное состояние установки/перезарядки. axis задаёт фиксированный сектор; автоматический огонь выбирает текущую видимую технику внутри сектора. atGunSpecs владеет профилями трёх армий, ordnance — осколочным эффектом, costs — производством. Перекатка идёт пехотным планировщиком с радиусом лафета для ведущего бойца и проверкой коридора, без продавливания препятствий. Старые снимки без поля сохраняют прежнее поведение.
+- Squad.engineer хранит необязательную задачу строительства или помощи ремонту. engineering выполняется после огня и до logistics: гибель/попадание завершают работу до определения исхода боя. Готовые мешки добавляются в конец blocks как wall с fieldwork=team; индексы прежних объектов не меняются. Незавершённая площадка — визуализация задачи, не коллизия. Цена стройки хранится в задаче и возвращается при отмене; помощь использует обычный paid repair и не заменяет снабжение. Старые снимки без полей не требуют миграции схемы.
 - Графический пресет выбирает пользователь. Класс Adaptive сохранился в quality.ts, но наличие класса не означает его использование в main.
 - `npm run build` выполняет `tsc`, Vite и генерацию автономного кэша. `dist/` и `reports/` исключены из Git исходников.
 

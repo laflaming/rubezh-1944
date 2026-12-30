@@ -1,6 +1,7 @@
 import { worldOf } from "./worlds";
 import { mortarAI } from "./mortar";
 import { atGunAI } from "./atGun";
+import { engineerAI } from "./engineer";
 import { engageArmor } from "./engagement";
 import { armyOf } from "./armies";
 import type { Battle } from "./combat";
@@ -15,6 +16,7 @@ export function hunt(g: Battle, team: number) {
   const own = g.side(team);
   const escort = own.find((unit) => unit.vehicle);
   for (const [i, s] of own.entries()) {
+    if (s.engineer && engineerAI(g, s, contacts)) continue;
     if (s.atGun) {
       atGunAI(g, s, contacts);
       continue;
