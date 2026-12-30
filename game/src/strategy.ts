@@ -22,7 +22,7 @@ import {
 import { vehiclePath } from "./mobility";
 import { react, guardFord } from "./tactics";
 import type { Battle } from "./combat";
-import { clear, dist, pt } from "./map";
+import { clear, dist, pt, type Point } from "./map";
 import { alive, center, order, type Squad } from "./units";
 import {
   costs,
@@ -61,7 +61,7 @@ function deliveryPoint(node: { x: number; z: number }, sign: number) {
   return pt(node.x, node.z + sign * 1.1);
 }
 
-function delivery(g: Battle, car: Squad) {
+function delivery(g: Battle, car: Squad, reserved: Point[]) {
   const map = g.supply!,
     team = car.team,
     sign = team ? -1 : 1;
@@ -77,6 +77,7 @@ function delivery(g: Battle, car: Squad) {
     .sort((a, b) => dist(c, a) - dist(c, b));
   for (const node of candidates) {
     const point = deliveryPoint(node, sign);
+    if (reserved.some((goal) => dist(goal, point) < 0.01)) continue;
     const route = vehiclePath(
       c,
       point,
@@ -172,9 +173,25 @@ export function strategy(g: Battle, t: number) {
     );
   const assigned = new Map<number, number>();
   const { links } = worldOf(g.blocks);
-  for (const car of tanks.filter((u) => u.vehicle?.kind === "carrier")) {
+  const carriers = tanks.filter((u) => u.vehicle?.kind === "carrier");
+  for (const car of carriers) {
     if (escaping.has(car.id)) continue;
     const c = center(car);
+    const reserved = links
+      ? carriers
+          .filter(
+            (other) =>
+              other !== car &&
+              !escaping.has(other.id) &&
+              g.time < other.holdUntil &&
+              (other.vehicle!.passenger != null ||
+                inf.some(
+                  (unit) =>
+                    unit.boarding === other.id && g.time < unit.deadline,
+                )),
+          )
+          .map((other) => other.goal)
+      : [];
     if (car.vehicle!.passenger != null) {
       const danger = contacts.some((u) => dist(c, center(u)) < 13);
       if (links && !danger && g.time < car.holdUntil) {
@@ -185,7 +202,7 @@ export function strategy(g: Battle, t: number) {
             dist(car.goal, deliveryPoint(node, sign)) < 0.01,
         );
         if (index >= 0 && !deliverySector(map, links, t, index)) {
-          const replacement = delivery(g, car);
+          const replacement = delivery(g, car, reserved);
           if (replacement) {
             order(car, replacement, g.blocks);
             continue;
@@ -208,7 +225,7 @@ export function strategy(g: Battle, t: number) {
         (!g.level || alive(u).length > (u.mg ? 1 : 2)),
     );
     if (rider && !inf.some((u) => u.boarding === car.id)) {
-      const destination = delivery(g, car);
+      const destination = delivery(g, car, reserved);
       if (destination && !pickup(g, car, rider)) {
         car.goal = destination;
         const speed = spec(armyOf(car), "carrier").speed;

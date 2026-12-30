@@ -247,3 +247,63 @@ test("a loaded resource delivery redirects after capture and unloads after the s
     }
   }
 });
+
+test("simultaneous transport orders reserve separate sectors and restore pending assignments", () => {
+  for (const map of ["farmland", "railway"] as const) {
+    for (const team of [0, 1]) {
+      const blocks = createMap(map);
+      const g = new Battle(blocks, team, 1, Math.random, true, true);
+      g.seed = 19440606;
+      g.next = Infinity;
+      const base = g.supply!.nodes[team];
+      const sign = team ? -1 : 1;
+      const cars = [-1, 1].map((side, i) =>
+        tank(team, 6 + i, -3 + side * 2.2, base.z + sign * 11, "carrier"),
+      );
+      g.squads.push(...cars);
+      for (let i = 0; i < 2; i++) {
+        const unit = g.squads[team * 2 + i];
+        for (const man of unit.men)
+          Object.assign(man, pt(cars[i].men[0].x + 2, cars[i].men[0].z));
+      }
+      strategy(g, team);
+      const riders = cars.map((car) =>
+        g.squads.find((unit) => unit.boarding === car.id),
+      );
+      assert(riders.every(Boolean));
+      assert(dist(cars[0].goal, cars[1].goal) > 10);
+      const fog = map === "farmland" ? 320 : 384;
+      const view = {
+        x: 0,
+        z: 0,
+        yaw: 0,
+        zoom: 46,
+        selected: [],
+        fog: new Uint8Array(fog ** 2),
+      };
+      const loaded = restore(snapshot(g, view));
+      const firstGoal = cars[0].goal;
+      for (const game of [g, loaded]) {
+        const [first, second] = cars.map((car) => game.squads[car.id]);
+        const secondRider = game.squads[riders[1]!.id];
+        secondRider.boarding = undefined;
+        for (const man of secondRider.men) man.route = [];
+        const firstSector = game.supply!.nodes.find(
+          (n) => dist(n, first.goal) < 1.2,
+        )!;
+        const secondSector = game.supply!.nodes.find(
+          (n) => dist(n, second.goal) < 1.2,
+        )!;
+        secondSector.contested = true;
+        strategy(game, team);
+        assert.equal(secondRider.boarding, undefined);
+        assert.deepEqual(first.goal, firstGoal);
+        firstSector.contested = true;
+        secondSector.contested = false;
+        strategy(game, team);
+        assert.equal(secondRider.boarding, second.id);
+      }
+      assert.deepEqual(snapshot(g, view).state, snapshot(loaded, view).state);
+    }
+  }
+});
