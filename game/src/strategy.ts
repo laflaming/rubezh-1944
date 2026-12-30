@@ -192,7 +192,8 @@ export function strategy(g: Battle, t: number) {
           )
           .map((other) => other.goal)
       : [];
-    if (car.vehicle!.passenger != null) {
+    const passenger = car.vehicle!.passenger;
+    if (passenger != null) {
       const danger = contacts.some((u) => dist(c, center(u)) < 13);
       if (links && !danger && g.time < car.holdUntil) {
         const index = map.nodes.findIndex(
@@ -212,7 +213,12 @@ export function strategy(g: Battle, t: number) {
       }
       if (danger || dist(c, car.goal) < 4 || g.time >= car.holdUntil) {
         car.men[0].route = [];
-        drop(g, car);
+        if (!drop(g, car) && danger) {
+          const infantry = g.squads[passenger];
+          const position = center(infantry);
+          if (zones.every((zone) => dist(position, zone) > dangerRadius + 8))
+            react(g, infantry, contacts, position, true);
+        }
       } else if (!car.men[0].route.length) order(car, car.goal, g.blocks);
       continue;
     }

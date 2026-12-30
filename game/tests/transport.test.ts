@@ -307,3 +307,31 @@ test("simultaneous transport orders reserve separate sectors and restore pending
     }
   }
 });
+
+test("AI infantry takes nearby cover immediately after unloading at a visible contact", () => {
+  for (const team of [0, 1]) {
+    const sign = team ? -1 : 1;
+    const wall = { ...pt(0, sign * 11), w: 8, d: 0.6, kind: "wall", hp: 100 };
+    const g = new Battle([wall], 1 - team, 1, Math.random, true, true);
+    g.next = Infinity;
+    g.time = 20;
+    const infantry = g.squads[team * 2];
+    const enemy = g.squads[(1 - team) * 2];
+    const car = tank(team, 4 + team, 0, sign * 13, "carrier");
+    g.squads[car.id] = car;
+    g.squads[5 - team].men[0].hp = 0;
+    for (const man of infantry.men) Object.assign(man, pt(0, sign * 14));
+    for (const man of enemy.men) Object.assign(man, pt(0, sign * 7));
+    assert.equal(pickup(g, car, infantry), "");
+    transport(g);
+    assert.equal(infantry.carrier, car.id);
+    car.holdUntil = g.time + 25;
+    car.goal = pt(0, sign * 2);
+    strategy(g, team);
+    assert.equal(infantry.carrier, undefined);
+    assert.deepEqual(infantry.goal, pt(wall.x, wall.z));
+    assert.equal(infantry.target, enemy.id);
+    assert(infantry.holdUntil > g.time);
+    assert(infantry.men.some((man) => man.route.length));
+  }
+});

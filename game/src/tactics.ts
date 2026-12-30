@@ -52,6 +52,7 @@ export function react(
   s: Squad,
   contacts: Squad[],
   objective: Point,
+  disembarked = false,
 ) {
   if (!g.level || !contacts.length || s.vehicle) return false;
   const c = center(s);
@@ -73,11 +74,12 @@ export function react(
   }
   if (!target) return false;
   const enemy = center(target);
-  if (g.time < s.holdUntil) {
+  if (!disembarked && g.time < s.holdUntil) {
     s.target = target.id;
     return true;
   }
-  if (g.time < s.nextHold || dist(c, objective) < 3.4) return false;
+  if (!disembarked && (g.time < s.nextHold || dist(c, objective) < 3.4))
+    return false;
   const wall = target.vehicle ? undefined : position(g, s, enemy, objective);
   if (wall) {
     order(s, wall, g.blocks);
