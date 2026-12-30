@@ -60,6 +60,13 @@ import {
 import { setupCommand, command } from "./command";
 import { request, check, costs } from "./supply";
 import { bombard } from "./destruction";
+import {
+  aimMortar,
+  packMortar,
+  mortarRules,
+  mortarNames,
+  mortarLabel,
+} from "./mortar";
 import { spec, automaticWeapon } from "./weapons";
 import { attach, mini } from "./minimap";
 import "./style.css";
@@ -120,11 +127,13 @@ setupCommand(targetBattery);
 const label = (s: Squad) =>
   s.vehicle
     ? spec(armyOf(s), s.vehicle.kind).name
-    : s.mg
-      ? "ПЛ" + (s.id - 4)
-      : s.id < 4
-        ? ["А", "Б"][s.id % 2]
-        : "П" + (s.id - 4);
+    : s.mortar
+      ? "Миномёт " + mortarNames[armyOf(s)]
+      : s.mg
+        ? "ПЛ" + (s.id - 4)
+        : s.id < 4
+          ? ["А", "Б"][s.id % 2]
+          : "П" + (s.id - 4);
 function refreshMatchMap() {
   const previous = propsRevision;
   configureWorld(worldOf(blocks));
@@ -569,33 +578,35 @@ function update() {
             : "К дому"
           : s.boarding != null
             ? "Посадка"
-            : s.stress > 0.5
-              ? "Подавлен"
-              : s.mg
-                ? alive(s).length < 2
-                  ? "Один"
-                  : s.retrieval && s.setup < liftTime
-                    ? "Подбор"
-                    : s.beltTime > 0
-                      ? "Лента " + Math.ceil(s.beltTime)
-                      : gunReady(s)
-                        ? "Готов"
-                        : s.setup > 0
-                          ? "Установка"
-                          : "Перенос"
-                : s.bounding
-                  ? "Рывок"
-                  : s.morale < 0.38
-                    ? "Дух низок"
-                    : safe
-                      ? heavy
-                        ? "Тяж. " +
-                          heavy +
-                          (safe > heavy ? " + " + (safe - heavy) : "")
-                        : "Лёгк. " + safe
-                      : alive(s).some((m) => m.fatigue > 0.6)
-                        ? "Усталость"
-                        : "Стрелки") +
+            : s.mortar
+              ? mortarLabel(g, s)
+              : s.stress > 0.5
+                ? "Подавлен"
+                : s.mg
+                  ? alive(s).length < 2
+                    ? "Один"
+                    : s.retrieval && s.setup < liftTime
+                      ? "Подбор"
+                      : s.beltTime > 0
+                        ? "Лента " + Math.ceil(s.beltTime)
+                        : gunReady(s)
+                          ? "Готов"
+                          : s.setup > 0
+                            ? "Установка"
+                            : "Перенос"
+                  : s.bounding
+                    ? "Рывок"
+                    : s.morale < 0.38
+                      ? "Дух низок"
+                      : safe
+                        ? heavy
+                          ? "Тяж. " +
+                            heavy +
+                            (safe > heavy ? " + " + (safe - heavy) : "")
+                          : "Лёгк. " + safe
+                        : alive(s).some((m) => m.fatigue > 0.6)
+                          ? "Усталость"
+                          : "Стрелки") +
         '<i style="background:linear-gradient(90deg,#91caa2 ' +
         alive(s).reduce((a, m) => a + m.hp, 0) / s.men.length +
         '%,#454b47 0)"></i>' +
@@ -657,6 +668,7 @@ function update() {
   const house = el("house");
   house.hidden =
     !t ||
+    !!t.mortar ||
     !!t.vehicle ||
     t.boarding != null ||
     (!t.inside && t.house == null && !nearestHouse(g, t));
@@ -666,7 +678,8 @@ function update() {
       : t.house != null
         ? "Отмена"
         : "Занять дом";
-  stance.hidden = t?.house != null || !t || !!t.vehicle || t.boarding != null;
+  stance.hidden =
+    t?.house != null || !t || !!t.vehicle || !!t.mortar || t.boarding != null;
   if (!stance.hidden && t) {
     stance.textContent = [
       "Поза · авто",
@@ -691,27 +704,36 @@ function update() {
   const boarding =
     t?.vehicle?.kind === "carrier" ||
     (t &&
+      !t.mortar &&
       !t.vehicle &&
       own.some(
         (u) => u.vehicle?.kind === "carrier" && u.vehicle.passenger == null,
       ));
   el("bomb").hidden =
     t?.house != null ||
-    (!t?.vehicle && !boarding) ||
+    (!t?.vehicle && !t?.mortar && !boarding) ||
     (!!t?.vehicle &&
       t.vehicle.kind !== "carrier" &&
       automaticWeapon(armyOf(t), t.vehicle.kind));
-  const labelAction = boarding
-    ? t?.vehicle?.passenger != null
-      ? "Высадить"
-      : t?.boarding != null
-        ? "Отмена"
-        : "Посадка"
-    : "По цели";
+  const labelAction = t?.mortar
+    ? "Навесной огонь"
+    : boarding
+      ? t?.vehicle?.passenger != null
+        ? "Высадить"
+        : t?.boarding != null
+          ? "Отмена"
+          : "Посадка"
+      : "По цели";
   if (el("bomb").textContent !== labelAction)
     el("bomb").textContent = labelAction;
   el("bomb").classList.toggle("ride", !!boarding && !t?.vehicle);
-  el("bomb").classList.toggle("active", aiming || !!t?.vehicle?.aim);
+  el("bomb").classList.toggle(
+    "active",
+    aiming || !!t?.vehicle?.aim || !!t?.mortar?.aim,
+  );
+  el("bomb").title = t?.mortar
+    ? `${mortarRules.minimum}–${mortarRules.range} м · ${mortarRules.ammo} боеп. за мину · только видимая область`
+    : "";
   el("repair").hidden = el("reverse").hidden = !t?.vehicle;
   const repair = el("repair"),
     repairing = !!t?.vehicle?.repair;
@@ -946,6 +968,11 @@ el("bomb").onclick = () => {
   targeting = false;
   const unit = g.squads[selected[0]];
   if (!unit || paused) return;
+  if (unit.mortar) {
+    aiming = !aiming;
+    reverse = false;
+    return;
+  }
   if (unit.vehicle?.kind === "scout" && automaticWeapon(armyOf(unit), "scout"))
     return;
   if (!unit.vehicle || unit.vehicle.kind === "carrier") {
@@ -1090,9 +1117,21 @@ function tapTerrain(x: number, y: number) {
     until = g.time + 2;
     return;
   }
-  if (aiming && selected.length === 1 && g.squads[selected[0]].vehicle) {
+  if (
+    aiming &&
+    selected.length === 1 &&
+    (g.squads[selected[0]].vehicle || g.squads[selected[0]].mortar)
+  ) {
     const tank = g.squads[selected[0]];
     aiming = false;
+    if (tank.mortar) {
+      notice =
+        aimMortar(g, tank, ground(x, y)) ||
+        "Миномёт: огонь по области · Стоп для прекращения";
+      mark = tank.mortar.aim;
+      until = g.time + 3;
+      return;
+    }
     if (bombard(tank, ground(x, y), blocks)) {
       mark = tank.vehicle!.aim;
       courseCommand(g, tank.id, "fire", ground(x, y));
@@ -1157,6 +1196,11 @@ function tapTerrain(x: number, y: number) {
   for (let [i, id] of selected.entries()) {
     let squad = g.squads[id];
     if (s) {
+      if (squad.mortar) {
+        notice = aimMortar(g, squad, center(s)) || "Миномёт: огонь по области";
+        until = g.time + 2;
+        continue;
+      }
       squad.marchContact = undefined;
       if (squad.vehicle) {
         cancelYield(squad);
@@ -1237,7 +1281,7 @@ controls(
     if (
       paused ||
       selected.length !== 1 ||
-      !g.squads[selected[0]]?.vehicle ||
+      (!g.squads[selected[0]]?.vehicle && !g.squads[selected[0]]?.mortar) ||
       (!aiming && turning !== selected[0])
     )
       return false;
@@ -1390,6 +1434,7 @@ el("stop").onclick = () => {
       mark = undefined;
       if (!g.squads[i].inside) leave(g.squads[i], blocks);
       if (g.squads[i].retrieval) pack(g.squads[i]);
+      packMortar(g.squads[i]);
       g.squads[i].marchContact = undefined;
       resetBounds(g.squads[i]);
       g.squads[i].boarding = undefined;
@@ -1846,6 +1891,7 @@ function frame(now: number) {
     !selected.some(
       (id) =>
         g.squads[id].vehicle?.aim ||
+        g.squads[id].mortar?.aim ||
         g.squads[id].vehicle?.traffic ||
         g.squads[id].marchContact ||
         alive(g.squads[id]).some((m) => m.route.length),
@@ -1872,6 +1918,7 @@ function frame(now: number) {
     aimPoint,
     blocks,
     screen,
+    g,
   );
   const formationHint = showPlacement();
   el("hint").classList.toggle(
@@ -1894,12 +1941,14 @@ function frame(now: number) {
     el("hint").textContent = targeting
       ? "Укажите видимую точку · Стоп для отмены"
       : aiming
-        ? "Ведите прицел · 3–" +
-          spec(
-            g.squads[selected[0]]?.army ?? g.armies[g.player],
-            g.squads[selected[0]]?.vehicle?.kind,
-          ).range +
-          " м"
+        ? g.squads[selected[0]]?.mortar
+          ? `Видимая область · ${mortarRules.minimum}–${mortarRules.range} м · ${mortarRules.ammo} боеп. за мину`
+          : "Ведите прицел · 3–" +
+            spec(
+              g.squads[selected[0]]?.army ?? g.armies[g.player],
+              g.squads[selected[0]]?.vehicle?.kind,
+            ).range +
+            " м"
         : notice;
   }
   if (guide) el("hint").textContent = guide;

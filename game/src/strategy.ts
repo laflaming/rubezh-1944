@@ -1,4 +1,5 @@
 import { recoverCoveredArmor } from "./coverRecovery";
+import { mortarAI, mortarRules } from "./mortar";
 import { guardResource } from "./resourceGuard";
 import { decisionContacts } from "./decisionContacts";
 import { worldOf, type World } from "./worlds";
@@ -96,8 +97,13 @@ export function strategy(g: Battle, t: number) {
   const contacts = decisionContacts(g, t);
   opening(g, t);
   const tanks = own.filter((s) => s.vehicle);
-  const inf = own.filter((s) => !s.vehicle);
-  if (g.level > 0 && bank.ammo >= 45 && (bank.nextBarrage ?? 0) <= g.time) {
+  const inf = own.filter((s) => !s.vehicle && !s.mortar);
+  const fireReserve = own.some((s) => s.mortar) ? mortarRules.ammo * 3 : 0;
+  if (
+    g.level > 0 &&
+    bank.ammo >= costs.barrage.ammo + fireReserve &&
+    (bank.nextBarrage ?? 0) <= g.time
+  ) {
     const enemies = contacts.flatMap(alive),
       friends = own.flatMap(alive);
     const target = enemies
@@ -161,7 +167,14 @@ export function strategy(g: Battle, t: number) {
           (u) => u.team === t && u.mg && u.men.some((m) => m.hp > 0),
         ) &&
         contacts.some((u) => !u.vehicle);
-      request(g, t, support ? "mg" : "infantry");
+      const indirect =
+        g.level > 0 &&
+        g.time > 35 &&
+        bank.ammo >= 30 &&
+        inf.some((u) => u.mg) &&
+        contacts.some((u) => !u.vehicle) &&
+        !own.some((u) => u.mortar);
+      request(g, t, support ? "mg" : indirect ? "mortar" : "infantry");
     }
   }
   if (g.level && own.some((s) => s.stress > 0.6 || s.morale < 0.35))
@@ -172,6 +185,12 @@ export function strategy(g: Battle, t: number) {
       own.filter((s) => escapeBarrage(g, s, zones)).map((s) => s.id),
     );
   const assigned = new Map<number, number>();
+  for (const s of own.filter((u) => u.mortar)) {
+    if (escaping.has(s.id)) continue;
+    if (alive(s).length < s.men.length && supplied(map, t, center(s)))
+      request(g, t, "replace", s);
+    mortarAI(g, s, contacts);
+  }
   const { links } = worldOf(g.blocks);
   const carriers = tanks.filter((u) => u.vehicle?.kind === "carrier");
   for (const car of carriers) {

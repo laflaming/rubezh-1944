@@ -162,6 +162,40 @@ export function models(squads: Squad[], selected: number[]) {
     }
   shadows.finish();
   for (const s of squads) {
+    if (!s.mortar || s.carrier != null) continue;
+    const m = alive(s)[0];
+    if (!m || !inFrame(m.x, m.z, 3)) continue;
+    const deployed = s.mortar.setup > 0;
+    const angle = s.mortar.aim
+      ? Math.atan2(s.mortar.aim.x - m.x, s.mortar.aim.z - m.z)
+      : m.angle;
+    root.position.set(m.x, height(m.x, m.z) + 0.06, m.z);
+    root.rotation.set(0, angle, 0);
+    root.updateMatrix();
+    const paint =
+      armyOf(s) === 1 ? 0x4a514b : armyOf(s) === 2 ? 0x56613b : 0x626046;
+    if (deployed) {
+      part(2, paint, 0, 0.04, 0.65, 0.7, 0.09, 0.7);
+      part(
+        2,
+        0x2d3431,
+        0,
+        0.56 - m.kick * 0.05,
+        0.85,
+        0.15,
+        1.15,
+        0.15,
+        Math.PI / 5,
+      );
+      for (const k of [-1, 1])
+        limb(paint, 0.035, k * 0.42, 0.02, 1.04, 0, 0.65, 0.92);
+      part(0, paint, 0.64, 0.14, 0.5, 0.37, 0.28, 0.58);
+    } else {
+      part(2, paint, 0, 1.15, -0.3, 0.16, 1.12, 0.16, -0.2);
+      part(0, paint, 0, 0.95, -0.44, 0.62, 0.09, 0.62, Math.PI / 2);
+    }
+  }
+  for (const s of squads) {
     const r = s.retrieval;
     if (!r || s.gunner < 0 || s.setup >= graspTime || !inFrame(r.x, r.z, 1.65))
       continue;
@@ -312,6 +346,7 @@ export function models(squads: Squad[], selected: number[]) {
       if (!compact)
         part(2, pants, -0.025, headY + 0.083, headZ, 0.42, 0.05, 0.445);
       if (collecting && s.retrieval?.lifting) continue;
+      if (s.mortar && m === alive(s)[0]) continue;
       part(
         0,
         operator ? 0x383932 : 0x50351f,

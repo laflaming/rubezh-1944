@@ -22,6 +22,7 @@ export function posture(m: Man, s: Squad, blocks: Block[], dt: number) {
     s.boarding == null;
   let goal = 0;
   if (s.inside) goal = 1;
+  else if (s.mortar && s.mortar.setup > 0 && !moving) goal = 1;
   else if (moving) goal = s.stress > 0.27 || s.stance !== 0 ? 0.55 : 0;
   else if (bracing || s.stance || s.stress > 0.16 || m.alert > 0) {
     const obstacle = nearby(m, blocks, 1.25).some(

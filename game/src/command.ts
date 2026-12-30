@@ -1,4 +1,5 @@
 import { markup } from "./markup";
+import { mortarNames, mortarRules } from "./mortar";
 import { specialAllowed } from "./armies";
 import { spec } from "./weapons";
 
@@ -31,6 +32,7 @@ function names(): Record<Action, string> {
     light: "Лёгкий танк",
     barrage: "Артобстрел",
     mg: "Пулемёт · 3",
+    mortar: "Миномёт · " + mortarNames[army],
     infantry: "Стрелки",
     armor: "Средний танк",
     drill: "Меткость +12%",
@@ -42,6 +44,7 @@ function names(): Record<Action, string> {
 const actions: Action[] = [
   "infantry",
   "mg",
+  "mortar",
   "scout",
   "light",
   "carrier",
@@ -141,9 +144,11 @@ export function setupCommand(targetBattery: () => void) {
       const err = request(game, game.player, a, s);
       el("why").textContent =
         err ||
-        (a === "mg"
-          ? "Заказ принят. Остановите двух или трёх бойцов на 1,6 с для огня очередями."
-          : names()[a] + (c.time ? " — заказ принят" : " — выполнено"));
+        (a === "mortar"
+          ? `Заказ принят. Три бойца, установка ${mortarRules.setup} с. «Навесной огонь» — по видимой области, ${mortarRules.ammo} боеп. за мину.`
+          : a === "mg"
+            ? "Заказ принят. Остановите двух или трёх бойцов на 1,6 с для огня очередями."
+            : names()[a] + (c.time ? " — заказ принят" : " — выполнено"));
     };
     el("orders").append(b);
   }

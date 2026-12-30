@@ -14,6 +14,7 @@ TypeScript в строгом режиме, Three.js `^0.180.0`, Vite `^7.3.8`; �
 | Пехота, укрытия, пулемёты | units, posture, cohesion, support, coverPlan, garrison | `tests/posture*`, `tests/garrison*`, `tests/coverPlan*` |
 | Машины, маршрут, разъезд, смешанная группа | armor, mobility, vehicleSteering, traffic, localTraffic, mixedMove | `tests/vehicleSteering*`, `tests/traffic*`, `tests/mixedMove*` |
 | ИИ и восстановление | strategy, armorCover, coverRecovery, resourceGuard | `tests/service.test.ts`, `tests/coverRecovery*`, `tests/repairSupply.test.ts` |
+| Миномётные расчёты | mortar, combat, armor/resolve, supply, main/sight, models | `tests/mortar.test.ts`, `tests/mortar.mjs`, `tests/mortarScene.ts` |
 | Армии, вооружение, режимы, карты | armies, weapons, modes, worlds, maps | `tests/armyData*`, `tests/worldModes*`, `tests/strategicMaps*` |
 | Экономика, захват, транспорт | supply, transport, command | `tests/supply*`, `tests/transport*`, `tests/repairFrontline.mjs` |
 | Геометрия, туман, эффекты | view, models, terrain, terrainTiles, scenery, fog, fx | `tests/worldRender.mjs`, `tests/worlds*`, `tests/fog*` |
@@ -29,6 +30,7 @@ TypeScript в строгом режиме, Three.js `^0.180.0`, Vite `^7.3.8`; �
 - Боевая видимость вычисляется отдельно от визуальной маски тумана. Battle.revision связывает разрушения с обновлением отображения.
 - `supply.check/request` задают стоимость и доступность заявок игрока и ИИ. Состояние ремонта относится к Vehicle.
 - save сохраняет Battle без функции random и отдельный ViewState; restore восстанавливает seed и привязку карты. IndexedDB `pereprava`, схемы снимка 1 и 2. Слоты — manual и auto.
+- Необязательное Squad.mortar хранит установку, перезарядку и точку обстрела; отсутствие поля означает прежний тип пехоты. Это не vehicle и не mg. В resolve вид снаряда mortar использует навесной осколочный урон; прямое бронепробитие техники к нему не применяется. Баланс и дальности — mortarRules/costs/ordnance, без новой зависимости.
 - Графический пресет выбирает пользователь. Класс Adaptive сохранился в quality.ts, но наличие класса не означает его использование в main.
 - `npm run build` выполняет `tsc`, Vite и генерацию автономного кэша. `dist/` и `reports/` исключены из Git исходников.
 

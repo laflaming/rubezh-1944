@@ -131,7 +131,10 @@ export function effects(
       z = f.from.z + (f.to.z - f.from.z) * t;
     cloud(
       x,
-      height(x, z) + 2 - t + 0.7 * Math.sin(Math.PI * t),
+      height(x, z) +
+        2 -
+        t +
+        (f.kind === "mortar" ? 9 : 0.7) * Math.sin(Math.PI * t),
       z,
       0.165,
       0xffdc84,

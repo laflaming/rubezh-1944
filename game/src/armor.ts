@@ -262,7 +262,7 @@ export function penetrate(
 }
 export type Shell = {
   army?: Army;
-  kind?: Chassis | "barrage";
+  kind?: Chassis | "barrage" | "mortar";
   from: Point;
   to: Point;
   team: number;
@@ -378,26 +378,34 @@ export function fire(g: Battle, s: Squad, dt: number) {
 }
 export function resolve(g: Battle, shell: Shell) {
   const { from, to, team } = shell,
-    indirect = shell.kind === "barrage",
+    indirect = shell.kind === "barrage" || shell.kind === "mortar",
     payload = ordnance[shell.kind ?? "armor"],
     cfg = spec(
       shell.army ?? g.armies[team],
-      shell.kind === "barrage" ? undefined : shell.kind,
+      indirect ? undefined : (shell.kind as Chassis | undefined),
     );
   let bounce = false;
   for (let s of g.squads)
     for (let m of alive(s)) {
       const d = dist(m, to);
       if (s.vehicle) {
-        if (indirect && d < battery.armorRadius) {
+        if (
+          indirect &&
+          d < (shell.kind === "mortar" ? 2 : battery.armorRadius)
+        ) {
           m.hp = Math.max(
             0,
             m.hp -
-              Math.round(battery.armorDamage * (1 - d / battery.armorRadius)),
+              Math.round(
+                shell.kind === "mortar"
+                  ? 6 * (1 - d / 2)
+                  : battery.armorDamage * (1 - d / battery.armorRadius),
+              ),
           );
           m.hit = 0.45;
           s.vehicle.repair = false;
-          if (d < battery.trackRadius) s.vehicle.tracks = true;
+          if (shell.kind !== "mortar" && d < battery.trackRadius)
+            s.vehicle.tracks = true;
           if (!m.hp) {
             m.route = [];
             s.vehicle.speed = 0;

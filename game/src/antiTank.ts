@@ -23,6 +23,7 @@ export function canUseAntiTank(battle: Battle, squad: Squad) {
     (battle.mechanized || battle.squads.some((s) => !!s.vehicle)) &&
     !squad.vehicle &&
     !squad.mg &&
+    !squad.mortar &&
     squad.house == null &&
     squad.carrier == null &&
     squad.boarding == null &&

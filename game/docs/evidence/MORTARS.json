@@ -1,0 +1,135 @@
+{
+  "task": "T5",
+  "version": "0.20.81",
+  "sourceBase": "75e6f6e15a8c5c4ef2adbea274bef02deb2c6ee1",
+  "feature": "Portable mortar crews for USA, Germany and USSR",
+  "rules": {
+    "crew": 3,
+    "minimumCrew": 2,
+    "productionMen": 140,
+    "productionSeconds": 14,
+    "population": 4,
+    "minimumRange": 10,
+    "maximumRange": 44,
+    "setupSeconds": 2.5,
+    "reloadSeconds": 5.5,
+    "ammoPerRound": 3,
+    "spread": 2.2,
+    "splash": 3,
+    "seed": 19440823
+  },
+  "checks": {
+    "targetedFinal": {
+      "command": "npx tsx --test tests/mortar.test.ts",
+      "pass": 30,
+      "fail": 0
+    },
+    "full": {
+      "command": "npm test",
+      "pass": 1077,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 48575.167833
+    },
+    "build": {
+      "command": "npm run build",
+      "result": "passed",
+      "warning": "Existing Vite chunk size warning >500 kB"
+    },
+    "browser": {
+      "command": "node tests/mortar.mjs",
+      "quality": 0,
+      "muted": true,
+      "touchEmulation": true,
+      "results": [
+        {
+          "engine": "chromium",
+          "army": 2,
+          "team": 0,
+          "world": "farmland",
+          "width": 740,
+          "height": 360,
+          "production": true,
+          "fire": true,
+          "restored": true,
+          "stopped": true,
+          "overflow": false,
+          "errors": []
+        },
+        {
+          "engine": "chromium",
+          "army": 1,
+          "team": 1,
+          "world": "railway",
+          "width": 390,
+          "height": 844,
+          "production": true,
+          "fire": true,
+          "restored": true,
+          "stopped": true,
+          "overflow": false,
+          "errors": []
+        },
+        {
+          "engine": "chromium",
+          "army": 0,
+          "team": 0,
+          "world": "crossing",
+          "width": 960,
+          "height": 540,
+          "production": true,
+          "fire": true,
+          "restored": true,
+          "stopped": true,
+          "overflow": false,
+          "errors": []
+        }
+      ]
+    },
+    "webkit": {
+      "command": "node tests/mortar.mjs --webkit",
+      "result": "not run: required webkit-2413/pw_run.sh executable is absent"
+    }
+  },
+  "coverage": [
+    "Paid production and capacity on both teams for all three armies",
+    "Current shared line of sight, observer beyond obstruction and indirect flight",
+    "Range bounds and finite target coordinates",
+    "Per-round cost, reload, deployment and suppression",
+    "Casualties and assistant redeployment",
+    "Movement/stop and carrier transport interrupt fire",
+    "No garrison or infantry anti-tank ability",
+    "Infantry and structural blast damage, low armour damage",
+    "Visible-contact AI, friendly fire avoidance, ammo reserve, production",
+    "Old snapshots without mortar, queued production and deterministic in-flight restore",
+    "Russian HQ/cards/aim control and pause/save/load on three viewports"
+  ],
+  "limits": [
+    "Controlled scenes bound to each world; not complete large-map matches",
+    "Other troops do not fire in browser fixture; production advanced using Battle.step",
+    "Stylized shared procedural model; artistic acceptance remains open",
+    "No physical device or general balance/performance acceptance",
+    "No smoke, mines or abandoned-weapon system in this milestone",
+    "Published root files and classic unchanged; no push or Pages deployment"
+  ],
+  "sha256": {
+    "src/mortar.ts": "2df2a4d7fde1f4a94bfeee6c8df2ce512d50e3a86be25f89bf28159c8dcb5525",
+    "src/units.ts": "70be998ca7e4626da6f8a05efb3dc5704b3baa30eb17a6de78a927d2bd5fc7d4",
+    "src/combat.ts": "529767f50a0f9c9f3e56db24c436ddd87586b780cbdaee03b97d1a99cca38f21",
+    "src/armor.ts": "0c5d7770a2218928a35504d37400a7dd30a9bd86d4b77a2ff9ba74871b7e0193",
+    "src/supply.ts": "26f3df8f004a4039fedce46dec86dd21f4870cb36fdae13d97afc42040aaa28e",
+    "src/strategy.ts": "39b9ddc5b01952667d69d3a86ed641325773f4caf87d2e7857b722a1250a881e",
+    "src/main.ts": "06d1572d21189e77a1869476719871e75ace12c90d55d8da19772ae4285370a2",
+    "src/sight.ts": "9059f91a35db2c0c32339bd90508218597d92efaf7e0e8f4242f7bc575816499",
+    "src/models.ts": "7b7d8e18452eeadf2a508169385e12acf913e6c291fb7dbd253bf667874f9312",
+    "tests/mortar.test.ts": "7956871338b2bcc6d8e1efcec1d6cd6552c3c8c925f968f2b719b6f7dfe8494a",
+    "tests/mortarScene.ts": "5da75bf3b8d485197781724b2b3a8df0dadf38f852eabc463afa91405aaf3468",
+    "tests/mortar.mjs": "9dea9398c433f06adf362c34e2df43c8532192e34aa93c8265c5126d014d4675"
+  },
+  "localScreenshotSha256": {
+    "reports/mortar-0-1-1-model.png": "9310d65856fe047bbe178167f9ebf8952baceea3d9b8696b3340213c724b6bcc",
+    "reports/mortar-0-2-0-model.png": "742cfd76ee9a45c5a1aa71cdf0159b182051de35b658da10fe1b44e238b704fe",
+    "reports/mortar-0-0-0-model.png": "719800a475689779b39856ea2ad8e8b8bfc1e47af2aad6b7a72abd55a8953b4d"
+  }
+}

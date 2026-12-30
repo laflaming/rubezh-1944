@@ -1,4 +1,5 @@
 import { worldOf } from "./worlds";
+import { mortarAI } from "./mortar";
 import { engageArmor } from "./engagement";
 import { armyOf } from "./armies";
 import type { Battle } from "./combat";
@@ -13,6 +14,10 @@ export function hunt(g: Battle, team: number) {
   const own = g.side(team);
   const escort = own.find((unit) => unit.vehicle);
   for (const [i, s] of own.entries()) {
+    if (s.mortar) {
+      mortarAI(g, s, contacts);
+      continue;
+    }
     const pos = center(s);
     const score = (u: typeof s) =>
       dist(center(u), pos) -

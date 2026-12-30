@@ -34,6 +34,7 @@ export function recruit(
     boarding: undefined as number | undefined,
     deadline: 0,
     vehicle: undefined as Vehicle | undefined,
+    mortar: undefined as import("./mortar").MortarState | undefined,
     id,
     goal: pt(x, z),
     target: -1,
@@ -114,6 +115,11 @@ export function order(
   reserved: Reservation[] = [],
 ) {
   if (s.carrier != null) return;
+  if (s.mortar) {
+    s.mortar.aim = undefined;
+    s.mortar.setup = 0;
+    bounds = false;
+  }
   s.marchContact = undefined;
   s.nextMarchFire = 0;
   s.forceMarch = false;

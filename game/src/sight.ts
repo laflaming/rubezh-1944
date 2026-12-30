@@ -1,9 +1,11 @@
 import { armyOf } from "./armies";
+import { mortarRules, mortarStatus } from "./mortar";
+import type { Battle } from "./combat";
 import { worldOf } from "./worlds";
 import { shotPlan } from "./destruction";
 
 import { type Block, type Point, pt, dist } from "./map";
-import type { Squad } from "./units";
+import { alive, type Squad } from "./units";
 import { spec } from "./weapons";
 
 const layer = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -23,16 +25,17 @@ export function sight(
   target: Point | undefined,
   blocks: Block[],
   project: (p: Point, h?: number) => Point,
+  game?: Battle,
 ) {
-  if (!s?.vehicle) {
+  if ((!s?.vehicle && !s?.mortar) || !alive(s).length) {
     layer.style.display = "none";
     return;
   }
   if (!layer.parentNode) document.getElementById("hud")!.prepend(layer);
   layer.style.display = "block";
-  const m = s.men[0],
+  const m = s.mortar ? alive(s)[0] : s.men[0],
     v = s.vehicle,
-    range = spec(armyOf(s), v.kind).range;
+    range = s.mortar ? mortarRules.range : spec(armyOf(s), v?.kind).range;
   const screen = (p: Point) => project(p, 0.22);
   const from = screen(m);
   const arc = (radius: number, angle = 0, half = Math.PI, n = 96) => {
@@ -56,21 +59,31 @@ export function sight(
     return result;
   };
   path(0, gun ? arc(range) : "");
-  path(1, gun ? arc(3, 0, Math.PI, 36) : "");
+  path(1, gun ? arc(s.mortar ? mortarRules.minimum : 3, 0, Math.PI, 36) : "");
   const front = polar(m, 4, m.angle);
   path(
     2,
-    arc(3.35, m.angle, Math.acos(0.64), 24) +
-      "M" +
-      xy(screen(polar(m, 3.35, m.angle - 0.18))) +
-      "L" +
-      xy(screen(front)) +
-      "L" +
-      xy(screen(polar(m, 3.35, m.angle + 0.18))),
+    s.mortar
+      ? ""
+      : arc(3.35, m.angle, Math.acos(0.64), 24) +
+          "M" +
+          xy(screen(polar(m, 3.35, m.angle - 0.18))) +
+          "L" +
+          xy(screen(front)) +
+          "L" +
+          xy(screen(polar(m, 3.35, m.angle + 0.18))),
   );
-  path(3, gun ? "M" + xy(from) + "L" + xy(screen(polar(m, 6, v.turret))) : "");
-  const plan = target && gun ? shotPlan(s, target, blocks) : undefined;
-  const invalid = !!target && (gun ? !plan?.valid : dist(m, target) < 0.75);
+  path(
+    3,
+    gun && v ? "M" + xy(from) + "L" + xy(screen(polar(m, 6, v.turret))) : "",
+  );
+  const plan =
+    target && gun && !s.mortar ? shotPlan(s, target, blocks) : undefined;
+  const mortarError =
+    target && s.mortar && game ? mortarStatus(game, s, target) : "";
+  const invalid =
+    !!target &&
+    (s.mortar ? !!mortarError : gun ? !plan?.valid : dist(m, target) < 0.75);
   layer.dataset.state = invalid
     ? "invalid"
     : plan?.blocked
@@ -93,6 +106,11 @@ export function sight(
       : "",
   );
   if (!target) return;
+  if (s.mortar)
+    return (
+      mortarError ||
+      `Навесной огонь · ${dist(m, target).toFixed(1)} м · ${mortarRules.ammo} боеп.`
+    );
   if (!gun) return invalid ? "Слишком близко" : "Отпустите для разворота";
   if (!plan) return "За границей карты";
   const label = invalid

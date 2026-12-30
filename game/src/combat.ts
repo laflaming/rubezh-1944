@@ -1,4 +1,5 @@
 import { marchContacts } from "./marchContact";
+import { mortarStep, mortarAI } from "./mortar";
 import { aiAntiTank } from "./antiTank";
 import type { RecoveryCourse } from "./recoveryCourse";
 import { armyOf, type Army } from "./armies";
@@ -171,6 +172,10 @@ export class Battle {
     let own = this.side(team),
       sign = team ? -1 : 1;
     for (let [i, s] of own.entries()) {
+      if (s.mortar) {
+        mortarAI(this, s, foes);
+        continue;
+      }
       if (s.vehicle) {
         armorAI(this, s);
         continue;
@@ -253,6 +258,10 @@ export class Battle {
         continue;
       }
       recover(s, dt, (this.supply?.teams[s.team].rallyUntil ?? 0) > this.time);
+      if (s.mortar) {
+        mortarStep(this, s, dt);
+        continue;
+      }
       aiAntiTank(this, s);
       if (s.mg) {
         retrieve(s, this.blocks, this.squads);

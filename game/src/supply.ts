@@ -1,4 +1,5 @@
 import { recoveryCourseStep } from "./recoveryCourse";
+import { recruitMortar } from "./mortar";
 import { specialAllowed } from "./armies";
 import { worlds, worldOf, worldBases, type WorldId } from "./worlds";
 import { supplyCourseStep } from "./supplyCourse";
@@ -22,6 +23,7 @@ export const costs = {
   heavy: { men: 205, ammo: 0, fuel: 84, time: 22 },
   destroyer: { men: 145, ammo: 0, fuel: 52, time: 15 },
   mg: { men: 105, ammo: 0, fuel: 0, time: 11 },
+  mortar: { men: 140, ammo: 0, fuel: 0, time: 14 },
   infantry: { men: 115, ammo: 0, fuel: 0, time: 10 },
   carrier: { men: 95, ammo: 0, fuel: 24, time: 9 },
   scout: { men: 85, ammo: 0, fuel: 20, time: 8 },
@@ -34,7 +36,7 @@ export const costs = {
   rally: { men: 0, ammo: 30, fuel: 0, time: 0 },
 };
 export type Action = keyof typeof costs;
-type Unit = Chassis | "infantry" | "mg";
+type Unit = Chassis | "infantry" | "mg" | "mortar";
 export type Sector = Point & {
   owner: number;
   progress: number;
@@ -162,9 +164,11 @@ export function population(g: Battle, t: number) {
           n +
           (s.vehicle
             ? charge[s.vehicle.kind ?? "armor"]
-            : s.mg
-              ? charge.mg
-              : charge.infantry),
+            : s.mortar
+              ? charge.mortar
+              : s.mg
+                ? charge.mg
+                : charge.infantry),
         0,
       ) + (queue ? charge[queue.unit] : 0)
   );
@@ -179,6 +183,7 @@ export function check(g: Battle, t: number, a: Action, s?: Squad) {
     a === "carrier" ||
     a === "armor" ||
     a === "mg" ||
+    a === "mortar" ||
     a === "infantry" ||
     a === "scout" ||
     a === "light"
@@ -189,6 +194,7 @@ export function check(g: Battle, t: number, a: Action, s?: Squad) {
     if (population(g, t) + charge[a] > popCap) return "Лимит армии";
     if (
       a !== "mg" &&
+      a !== "mortar" &&
       a !== "infantry" &&
       g.side(t).filter((u) => u.vehicle).length >= 2
     )
@@ -266,6 +272,7 @@ export function request(
     a === "destroyer" ||
     a === "carrier" ||
     a === "mg" ||
+    a === "mortar" ||
     a === "infantry" ||
     a === "armor" ||
     a === "light" ||
@@ -318,9 +325,11 @@ function produce(g: Battle, t: number) {
   for (const x of [0, -5, 4, -10, 12, -14, 16]) {
     const p = pt(x * sign, basesOf(g.supply)[t].z);
     const s =
-      q.unit !== "infantry" && q.unit !== "mg"
-        ? tank(t, id, p.x, p.z, q.unit, g.armies[t])
-        : recruit(t, p.x, p.z, id, q.unit === "mg", g.armies[t]);
+      q.unit === "mortar"
+        ? recruitMortar(t, p.x, p.z, id, g.armies[t])
+        : q.unit !== "infantry" && q.unit !== "mg"
+          ? tank(t, id, p.x, p.z, q.unit, g.armies[t])
+          : recruit(t, p.x, p.z, id, q.unit === "mg", g.armies[t]);
     if (
       !s.men.every((m) =>
         free(m, g.blocks, s.vehicle ? hullRadius(s.vehicle.kind) : 0.32),
