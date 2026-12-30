@@ -1,0 +1,214 @@
+{
+  "version": "0.20.80",
+  "sourceCommit": "12ff3d3dbb7a55523079b502a08e32e336c49db3",
+  "publicCommit": "b0ee47a08cfa74581a51e56436185f052f44ff1a",
+  "testSummary": {
+    "tests": 1031,
+    "pass": 1031,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "duration_ms": 290902.616719
+  },
+  "browserCases": [
+    {
+      "engine": "chromium",
+      "width": 740,
+      "height": 360,
+      "world": "farmland",
+      "team": 0,
+      "repaired": 100
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "height": 844,
+      "world": "railway",
+      "team": 1,
+      "repaired": 100
+    },
+    {
+      "engine": "webkit",
+      "width": 740,
+      "height": 360,
+      "world": "farmland",
+      "team": 0,
+      "repaired": 100
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "height": 844,
+      "world": "railway",
+      "team": 1,
+      "repaired": 100
+    }
+  ],
+  "build": "passed; dist matches published 0.20.80",
+  "localLogs": {
+    "reports/build118.log": "c07bf5658a80f29e94115c7fe29ebcc1a30d196e1a20bc25a28b8c5ecfa838cb",
+    "reports/test118.log": "ca9c9af8f1f4af31261e6609c2d16d782430da7b8955286e9caea55f0c0462e9",
+    "reports/repair118-test.log": "46e7d907f6dbc741e5ac0e55a702894022f67609718f250cb702a95e813092c0",
+    "reports/frontline118-chromium.log": "ffa056eef1550d16512aa9e61e9fd97e1fcb8a98e584b2f254a4490edd617db8",
+    "reports/frontline118-webkit.log": "21bceb0cdbb43e8a48b72dc91357b69e1df0060619f8068750c26e5a1716789a"
+  },
+  "sourceFilesMatched": 353,
+  "pages": {
+    "runId": 52751871692,
+    "conclusion": "success",
+    "verifiedFiles": [
+      {
+        "file": "rifle.wav",
+        "bytes": 307244,
+        "sha256": "3748ba5df2419533d70f23bf3c99616bf07bc7aea9aa61bd0723d2e66133b5e5"
+      },
+      {
+        "file": "motor.wav",
+        "bytes": 960044,
+        "sha256": "06f49784a981724b57d15d113ee6aba1d6b23d1381a506cdbe5e5e0cdeee721c"
+      },
+      {
+        "file": "badge-512.png",
+        "bytes": 35575,
+        "sha256": "2a7d15bce7f77502a0f6e2b15db5c35e6a2fab6d71aee7ddc1b11409c89d73fa"
+      },
+      {
+        "file": "sw.js",
+        "bytes": 3206,
+        "sha256": "1ff1a0a48a865b5fabd53ea5deeba9c094105215eddea0dd12c619f2068b1555"
+      },
+      {
+        "file": "impact.wav",
+        "bytes": 441644,
+        "sha256": "dafc65b435a2099e71d341ab9b5f7736556b3bb3bf899e475239571df17137a9"
+      },
+      {
+        "file": "badge-192.png",
+        "bytes": 11556,
+        "sha256": "d15f646aa1db4c399a1e2eaf6174b4e3efcab38676e76584b94ba8757eb5a307"
+      },
+      {
+        "file": "crash.wav",
+        "bytes": 120078,
+        "sha256": "3183c419038a3a2991858dfdf4cc4f9985f09f78f0d9d519a9406141506bc63f"
+      },
+      {
+        "file": "breeze.wav",
+        "bytes": 432078,
+        "sha256": "983f37b80e17c88d4c24c851dd5d49a661c99204cc8d4108e96d4dd9cc9c6b46"
+      },
+      {
+        "file": "reload.wav",
+        "bytes": 67278,
+        "sha256": "b7da7ec67983c6feb7c4683b02c108e0b7dcaea4d9bf4f673d69dfd796c811c2"
+      },
+      {
+        "file": "app.webmanifest",
+        "bytes": 505,
+        "sha256": "61527ccb252a965bc619304212d9445cdc788bac5b66d994368603d407cc4183"
+      },
+      {
+        "file": "cannon.wav",
+        "bytes": 499244,
+        "sha256": "abe0c85de8bc18d1b094592213285552bb757b7fd626cd4f2723e96d7500f037"
+      },
+      {
+        "file": "emblem.svg",
+        "bytes": 461,
+        "sha256": "0f5bc4b51e098493d45e1c87b76252584f33711b720d3320c6444c526e49cc4c"
+      },
+      {
+        "file": "distant.wav",
+        "bytes": 336078,
+        "sha256": "db8cba21d8198f4954f382ef08776f77b295eac5e2e33e30f9efdb09859c7221"
+      },
+      {
+        "file": "index.html",
+        "bytes": 3281,
+        "sha256": "e1ad8931051411cc9bcbb805f6ec04f65cfce37e443f7db47826d482c6dd955c"
+      },
+      {
+        "file": "stride.wav",
+        "bytes": 24078,
+        "sha256": "e2e8bb46b3c1c793f0cfe8194dcb2329d51a0183cceb9bb222f4f9fc1beebb53"
+      },
+      {
+        "file": "assets/index-iUKiLOkI.css",
+        "bytes": 14817,
+        "sha256": "0e021751d3a361cc511a1267be36ee1d053584346fc0a2248c6fba882e149f9c"
+      },
+      {
+        "file": "assets/index-D5wWXhDG.js",
+        "bytes": 700327,
+        "sha256": "58b320e56e062f849ef023cb2992611d98b97fcf77f969ff85ad59bb8f665930"
+      },
+      {
+        "file": "classic/index.html",
+        "bytes": 4736121,
+        "sha256": "0581bd4aa77a7b0a9c16df598ee4d5613d17c715b17ecfb4e7330c2a0b4be1a9"
+      },
+      {
+        "file": "classic/textures/material1.jpg",
+        "bytes": 105502,
+        "sha256": "59f0ddfe458c547603692d5d35292589facc84b3de08abff7c59b61538146add"
+      },
+      {
+        "file": "classic/textures/material2.jpg",
+        "bytes": 55668,
+        "sha256": "3392eed5271caa4b6ee61f943eefd6f50e1c9ffa8ccb392ee99f1fe65a5d6796"
+      },
+      {
+        "file": "classic/textures/material0.jpg",
+        "bytes": 120476,
+        "sha256": "406ceca3e80f5c71a51eff334f8ca22c817858c23d396341a67cf4108a7c7b34"
+      },
+      {
+        "file": "classic/textures/material3.jpg",
+        "bytes": 95837,
+        "sha256": "90b64020b03113dc634ffd277e85c093fb6182fe008b8ea403b69cf69cbfe80c"
+      },
+      {
+        "file": "classic/vendor/three.module.js",
+        "bytes": 1314681,
+        "sha256": "ce1fa418de16a19495a9f72495580e3015d7745c296d3ce0485897f902ddedfb"
+      },
+      {
+        "file": "classic/vendor/LICENSE",
+        "bytes": 1081,
+        "sha256": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454"
+      },
+      {
+        "file": "REPAIR-FRONTLINE-QA-0.20.80.md",
+        "bytes": 2531,
+        "sha256": "edecefa57fa300d288d8c9229b053132e3ad395df4267d49d47f17cc9a6b585e"
+      },
+      {
+        "file": "game/tests/repairSupplyFixture.ts",
+        "bytes": 2191,
+        "sha256": "a2b3b408a6c6078800ee732c330b82c2f81dc4129ddc0c3a0f9b5759fc210938"
+      },
+      {
+        "file": "game/tests/repairSupply.test.ts",
+        "bytes": 2523,
+        "sha256": "875aa390c4597e92a3069b990070ea6226702d4983874f9b04332629c9fab543"
+      },
+      {
+        "file": "game/tests/repairFrontline.mjs",
+        "bytes": 5708,
+        "sha256": "4726391b0ee5d25f5fae51799d6dd08ee6c80ad79c7d7bfcf4ea16c554033b0b"
+      },
+      {
+        "file": "README.md",
+        "bytes": 31307,
+        "sha256": "2538cdda76fc64cd15c4fe865369baa99c94528120f2e972dcebb8ef1a22318e"
+      },
+      {
+        "file": "QA-0.20.53.md",
+        "bytes": 5774,
+        "sha256": "87167b032f7023254df7abe92b04e7b67c38098296049f43fff88f8229c2a510"
+      }
+    ]
+  },
+  "scope": "Controlled placement; capture and repair use Battle.step. Linux engines are not physical Android/iOS."
+}

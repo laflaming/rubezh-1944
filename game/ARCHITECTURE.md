@@ -1,0 +1,34 @@
+# Архитектура текущей реализации
+
+## Технологии и зависимости
+
+TypeScript в строгом режиме, Three.js `^0.180.0`, Vite `^7.3.8`; точные установленные версии — в [package-lock.json](package-lock.json). Единственная runtime-зависимость package.json — `three`. Рендерер создаётся через `T.WebGLRenderer` в [view.ts](src/view.ts). Предпочтения WebGPU/glTF/Rapier из SPEC не являются доказательством их реализации.
+
+[main.ts](src/main.ts) связывает интерфейс, ввод, симуляцию и отрисовку. [combat.ts](src/combat.ts) содержит Battle с шагом по умолчанию 0,05 с; правила боя не требуют загрузки сцены Three.js. Модели создаются программно в [models.ts](src/models.ts). Их наличие не закрывает художественную приёмку.
+
+## Карта модулей — читать строку по текущей задаче
+
+| Область | Основные модули | Адресные проверки |
+|---|---|---|
+| Бой, видимость, контакт на маршруте | combat, marchContact, engagement, decisionContacts | `tests/marchContact*`, `tests/decisionContacts*` |
+| Пехота, укрытия, пулемёты | units, posture, cohesion, support, coverPlan, garrison | `tests/posture*`, `tests/garrison*`, `tests/coverPlan*` |
+| Машины, маршрут, разъезд, смешанная группа | armor, mobility, vehicleSteering, traffic, localTraffic, mixedMove | `tests/vehicleSteering*`, `tests/traffic*`, `tests/mixedMove*` |
+| ИИ и восстановление | strategy, armorCover, coverRecovery, resourceGuard | `tests/service.test.ts`, `tests/coverRecovery*`, `tests/repairSupply.test.ts` |
+| Армии, вооружение, режимы, карты | armies, weapons, modes, worlds, maps | `tests/armyData*`, `tests/worldModes*`, `tests/strategicMaps*` |
+| Экономика, захват, транспорт | supply, transport, command | `tests/supply*`, `tests/transport*`, `tests/repairFrontline.mjs` |
+| Геометрия, туман, эффекты | view, models, terrain, terrainTiles, scenery, fog, fx | `tests/worldRender.mjs`, `tests/worlds*`, `tests/fog*` |
+| Ввод, карточки, меню, обучение | input, main, cardRail, guide, *Course | `tests/browser.mjs`, `tests/repairControl.mjs`, `tests/vehicleDamage.mjs` |
+| Состояние и автономная загрузка | save, checkpoint, preferences; scripts/offline, service-worker | `tests/save*`, `tests/preferences*`, `tests/offline*`, `tests/recovery.mjs` |
+
+Имена в таблице относятся к `src/*.ts`, если путь не указан явно. Перед открытием множества файлов уточняй совпадения через `rg --files src tests`.
+
+## Инварианты и границы
+
+- `team` — сторона 0/1; `army` — вооружение 0/1/2. ID отряда используется как индекс `Battle.squads`; см. [DECISIONS.md](DECISIONS.md).
+- Координаты поля — XZ. Карта связывается с World через worlds/bindWorld; создание и восстановление должны сохранять worldId.
+- Боевая видимость вычисляется отдельно от визуальной маски тумана. Battle.revision связывает разрушения с обновлением отображения.
+- `supply.check/request` задают стоимость и доступность заявок игрока и ИИ. Состояние ремонта относится к Vehicle.
+- save сохраняет Battle без функции random и отдельный ViewState; restore восстанавливает seed и привязку карты. IndexedDB `pereprava`, схемы снимка 1 и 2. Слоты — manual и auto.
+- Графический пресет выбирает пользователь. Класс Adaptive сохранился в quality.ts, но наличие класса не означает его использование в main.
+- `npm run build` выполняет `tsc`, Vite и генерацию автономного кэша. `dist/` и `reports/` исключены из Git исходников.
+
