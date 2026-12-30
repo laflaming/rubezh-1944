@@ -1,0 +1,13 @@
+{
+  "commit": "8e06cff48b568fc5e4ab2a7219c5bfcfcd71aef7",
+  "remote": "https://github.com/laflaming/rubezh-1944.git",
+  "branch": "main",
+  "memoryCheck": {
+    "documents": 10,
+    "localLinks": 38,
+    "startupCharacters": 7046
+  },
+  "applicationAndClassic": "unchanged",
+  "clean": true,
+  "method": "Fresh HTTPS clone of GitHub main into a different directory; no old workspace or archive required."
+}
