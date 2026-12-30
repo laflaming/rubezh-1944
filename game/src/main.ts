@@ -58,7 +58,7 @@ import {
   reservePanel,
 } from "./markers";
 import { setupCommand, command } from "./command";
-import { request } from "./supply";
+import { request, check, costs } from "./supply";
 import { bombard } from "./destruction";
 import { spec, automaticWeapon } from "./weapons";
 import { attach, mini } from "./minimap";
@@ -713,7 +713,38 @@ function update() {
   el("bomb").classList.toggle("ride", !!boarding && !t?.vehicle);
   el("bomb").classList.toggle("active", aiming || !!t?.vehicle?.aim);
   el("repair").hidden = el("reverse").hidden = !t?.vehicle;
-  el("repair").classList.toggle("active", !!t?.vehicle?.repair);
+  const repair = el("repair"),
+    repairing = !!t?.vehicle?.repair;
+  repair.classList.toggle("active", repairing);
+  if (t?.vehicle) {
+    const reason =
+      g.supply && !repairing ? check(g, g.player, "repair", t) : "";
+    const price = g.supply ? costs.repair.fuel + " топлива" : "Без затрат";
+    const detail = repairing
+      ? "ремонт"
+      : reason === "Нужна база или связанный сектор"
+        ? "К базе"
+        : reason === "Ремонт не требуется"
+          ? "Не нужен"
+          : reason === "Не хватает топлива"
+            ? "Нет топлива"
+            : reason
+              ? "Недоступен"
+              : price;
+    const help = repairing
+      ? "Прервать ремонт" + (g.supply ? ". Топливо не возвращается" : "")
+      : "Ремонт · " +
+        price +
+        ". " +
+        (reason || "Машина остановится до завершения ремонта");
+    markup(
+      repair,
+      (repairing ? "Прервать" : "Ремонт") + "<small>" + detail + "</small>",
+    );
+    repair.title = help;
+    repair.setAttribute("aria-label", help);
+    repair.dataset.unavailable = String(!!reason);
+  }
   el("reverse").classList.toggle("active", reverse && !!t?.vehicle);
   el("hint").hidden =
     !!g.supply || paused || g.time > 5 || viewportHeight < 450 || !!t?.vehicle;

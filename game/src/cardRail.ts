@@ -1,4 +1,10 @@
-type RailState = { ids: number[]; width: number; target: HTMLElement };
+type RailState = {
+  ids: number[];
+  width: number;
+  target: HTMLElement;
+  targetWidth: number;
+  targetOffset: number;
+};
 const previous = new WeakMap<HTMLElement, RailState>();
 export function revealSelection(rail: HTMLElement, ids: number[]) {
   const before = previous.get(rail),
@@ -14,6 +20,8 @@ export function revealSelection(rail: HTMLElement, ids: number[]) {
       : ids[0];
   const target = rail.querySelector<HTMLElement>("#s" + id);
   if (!target) return;
+  const targetWidth = target.offsetWidth,
+    targetOffset = target.offsetLeft;
   const active = document.activeElement;
   const focusInside = active instanceof HTMLElement && rail.contains(active);
   const focusMismatch =
@@ -22,13 +30,21 @@ export function revealSelection(rail: HTMLElement, ids: number[]) {
     !changed &&
     before?.width === width &&
     before.target === target &&
+    before.targetWidth === targetWidth &&
+    before.targetOffset === targetOffset &&
     !focusMismatch
   )
     return;
   if ((changed || focusMismatch) && focusInside) {
     target.focus({ preventScroll: true });
   }
-  previous.set(rail, { ids: [...ids], width, target });
+  previous.set(rail, {
+    ids: [...ids],
+    width,
+    target,
+    targetWidth,
+    targetOffset,
+  });
   const box = target.getBoundingClientRect(),
     viewport = rail.getBoundingClientRect();
   if (box.left < viewport.left) rail.scrollLeft += box.left - viewport.left;
