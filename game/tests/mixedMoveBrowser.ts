@@ -97,8 +97,9 @@ try {
     await p.locator("#cards .active").evaluateAll((es) => es.map((e) => e.id)),
     ["s0", "s4"],
   );
-  // The settled camera looks at the centre of the bridge; this is a real terrain tap.
-  await p.touchscreen.tap(370, 180);
+  const retreat = process.argv.includes("--retreat");
+  if (retreat) await p.tap("#back");
+  else await p.touchscreen.tap(370, 180);
   await p.tap("#pause");
   await p.tap("#save");
   await p.waitForFunction(
@@ -131,7 +132,10 @@ try {
       infantry: commanded.state.squads[0].men.map((m) => m.route.at(-1)),
     }),
   );
-  assert(dist(s.goal, pt(0, 0)) < 12, "terrain tap issued a new order");
+  if (retreat) {
+    assert(s.forceMarch && commanded.state.squads[0].forceMarch);
+    assert(s.goal.z < commanded.state.squads[0].goal.z);
+  } else assert(dist(s.goal, pt(0, 0)) < 12, "terrain tap issued a new order");
   assert(
     free(
       s.goal,
@@ -185,7 +189,9 @@ try {
     [844, 390],
   ]) {
     await p.setViewportSize({ width, height });
-    await p.screenshot({ path: `reports/mixed66-${Number(wk)}-${width}.png` });
+    await p.screenshot({
+      path: `reports/${retreat ? "retreat112" : "mixed66"}-${Number(wk)}-${width}.png`,
+    });
   }
   await p.tap("#stop");
   await p.tap("#pause");

@@ -1373,18 +1373,26 @@ el("stop").onclick = () => {
     }
 };
 el("back").onclick = () => {
+  if (paused) return;
   turning = -1;
   antiTankUnit = -1;
-  targeting = false;
-  if (!paused)
-    for (let i of selected) {
-      order(
-        g.squads[i],
-        pt((i % 2) * 4, (g.player ? -1 : 1) * (worldOf(blocks).base - 5)),
-        blocks,
-      );
-      g.squads[i].forceMarch = true;
+  targeting = aiming = reverse = false;
+  placing = undefined;
+  until = 0;
+  const squads = selected.map((id) => g.squads[id]);
+  const z = (g.player ? -1 : 1) * (worldOf(blocks).base - 5);
+  if (g.tutorial < 0 && squads.length > 1 && squads.some((s) => s.vehicle)) {
+    mark = pt(0, z);
+    if (moveMixed(squads, mark, blocks, g.squads, true)) {
+      notice = "Часть техники ждёт свободного места";
+      until = g.time + 2.5;
     }
+    return;
+  }
+  for (const squad of squads) {
+    order(squad, pt((squad.id % 2) * 4, z), blocks);
+    squad.forceMarch = true;
+  }
 };
 el("pause").onclick = () => {
   if (!paused) show();

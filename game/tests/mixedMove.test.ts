@@ -8,6 +8,8 @@ import { pt, village, free, dist, slot, type Block } from "../src/map";
 import { vehicleObstacles } from "../src/mobility";
 import { hullRadius } from "../src/weapons";
 import { Battle } from "../src/combat";
+import { createMap } from "../src/maps";
+import { worlds } from "../src/worlds";
 import { snapshot, restore } from "../src/save";
 import { cancelYield } from "../src/traffic";
 
@@ -223,4 +225,29 @@ test("a temporary hull detour retains the infantry destination", () => {
   car.men[0].z = 12;
   for (let i = 0; i < 160; i++) march([infantry, car], blocks, 0.05);
   assert(dist(infantry.men[0], pt(0, 0)) < 0.2);
+});
+
+test("mixed withdrawal allocates separate slots facing the base on both large maps", () => {
+  for (const map of ["farmland", "railway"] as const) {
+    for (const team of [0, 1]) {
+      const blocks = createMap(map);
+      const sign = team ? -1 : 1;
+      const infantry = recruit(team, 0, sign * 24, 0);
+      infantry.byRush = true;
+      const tanks = [
+        tank(team, 1, 0, sign * 20, "armor"),
+        tank(team, 2, 0, sign * 16, "carrier"),
+      ];
+      const selected = [tanks[1], infantry, tanks[0]];
+      const target = pt(0, sign * (worlds[map].base - 5));
+      assert.equal(moveMixed(selected, target, blocks, selected, true), 0);
+      assert(selected.every((s) => s.forceMarch));
+      assert.equal(infantry.bounding, false);
+      assert(dist(tanks[0].goal, tanks[1].goal) >= 4);
+      for (const tank of tanks) {
+        assert((target.z - tank.goal.z) * sign >= 4);
+        assert.deepEqual(tank.men[0].route.at(-1), tank.goal);
+      }
+    }
+  }
 });

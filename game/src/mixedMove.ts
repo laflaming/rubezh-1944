@@ -11,6 +11,7 @@ export function moveMixed(
   target: Point,
   blocks: Block[],
   army: Squad[] = [],
+  retreat = false,
 ) {
   const reserved = reservations(squads, army);
   // Infantry leads; vehicles halt behind it instead of driving through its
@@ -19,8 +20,15 @@ export function moveMixed(
     vehicles = squads.filter((s) => s.vehicle),
     column = [...infantry, ...vehicles],
     approach = column.length ? center(column[0]).z - target.z : 0,
-    sign =
-      Math.abs(approach) > 1 ? Math.sign(approach) : squads[0]?.team ? -1 : 1;
+    sign = retreat
+      ? squads[0]?.team
+        ? 1
+        : -1
+      : Math.abs(approach) > 1
+        ? Math.sign(approach)
+        : squads[0]?.team
+          ? -1
+          : 1;
   let blocked = 0;
   for (const [i, s] of column.entries()) {
     if (!alive(s).length) continue;
@@ -34,7 +42,8 @@ export function moveMixed(
         Math.abs(z) <= worldOf(blocks).bound ? z : target.z - sign * depth,
       );
     if (!s.vehicle) {
-      order(s, p, blocks, s.byRush, reserved);
+      order(s, p, blocks, !retreat && s.byRush, reserved);
+      if (retreat) s.forceMarch = true;
       continue;
     }
     const radius = hullRadius(s.vehicle.kind),
@@ -47,6 +56,7 @@ export function moveMixed(
       dest = slot(p, obstacles, expanded, radius, center(s));
     if (free(dest, obstacles, radius) && !occupied(dest, expanded)) {
       order(s, dest, blocks);
+      if (retreat) s.forceMarch = true;
       reserved.push({ ...dest, clearance });
     } else {
       // Keep the previous order when the bounded search cannot find parking.
