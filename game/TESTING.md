@@ -96,3 +96,5 @@ GitHub Pages run 52833574910 пока pending, job build queued. Успех depl
 - Статический root сайта проверен Chromium по /rubezh-1944/: запуск и оплаченное производство сапёров прошли без ошибок. 17 файлов совпали с game/dist, 7 файлов classic сверены с Git; исходный game/index.html также совпадает с Git после коррекции пути переноса сборки.
 
 Локальные логи: reports/engineer-targeted-final.log, engineer-full-test.log, engineer-build-final.log, engineer-browser-final.log, engineer-static-smoke.log; снимки engineer-*-bags.png/engineer-*-model.png. Мины, разминирование, дым и ремонт вне снабжения в этот этап не входят. Публикацию фиксировать отдельно по push и Pages run.
+
+Публикация 0.20.83: атомарный push release 5fcbb69 в main/gh-pages успешен, 50 файлов совпали с удалённым tree; [результат](docs/evidence/PUBLICATION_0.20.83.json). Run 52850951231 пока pending/build queued, deployment не подтверждён. Прежний 0.20.82 run отменён новой отправкой. Runtime после QA не менялся; статус Pages проверять отдельно.
