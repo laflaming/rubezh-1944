@@ -1,4 +1,6 @@
 import { camera } from "./view";
+import { armyOf } from "./armies";
+import { atGunSpecs, atGunRules } from "./atGun";
 import { Vector3 } from "three";
 import { height, type Block, type Point, dist } from "./map";
 import { type Squad, alive } from "./units";
@@ -18,7 +20,7 @@ export function displaySector(
   h: number,
 ) {
   if (!layer.parentElement) document.getElementById("hud")!.prepend(layer);
-  const crew = s?.mg ? alive(s) : [],
+  const crew = s?.mg || s?.atGun ? alive(s) : [],
     m = s && operatorOf(s);
   if (
     !s ||
@@ -31,12 +33,16 @@ export function displaySector(
     return;
   }
   layer.style.display = "block";
-  layer.classList.toggle("ready", gunReady(s));
-  const key = [m.x, m.z, s.axis, m.port?.sign, revision].join();
+  layer.classList.toggle(
+    "ready",
+    s.atGun ? s.atGun.setup >= atGunRules.setup : gunReady(s),
+  );
+  const range = s.atGun ? atGunSpecs[armyOf(s)].range : undefined;
+  const key = [s.id, m.x, m.z, s.axis, range, m.port?.sign, revision].join();
   if (map !== blocks || key !== cached) {
     map = blocks;
     cached = key;
-    edge = sectorEdge(m, s.axis, blocks);
+    edge = sectorEdge(m, s.axis, blocks, range);
   }
   const xy = (p: Point) => p.x.toFixed(1) + " " + p.z.toFixed(1);
   // Clip the fan against the near plane before the perspective divide.

@@ -31,6 +31,7 @@ export function occupy(g: Battle, s: Squad, h: Block) {
     h.hp <= 0 ||
     s.vehicle ||
     s.mortar ||
+    s.atGun ||
     s.carrier != null ||
     s.house != null ||
     !alive(s).length

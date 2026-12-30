@@ -1,5 +1,6 @@
 import { armyOf } from "./armies";
 import { mortarRules, mortarStatus } from "./mortar";
+import { atGunSpecs } from "./atGun";
 import type { Battle } from "./combat";
 import { worldOf } from "./worlds";
 import { shotPlan } from "./destruction";
@@ -27,15 +28,19 @@ export function sight(
   project: (p: Point, h?: number) => Point,
   game?: Battle,
 ) {
-  if ((!s?.vehicle && !s?.mortar) || !alive(s).length) {
+  if ((!s?.vehicle && !s?.mortar && !s?.atGun) || !alive(s).length) {
     layer.style.display = "none";
     return;
   }
   if (!layer.parentNode) document.getElementById("hud")!.prepend(layer);
   layer.style.display = "block";
-  const m = s.mortar ? alive(s)[0] : s.men[0],
+  const m = s.mortar || s.atGun ? alive(s)[0] : s.men[0],
     v = s.vehicle,
-    range = s.mortar ? mortarRules.range : spec(armyOf(s), v?.kind).range;
+    range = s.atGun
+      ? atGunSpecs[armyOf(s)].range
+      : s.mortar
+        ? mortarRules.range
+        : spec(armyOf(s), v?.kind).range;
   const screen = (p: Point) => project(p, 0.22);
   const from = screen(m);
   const arc = (radius: number, angle = 0, half = Math.PI, n = 96) => {

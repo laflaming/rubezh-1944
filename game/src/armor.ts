@@ -1,4 +1,5 @@
 import { recordScoutTurn } from "./scoutSteering";
+import { atGunSpecs } from "./atGun";
 import {
   advanceDriveRoute,
   driveSpeed,
@@ -262,7 +263,7 @@ export function penetrate(
 }
 export type Shell = {
   army?: Army;
-  kind?: Chassis | "barrage" | "mortar";
+  kind?: Chassis | "barrage" | "mortar" | "atGun";
   from: Point;
   to: Point;
   team: number;
@@ -380,10 +381,13 @@ export function resolve(g: Battle, shell: Shell) {
   const { from, to, team } = shell,
     indirect = shell.kind === "barrage" || shell.kind === "mortar",
     payload = ordnance[shell.kind ?? "armor"],
-    cfg = spec(
-      shell.army ?? g.armies[team],
-      indirect ? undefined : (shell.kind as Chassis | undefined),
-    );
+    cfg =
+      shell.kind === "atGun"
+        ? atGunSpecs[shell.army ?? g.armies[team]]
+        : spec(
+            shell.army ?? g.armies[team],
+            indirect ? undefined : (shell.kind as Chassis | undefined),
+          );
   let bounce = false;
   for (let s of g.squads)
     for (let m of alive(s)) {

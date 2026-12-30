@@ -230,8 +230,10 @@ export const charge = {
   infantry: 5,
   mg: 4,
   mortar: 4,
+  atGun: 5,
 };
 export const ordnance = {
+  atGun: { splash: 1.4, damage: 20, blast: 32 },
   mortar: { splash: 3, damage: 52, blast: 48 },
   heavy: { splash: 4.1, damage: 86, blast: 138 },
   destroyer: { splash: 2.55, damage: 54, blast: 74 },

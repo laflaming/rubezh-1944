@@ -192,7 +192,9 @@ export function mortarAI(g: Battle, s: Squad, contacts = g.contacts(s.team)) {
   if (m.route.length) return;
   const escort = g
     .side(s.team)
-    .filter((u) => u !== s && !u.mortar && !u.mg && u.carrier == null)
+    .filter(
+      (u) => u !== s && !u.mortar && !u.atGun && !u.mg && u.carrier == null,
+    )
     .sort((a, b) => dist(m, center(a)) - dist(m, center(b)))[0];
   if (!escort) return;
   const c = center(escort),

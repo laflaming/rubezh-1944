@@ -24,6 +24,7 @@ export function canUseAntiTank(battle: Battle, squad: Squad) {
     !squad.vehicle &&
     !squad.mg &&
     !squad.mortar &&
+    !squad.atGun &&
     squad.house == null &&
     squad.carrier == null &&
     squad.boarding == null &&

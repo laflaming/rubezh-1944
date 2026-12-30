@@ -60,6 +60,7 @@ import {
 import { setupCommand, command } from "./command";
 import { request, check, costs } from "./supply";
 import { bombard } from "./destruction";
+import { faceGun, targetGun, atGunLabel, atGunSpecs } from "./atGun";
 import {
   aimMortar,
   packMortar,
@@ -127,13 +128,15 @@ setupCommand(targetBattery);
 const label = (s: Squad) =>
   s.vehicle
     ? spec(armyOf(s), s.vehicle.kind).name
-    : s.mortar
-      ? "Миномёт " + mortarNames[armyOf(s)]
-      : s.mg
-        ? "ПЛ" + (s.id - 4)
-        : s.id < 4
-          ? ["А", "Б"][s.id % 2]
-          : "П" + (s.id - 4);
+    : s.atGun
+      ? "ПТ-пушка " + atGunSpecs[armyOf(s)].name
+      : s.mortar
+        ? "Миномёт " + mortarNames[armyOf(s)]
+        : s.mg
+          ? "ПЛ" + (s.id - 4)
+          : s.id < 4
+            ? ["А", "Б"][s.id % 2]
+            : "П" + (s.id - 4);
 function refreshMatchMap() {
   const previous = propsRevision;
   configureWorld(worldOf(blocks));
@@ -578,35 +581,37 @@ function update() {
             : "К дому"
           : s.boarding != null
             ? "Посадка"
-            : s.mortar
-              ? mortarLabel(g, s)
-              : s.stress > 0.5
-                ? "Подавлен"
-                : s.mg
-                  ? alive(s).length < 2
-                    ? "Один"
-                    : s.retrieval && s.setup < liftTime
-                      ? "Подбор"
-                      : s.beltTime > 0
-                        ? "Лента " + Math.ceil(s.beltTime)
-                        : gunReady(s)
-                          ? "Готов"
-                          : s.setup > 0
-                            ? "Установка"
-                            : "Перенос"
-                  : s.bounding
-                    ? "Рывок"
-                    : s.morale < 0.38
-                      ? "Дух низок"
-                      : safe
-                        ? heavy
-                          ? "Тяж. " +
-                            heavy +
-                            (safe > heavy ? " + " + (safe - heavy) : "")
-                          : "Лёгк. " + safe
-                        : alive(s).some((m) => m.fatigue > 0.6)
-                          ? "Усталость"
-                          : "Стрелки") +
+            : s.atGun
+              ? atGunLabel(g, s)
+              : s.mortar
+                ? mortarLabel(g, s)
+                : s.stress > 0.5
+                  ? "Подавлен"
+                  : s.mg
+                    ? alive(s).length < 2
+                      ? "Один"
+                      : s.retrieval && s.setup < liftTime
+                        ? "Подбор"
+                        : s.beltTime > 0
+                          ? "Лента " + Math.ceil(s.beltTime)
+                          : gunReady(s)
+                            ? "Готов"
+                            : s.setup > 0
+                              ? "Установка"
+                              : "Перенос"
+                    : s.bounding
+                      ? "Рывок"
+                      : s.morale < 0.38
+                        ? "Дух низок"
+                        : safe
+                          ? heavy
+                            ? "Тяж. " +
+                              heavy +
+                              (safe > heavy ? " + " + (safe - heavy) : "")
+                            : "Лёгк. " + safe
+                          : alive(s).some((m) => m.fatigue > 0.6)
+                            ? "Усталость"
+                            : "Стрелки") +
         '<i style="background:linear-gradient(90deg,#91caa2 ' +
         alive(s).reduce((a, m) => a + m.hp, 0) / s.men.length +
         '%,#454b47 0)"></i>' +
@@ -628,7 +633,7 @@ function update() {
   turn.classList.toggle("hull", !!t?.vehicle);
   turn.hidden =
     !t?.vehicle &&
-    (!t?.mg ||
+    ((!t?.mg && !t?.atGun) ||
       alive(t).length < 2 ||
       t.boarding != null ||
       (t.house != null && !t.inside));
@@ -669,6 +674,7 @@ function update() {
   house.hidden =
     !t ||
     !!t.mortar ||
+    !!t.atGun ||
     !!t.vehicle ||
     t.boarding != null ||
     (!t.inside && t.house == null && !nearestHouse(g, t));
@@ -679,7 +685,12 @@ function update() {
         ? "Отмена"
         : "Занять дом";
   stance.hidden =
-    t?.house != null || !t || !!t.vehicle || !!t.mortar || t.boarding != null;
+    t?.house != null ||
+    !t ||
+    !!t.vehicle ||
+    !!t.mortar ||
+    !!t.atGun ||
+    t.boarding != null;
   if (!stance.hidden && t) {
     stance.textContent = [
       "Поза · авто",
@@ -705,6 +716,7 @@ function update() {
     t?.vehicle?.kind === "carrier" ||
     (t &&
       !t.mortar &&
+      !t.atGun &&
       !t.vehicle &&
       own.some(
         (u) => u.vehicle?.kind === "carrier" && u.vehicle.passenger == null,
@@ -1001,7 +1013,10 @@ el("bomb").onclick = () => {
       }
     } else {
       const infantry = unit.vehicle
-        ? near.find((u) => !u.vehicle && u.boarding == null && u.house == null)
+        ? near.find(
+            (u) =>
+              !u.vehicle && !u.atGun && u.boarding == null && u.house == null,
+          )
         : unit;
       notice = infantry
         ? pickup(g, car, infantry) || "К машине · " + label(infantry)
@@ -1091,7 +1106,7 @@ function tapTerrain(x: number, y: number) {
       until = g.time + 1.5;
       return;
     }
-    if (face(unit, ground(x, y))) {
+    if (unit.atGun ? faceGun(unit, ground(x, y)) : face(unit, ground(x, y))) {
       unit.marchContact = undefined;
       resetBounds(unit);
       for (const m of alive(unit)) m.route = [];
@@ -1196,6 +1211,12 @@ function tapTerrain(x: number, y: number) {
   for (let [i, id] of selected.entries()) {
     let squad = g.squads[id];
     if (s) {
+      if (squad.atGun) {
+        notice =
+          targetGun(g, squad, g.squads[s.id]) || "ПТ-пушка: приоритетная цель";
+        until = g.time + 2;
+        continue;
+      }
       if (squad.mortar) {
         notice = aimMortar(g, squad, center(s)) || "Миномёт: огонь по области";
         until = g.time + 2;
@@ -1281,7 +1302,9 @@ controls(
     if (
       paused ||
       selected.length !== 1 ||
-      (!g.squads[selected[0]]?.vehicle && !g.squads[selected[0]]?.mortar) ||
+      (!g.squads[selected[0]]?.vehicle &&
+        !g.squads[selected[0]]?.mortar &&
+        !g.squads[selected[0]]?.atGun) ||
       (!aiming && turning !== selected[0])
     )
       return false;
@@ -1435,6 +1458,7 @@ el("stop").onclick = () => {
       if (!g.squads[i].inside) leave(g.squads[i], blocks);
       if (g.squads[i].retrieval) pack(g.squads[i]);
       packMortar(g.squads[i]);
+      if (g.squads[i].atGun) g.squads[i].atGun!.setup = 0;
       g.squads[i].marchContact = undefined;
       resetBounds(g.squads[i]);
       g.squads[i].boarding = undefined;
@@ -1929,7 +1953,9 @@ function frame(now: number) {
     el("hint").hidden = false;
     el("hint").textContent = g.squads[turning].vehicle
       ? "Укажите направление лобовой брони"
-      : "Коснитесь карты для поворота · 90° / 23 м";
+      : g.squads[turning].atGun
+        ? `Сектор ПТ-пушки · 90° / ${atGunSpecs[armyOf(g.squads[turning])].range} м`
+        : "Коснитесь карты для поворота · 90° / 23 м";
   } else if (!paused && antiTankUnit >= 0) {
     el("hint").hidden = false;
     el("hint").textContent =

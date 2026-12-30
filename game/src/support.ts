@@ -85,14 +85,19 @@ export function face(s: Squad, p: Point) {
   return true;
 }
 // Approximate the edge for display only. Combat checks every target independently.
-export function sectorEdge(m: Man, axis: number, blocks: Block[]) {
+export function sectorEdge(
+  m: Man,
+  axis: number,
+  blocks: Block[],
+  range = supportGun.range,
+) {
   const edge: Point[] = [];
   for (let i = -32; i <= 32; i++) {
     const a = axis + (i * halfArc) / 32,
       x = Math.sin(a),
       z = Math.cos(a);
     const at = (d: number) => pt(m.x + d * x, m.z + d * z);
-    let end = supportGun.range;
+    let end = range;
     if (!clear(m, at(end), blocks)) {
       let lo = 0;
       for (let k = 0; k < 9; k++) {

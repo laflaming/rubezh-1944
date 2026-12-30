@@ -1,4 +1,6 @@
 import { cancelYield } from "./traffic";
+import { atGunRules, gunRoute } from "./atGun";
+import { driveCorridor } from "./vehicleSteering";
 import { inheritWorld } from "./worlds";
 import type { Army } from "./armies";
 import { vehiclePath } from "./mobility";
@@ -35,6 +37,7 @@ export function recruit(
     deadline: 0,
     vehicle: undefined as Vehicle | undefined,
     mortar: undefined as import("./mortar").MortarState | undefined,
+    atGun: undefined as import("./atGun").AtGunState | undefined,
     id,
     goal: pt(x, z),
     target: -1,
@@ -120,6 +123,12 @@ export function order(
     s.mortar.setup = 0;
     bounds = false;
   }
+  if (s.atGun) {
+    s.atGun.setup = 0;
+    bounds = false;
+    const m = alive(s)[0];
+    if (m && dist(m, p) > 0.25) s.axis = Math.atan2(p.x - m.x, p.z - m.z);
+  }
   s.marchContact = undefined;
   s.nextMarchFire = 0;
   s.forceMarch = false;
@@ -148,6 +157,21 @@ export function order(
       s.vehicle.kind,
       hullRadius(s.vehicle.kind),
     );
+    return;
+  }
+  if (s.atGun) {
+    const crew = alive(s),
+      m = crew[0];
+    if (!m) return;
+    m.route = gunRoute(m, p, blocks);
+    for (const [i, n] of crew.entries()) {
+      if (!i) continue;
+      const dest = pt(
+        p.x + (i === 1 ? -0.8 : 0.8),
+        p.z + (s.team ? -1 : 1) * 1.2,
+      );
+      n.route = m.route.length ? path(n, dest, blocks) : [];
+    }
     return;
   }
   for (const { m, dest } of formation(s, p, blocks, reserved))
@@ -201,6 +225,8 @@ export function march(squads: Squad[], blocks: Block[], dt: number) {
   for (let s of squads)
     for (let m of alive(s)) {
       if (s.vehicle) continue;
+      const gunLeader = !!s.atGun && m === alive(s)[0];
+      const clearance = gunLeader ? atGunRules.radius : 0.24;
       posture(m, s, blocks, dt);
       if (s.inside || m.covering) continue;
       if (m.route.length && m.pose > 1) {
@@ -212,12 +238,17 @@ export function march(squads: Squad[], blocks: Block[], dt: number) {
         if (d < 1.72) {
           let dir = Math.atan2(m.x - hull.x, m.z - hull.z);
           let next = pt(m.x + Math.sin(dir) * 0.24, m.z + Math.cos(dir) * 0.24);
-          if (free(next, blocks, 0.22)) Object.assign(m, next);
+          if (
+            free(next, blocks, gunLeader ? clearance : 0.22) &&
+            (!gunLeader || driveCorridor(m, next, blocks, clearance))
+          )
+            Object.assign(m, next);
         }
       }
       while (
         m.route.length &&
-        dist(m, m.route[0]) < (m.route.length > 1 ? 0.34 : 0.13)
+        dist(m, m.route[0]) <
+          (gunLeader ? 0.05 : m.route.length > 1 ? 0.34 : 0.13)
       )
         m.route.shift();
       // Reroute around stationary hulls when the next waypoint is occupied.
@@ -225,7 +256,11 @@ export function march(squads: Squad[], blocks: Block[], dt: number) {
       if (
         waypoint &&
         m.detour !== waypoint &&
-        hulls.some((h) => h.walk < 0.1 && dist(h, waypoint) < 1.76)
+        hulls.some(
+          (h) =>
+            h.walk < 0.1 &&
+            dist(h, waypoint) < 1.76 + (gunLeader ? atGunRules.radius : 0),
+        )
       ) {
         const obstacles = hulls
           .filter((h) => h.walk < 0.1)
@@ -242,6 +277,7 @@ export function march(squads: Squad[], blocks: Block[], dt: number) {
             m,
             destination,
             inheritWorld(blocks, [...blocks, ...obstacles]),
+            gunLeader ? atGunRules.radius : 0.32,
           );
         // A turning vehicle is a temporary obstacle, not a new order. The path
         // finder may snap a blocked destination elsewhere: reject that route.
@@ -272,16 +308,30 @@ export function march(squads: Squad[], blocks: Block[], dt: number) {
         (2.85 + 0.14 * Math.cos(m.phase)) *
         (1 - 0.72 * s.stress) *
         (1 - 0.21 * m.fatigue) *
+        (s.atGun ? atGunRules.speed * (alive(s).length < 2 ? 0.5 : 1) : 1) *
         (s.bounding ? 1.19 : s.stance ? 0.78 : 1);
       let next = pt(m.x + vx * speed * dt, m.z + vz * speed * dt);
-      if (!free(next, blocks, 0.24) || dist(next, p) >= d) {
+      if (!free(next, blocks, clearance) || dist(next, p) >= d) {
         next = pt(
           m.x + ((p.x - m.x) / d) * Math.min(speed * dt, d),
           m.z + ((p.z - m.z) / d) * Math.min(speed * dt, d),
         );
       }
-      if (!free(next, blocks, 0.21)) {
-        m.route = path(m, m.route.at(-1) ?? s.goal, blocks);
+      if (
+        gunLeader &&
+        (!driveCorridor(m, next, blocks, clearance) ||
+          hulls.some((h) => dist(next, h) < 1.72 + clearance))
+      ) {
+        m.walk = 0;
+        continue;
+      }
+      if (!free(next, blocks, gunLeader ? clearance : 0.21)) {
+        m.route = path(
+          m,
+          m.route.at(-1) ?? s.goal,
+          blocks,
+          gunLeader ? clearance : 0.32,
+        );
         continue;
       }
       m.walk = dist(m, next) / dt;

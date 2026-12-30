@@ -23,6 +23,7 @@ export function pickup(g: Battle, car: Squad, inf: Squad) {
     !alive(car).length ||
     inf.house != null ||
     inf.vehicle ||
+    inf.atGun ||
     !alive(inf).length ||
     v.passenger != null ||
     v.repair

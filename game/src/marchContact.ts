@@ -118,6 +118,10 @@ function resume(g: Battle, s: Squad, delay: number) {
 export function marchContacts(g: Battle) {
   if (g.tutorial >= 0 && g.tutorial < 3) return;
   for (const s of g.squads) {
+    if (s.atGun) {
+      s.marchContact = undefined;
+      continue;
+    }
     if (s.mortar) {
       s.marchContact = undefined;
       continue;

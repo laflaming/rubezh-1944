@@ -162,6 +162,51 @@ export function models(squads: Squad[], selected: number[]) {
     }
   shadows.finish();
   for (const s of squads) {
+    if (!s.atGun) continue;
+    const m = alive(s)[0];
+    if (!m || !inFrame(m.x, m.z, 4)) continue;
+    root.position.set(m.x, height(m.x, m.z) + 0.06, m.z);
+    root.rotation.set(0, m.angle, 0);
+    root.updateMatrix();
+    const army = armyOf(s),
+      paint = army === 1 ? 0x5c6356 : army === 2 ? 0x56633c : 0x666344;
+    const length = army === 1 ? 2.45 : army === 2 ? 2.1 : 1.8;
+    if (selected.includes(s.id))
+      part(3, 0x79e4f6, 0, 0.03, 0, 2.2, 2.2, 2.2, Math.PI / 2);
+    part(0, paint, 0, 0.4, 0.1, 1.5, 0.16, 0.38);
+    part(0, paint, 0, 0.9, 0.35, 1.45, 0.78, 0.1, -0.12);
+    part(0, paint, 0, 0.88, 0.2 - m.kick * 0.13, 0.28, 0.25, 0.6);
+    part(
+      2,
+      0x32392e,
+      0,
+      0.94,
+      0.35 + length / 2 - m.kick * 0.13,
+      0.13,
+      length,
+      0.13,
+      Math.PI / 2,
+    );
+    if (army === 1)
+      part(
+        0,
+        0x343b31,
+        0,
+        0.94,
+        0.38 + length - m.kick * 0.13,
+        0.24,
+        0.19,
+        0.27,
+      );
+    for (const k of [-1, 1]) {
+      part(2, 0x252b27, k * 0.82, 0.43, 0.24, 0.76, 0.2, 0.76, 0, Math.PI / 2);
+      part(2, paint, k * 0.94, 0.43, 0.24, 0.5, 0.035, 0.5, 0, Math.PI / 2);
+      part(0, 0x353c30, k * 0.97, 0.43, 0.24, 0.04, 0.52, 0.06, m.phase * 0.4);
+      limb(paint, 0.075, k * 0.24, 0.32, 0, k * 0.58, 0.11, -1.2);
+      part(0, paint, k * 0.58, 0.08, -1.2, 0.3, 0.12, 0.24);
+    }
+  }
+  for (const s of squads) {
     if (!s.mortar || s.carrier != null) continue;
     const m = alive(s)[0];
     if (!m || !inFrame(m.x, m.z, 3)) continue;
@@ -346,7 +391,7 @@ export function models(squads: Squad[], selected: number[]) {
       if (!compact)
         part(2, pants, -0.025, headY + 0.083, headZ, 0.42, 0.05, 0.445);
       if (collecting && s.retrieval?.lifting) continue;
-      if (s.mortar && m === alive(s)[0]) continue;
+      if ((s.mortar || s.atGun) && m === alive(s)[0]) continue;
       part(
         0,
         operator ? 0x383932 : 0x50351f,

@@ -1,5 +1,6 @@
 import { recoverCoveredArmor } from "./coverRecovery";
 import { mortarAI, mortarRules } from "./mortar";
+import { atGunAI, atGunRules } from "./atGun";
 import { guardResource } from "./resourceGuard";
 import { decisionContacts } from "./decisionContacts";
 import { worldOf, type World } from "./worlds";
@@ -97,8 +98,10 @@ export function strategy(g: Battle, t: number) {
   const contacts = decisionContacts(g, t);
   opening(g, t);
   const tanks = own.filter((s) => s.vehicle);
-  const inf = own.filter((s) => !s.vehicle && !s.mortar);
-  const fireReserve = own.some((s) => s.mortar) ? mortarRules.ammo * 3 : 0;
+  const inf = own.filter((s) => !s.vehicle && !s.mortar && !s.atGun);
+  const fireReserve =
+    (own.some((s) => s.mortar) ? mortarRules.ammo * 3 : 0) +
+    (own.some((s) => s.atGun) ? atGunRules.ammo * 3 : 0);
   if (
     g.level > 0 &&
     bank.ammo >= costs.barrage.ammo + fireReserve &&
@@ -152,6 +155,19 @@ export function strategy(g: Battle, t: number) {
   )
     request(g, t, "carrier");
   if (!bank.queue) {
+    if (
+      g.level > 0 &&
+      g.time > 30 &&
+      inf.length >= 2 &&
+      bank.ammo >= atGunRules.ammo * 3 &&
+      contacts.some((u) => u.vehicle) &&
+      !g.squads.some(
+        (u) => u.team === t && u.atGun && u.men.some((m) => m.hp > 0),
+      )
+    )
+      request(g, t, "atGun");
+  }
+  if (!bank.queue) {
     const armor = g.level > 0 && !tanks.length && inf.length >= 2;
     const saving =
       armor && bank.fuel > 48 && connected(map, t, 4) && inf.length >= 3;
@@ -185,6 +201,12 @@ export function strategy(g: Battle, t: number) {
       own.filter((s) => escapeBarrage(g, s, zones)).map((s) => s.id),
     );
   const assigned = new Map<number, number>();
+  for (const s of own.filter((u) => u.atGun)) {
+    if (escaping.has(s.id)) continue;
+    if (alive(s).length < s.men.length && supplied(map, t, center(s)))
+      request(g, t, "replace", s);
+    atGunAI(g, s, contacts);
+  }
   for (const s of own.filter((u) => u.mortar)) {
     if (escaping.has(s.id)) continue;
     if (alive(s).length < s.men.length && supplied(map, t, center(s)))
