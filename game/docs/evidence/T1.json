@@ -1,0 +1,72 @@
+{
+  "task": "T1",
+  "sourceCommit": "a43975edf411b9393443c4a1d655d75bd2e724d9",
+  "version": "0.20.80",
+  "result": "No destination-selection defect reproduced in controlled cases; no runtime change.",
+  "seed": 19440822,
+  "worlds": [
+    "farmland",
+    "railway"
+  ],
+  "teams": [
+    0,
+    1
+  ],
+  "levels": [
+    1,
+    2
+  ],
+  "cases": 16,
+  "targeted": {
+    "passed": 57,
+    "failed": 0
+  },
+  "finalDestination": {
+    "passed": 16,
+    "failed": 0
+  },
+  "full": {
+    "passed": 1047,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMs": 67943.531265,
+    "note": "Required block fixture field added during full run; final fixture independently rerun afterwards."
+  },
+  "build": "passed; existing chunk size warning",
+  "browser": {
+    "command": "node tests/repairFrontline.mjs",
+    "engine": "Chromium/Linux",
+    "cases": [
+      {
+        "world": "farmland",
+        "team": 0,
+        "viewport": [
+          740,
+          360
+        ],
+        "repaired": 100
+      },
+      {
+        "world": "railway",
+        "team": 1,
+        "viewport": [
+          390,
+          844
+        ],
+        "repaired": 100
+      }
+    ],
+    "note": "Existing repair UI regression; AI destinations tested independently in simulation."
+  },
+  "sha256": {
+    "tests/repairDestination.test.ts": "e6ee4463b910eaab4503bd9d4c51a41d64a76bc2a52c2b43f5c7d55b7a7b07fc",
+    "tests/repairDestinationFixture.ts": "550c4d61e9eec6b1bf0896714365bc6e001cdc950d4fd3b4e8909f684300ebf3"
+  },
+  "limits": [
+    "Controlled initial cover plan, not a new cover-withdrawal acceptance test",
+    "No enemy fire on repair route",
+    "No physical device or general balance acceptance",
+    "No site publication"
+  ]
+}
