@@ -6,10 +6,9 @@
 
 ## Подтверждённая контрольная точка
 
-- Версия **0.20.87** отправлена в main/gh-pages, release `0eb39a2dbcab8ef495533e5d9c52fafb232abcba`; Pages run52931926414: build/deploy success — [публикация](docs/evidence/PUBLICATION_0.20.87.json).
-- Новый npm test1200/1200,28 адресных, build,12 завершённых боёв/12 точных загрузок,4 UI-сценария/два статических экрана Chromium. [BASE_BUILDINGS.json](docs/evidence/BASE_BUILDINGS.json), методика — TESTING. Предыдущие карты — [LARGE_MAPS.json](docs/evidence/LARGE_MAPS.json).
-- Предыдущая серия T2:28 боёв и36 проверок загрузки. [COMBINED_ARMS.json](docs/evidence/COMBINED_ARMS.json).
-- Физические Android/iOS и общая приёмка остаются открытыми.
+- **0.20.88** опубликована: release01a71f6401c5c0394d5598f7b4377ceca8f79a5a, main/gh-pages, все637 файлов remote tree совпали; Pages run53018634372 build/deploy success. [Публикация](docs/evidence/PUBLICATION_0.20.88.json).
+- Новый полный1238/1238,38 новых адресных,100 связанных, build,4 естественных боя/4 точных загрузки,3 сенсорных UI-сценария/два статических экрана. [ENGINEER_ROLES.json](docs/evidence/ENGINEER_ROLES.json).
+- Предыдущие база/карты/T2 сохранены, доказательства в соответствующих отчётах. Физические Android/iOS, баланс и художественная приёмка остаются открытыми.
 
 ## Последний рабочий этап
 
