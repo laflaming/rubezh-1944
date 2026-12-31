@@ -6,9 +6,9 @@
 
 ## Подтверждённая контрольная точка
 
-- **0.20.89** отправлена в main/gh-pages, финальный release9795d1ea08408689684998903c3bd9dbf73588de (код0d05658, нормализация SVG9795d1e), все652 файла remote tree совпали. Pages run53020426932 build/deploy success — [публикация](docs/evidence/PUBLICATION_0.20.89.json).
-- Новый полный1250/1250,25 адресных/100 тяжёлых маршрутов, build,8 естественных боёв/8 точных загрузок,4 UI-сценария/два статических экрана. [CAPTURE_DISTRIBUTION.json](docs/evidence/CAPTURE_DISTRIBUTION.json).
-- Инженеры0.20.88 опубликованы; физические Android/iOS, баланс и художественная приёмка остаются открытыми.
+- **0.20.90** отправлена в main/gh-pages, release1eb1ae14485fc8a5fd1cfe3f18838785aa21e2e9; все664 файла remote tree совпали. Pages run53030786102 build/deploy success — [публикация](docs/evidence/PUBLICATION_0.20.90.json).
+- Новый полный1257/1257,7 адресных, build,4 функциональных сенсорных UI-вида/два статических экрана. [ENGINEER_PANEL.json](docs/evidence/ENGINEER_PANEL.json).
+- Карты25 точек/инженеры0.20.89/88 опубликованы; физические Android/iOS, баланс и художественная приёмка остаются открытыми.
 
 ## Последний рабочий этап
 
