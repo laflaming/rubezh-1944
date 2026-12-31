@@ -18,6 +18,7 @@ import { readPreferences, savePreferences } from "./preferences";
 import { coursePoint, courseCommand } from "./armorCourse";
 import { showGuide } from "./guide";
 import { revealSelection } from "./cardRail";
+import { setupCombatHud } from "./combatHud";
 import { cancelYield } from "./traffic";
 import { moveMixed } from "./mixedMove";
 import {
@@ -80,6 +81,7 @@ import {
 import { spec, automaticWeapon } from "./weapons";
 import { attach, mini } from "./minimap";
 import "./style.css";
+import "./combatHud.css";
 import * as T from "three";
 import { refreshFog, restoreFog, explored } from "./fog";
 import {
@@ -128,12 +130,13 @@ let g = new Battle(blocks, 0, 1, Math.random, true),
   started = false;
 document.body.insertAdjacentHTML(
   "beforeend",
-  '<div id="hud"><div id="slotsPreview"></div><div id="tags"></div><div id="score"></div><div id="fps"></div><button id="pause" aria-label="Пауза"></button><div id="hint"></div><div id="squadsBar"></div><div id="cards"></div><button id="lessonTarget" hidden></button><div id="actions"><div id="maneuvers"><button id="turn" hidden></button><button id="bounds" hidden></button><button id="house" hidden></button><button id="stance" hidden></button><button id="bomb" hidden>По цели</button><button id="antiTank" hidden>ПТ</button><button id="bags" hidden>Мешки · 20 Р</button><button id="fieldRepair" hidden>Помочь ремонту</button></div><button id="repair" hidden>Ремонт</button><button id="reverse" hidden>Назад</button><button id="group">Группа</button><button id="stop">Стоп</button><button id="back">Отход</button></div><section id="menu"></section></div>',
+  '<div id="hud"><div id="slotsPreview"></div><div id="tags"></div><div id="score"></div><div id="fps"></div><button id="pause" aria-label="Пауза"></button><div id="hint"></div><div id="squadsBar"></div><div id="cards"></div><button id="lessonTarget" hidden></button><div id="actions" role="group" aria-label="Приказы выбранному отряду"><div id="maneuvers"><button id="turn" hidden></button><button id="bounds" hidden></button><button id="house" hidden></button><button id="stance" hidden></button><button id="bomb" hidden>По цели</button><button id="antiTank" hidden>ПТ</button><button id="bags" hidden>Мешки · 20 Р</button><button id="fieldRepair" hidden>Помочь ремонту</button></div><button id="reverse" hidden>Назад</button><button id="repair" hidden>Ремонт</button><button id="group">Группа</button><button id="stop">Стоп</button><button id="back">Отход</button></div><section id="menu"></section></div>',
 );
 const el = (id: string) => document.getElementById(id)!;
 const menu = el("menu");
 attach();
 setupCommand(targetBattery);
+setupCombatHud();
 const label = (s: Squad) =>
   s.vehicle
     ? spec(armyOf(s), s.vehicle.kind).name

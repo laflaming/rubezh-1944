@@ -1,0 +1,243 @@
+/* Compact field console: shared surface, two levels of orders. */
+#hud {
+  --command-width: 292px;
+  --command-height: 104px;
+}
+#actions {
+  pointer-events: auto;
+  width: min(var(--command-width), 100%);
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid #8a9b9159;
+  border-top: 2px solid #b9b08a;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #25302deb, #101a1ced);
+  box-shadow: 0 4px 16px #050c1266;
+}
+#actions #maneuvers,
+#actions #maneuvers.engineer,
+#actions #maneuvers:has(#turn.hull) {
+  position: static;
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 4px;
+  width: auto;
+  white-space: normal;
+}
+#actions #maneuvers:not(:has(button:not([hidden]))) {
+  display: none;
+}
+#actions button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 5px;
+  border: 1px solid #b3c2b32b;
+  border-radius: 6px;
+  background: #d3ddc408;
+  box-shadow: none;
+  color: #e3e9dd;
+  font-size: 11px;
+  line-height: 13px;
+}
+#actions button[hidden] {
+  display: none;
+}
+#actions #maneuvers button,
+#actions #maneuvers #bomb:not(.ride) {
+  position: static;
+  flex: 1 1 66px;
+  white-space: normal;
+  font-size: 10px;
+  padding-inline: 4px;
+}
+#actions > button {
+  position: static;
+  flex: 1 0 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 3px 4px;
+  font-size: 10px;
+}
+#actions > button::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  background: currentColor;
+  -webkit-mask: var(--order-icon) center / contain no-repeat;
+  mask: var(--order-icon) center / contain no-repeat;
+  opacity: 0.8;
+}
+#actions #maneuvers {
+  order: -1;
+}
+#actions #reverse {
+  order: 0;
+}
+#actions #repair {
+  order: 1;
+}
+#actions #group {
+  order: 2;
+}
+#actions #stop {
+  order: 3;
+  border-color: #e6ca815e;
+  color: #f0d99c;
+}
+#actions #back {
+  order: 4;
+  color: #e8b3a5;
+}
+#actions #repair small {
+  font-size: 8px;
+  line-height: 9px;
+}
+#actions button:hover {
+  background: #d2e0c71a;
+  border-color: #b6c4ac99;
+}
+#actions button.active {
+  background: #9faf7440;
+  color: #f4edca;
+  border-color: #e2d296;
+  box-shadow: inset 0 0 0 1px #e2d29626;
+}
+#cards {
+  max-width: calc(100% - var(--command-width) - 12px);
+  gap: 4px;
+  scrollbar-width: thin;
+}
+#cards button,
+#cards button:has(.spirit) {
+  min-height: 44px;
+  padding: 3px 7px;
+  font-size: 11px;
+  line-height: 16px;
+  border-radius: 7px;
+  border-left-width: 2px;
+  background: #172524f0;
+}
+#cards .spirit {
+  font-size: 9px;
+  line-height: 11px;
+}
+#cards i {
+  height: 2px;
+  margin-block: 2px;
+}
+#squadsBar {
+  bottom: 54px;
+}
+#squadsBar button {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 7px;
+}
+#score,
+.supply #score {
+  left: 0;
+  top: 0;
+  transform: none;
+  min-height: 44px;
+  padding: 5px 9px;
+  gap: 7px;
+  font-size: 13px;
+  border: 1px solid #b6c6b53d;
+  border-bottom-color: #b9b08a;
+  border-radius: 8px;
+  background: #152222ed;
+  box-sizing: border-box;
+}
+#score small {
+  font-size: 9px;
+  letter-spacing: 0.3px;
+}
+.supply #score {
+  max-width: calc(100% - 150px);
+}
+#pause {
+  top: 0;
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 8px;
+  background: #152222ed;
+}
+#openHQ {
+  right: 50px;
+  width: 94px;
+  min-height: 44px;
+  padding: 3px 5px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  border-radius: 8px;
+  border-color: #b6c6b53d;
+  background: #152222ed;
+}
+#openHQ span {
+  font-size: 9px;
+  margin-top: 3px;
+  letter-spacing: 0;
+}
+#mini {
+  top: 58px;
+}
+#fps {
+  top: 48px;
+  left: 0;
+}
+#hud #hint:not(.direction):not(.practice) {
+  bottom: calc(var(--command-height) + 10px);
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+}
+@media (max-width: 685px) {
+  #actions {
+    bottom: 54px;
+  }
+  #cards {
+    max-width: 100%;
+  }
+  #squadsBar {
+    right: 0;
+    bottom: calc(var(--command-height) + 62px);
+  }
+  #hud #hint:not(.direction):not(.practice) {
+    bottom: calc(var(--command-height) + 64px);
+  }
+}
+@media (max-width: 360px) {
+  #score,
+  .supply #score {
+    font-size: 11px;
+    gap: 5px;
+    padding-inline: 6px;
+  }
+  #score small {
+    font-size: 8px;
+    letter-spacing: 0;
+  }
+}
+
+#cards button.active {
+  background: #294944f5;
+  border-color: var(--blue);
+}
+
+@media (max-width: 685px) {
+  #hud:has(#squadsBar button:not([hidden]))
+    #hint:not(.direction):not(.practice) {
+    bottom: calc(var(--command-height) + 112px);
+  }
+}

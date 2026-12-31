@@ -241,15 +241,6 @@ small {
 #mode {
   flex: 1.4 !important;
 }
-#repair,
-#reverse {
-  position: absolute;
-  bottom: 52px;
-  right: 0;
-}
-#reverse {
-  right: 96px;
-}
 @media (max-width: 785px) {
   #actions button {
     padding: 0 9px;
@@ -266,12 +257,6 @@ small {
   #menu p {
     font-size: 12px;
   }
-}
-#bomb {
-  position: absolute;
-  right: 180px;
-  bottom: 52px;
-  white-space: nowrap;
 }
 #openHQ {
   position: absolute;
@@ -500,9 +485,6 @@ small {
   background: #111b1d;
   padding: 4px;
 }
-#bomb.ride {
-  right: 0;
-}
 
 #orders #buy-rally {
   grid-column: span 1;
@@ -541,19 +523,6 @@ small {
   flex-wrap: wrap;
   justify-content: flex-end;
   white-space: normal;
-}
-#hud:has(#maneuvers.engineer) #hint:not(.direction):not(.practice) {
-  bottom: 170px;
-}
-@media (max-width: 685px) {
-  #hud:has(#maneuvers.engineer) #hint:not(.direction):not(.practice) {
-    bottom: 230px;
-  }
-}
-#maneuvers:has(#stance[hidden]) #bomb:not(.ride) {
-  position: absolute;
-  bottom: 0;
-  right: 180px;
 }
 #cards .spirit {
   display: block;
@@ -745,12 +714,6 @@ small {
   padding: 0 6px;
   border-bottom: 2px solid var(--gold);
   font-size: 15px;
-}
-#maneuvers:has(#turn.hull) {
-  right: 180px;
-}
-#maneuvers:has(#turn.hull) #bomb:not(.ride) {
-  position: static;
 }
 #sight {
   position: fixed;
