@@ -1,0 +1,46 @@
+{
+  "version": "0.20.86",
+  "releaseCommit": "9c0683b9f2caee8207d49949bcb6b34b1cc20f8c",
+  "push": {
+    "mode": "atomic non-force",
+    "branches": [
+      "main",
+      "gh-pages"
+    ],
+    "success": true
+  },
+  "remoteTree": {
+    "files": 606,
+    "remoteFiles": 606,
+    "mismatch": []
+  },
+  "rootBuildFiles": 17,
+  "classicFilesPreserved": 7,
+  "pages": {
+    "run": 52927409302,
+    "commit": "9c0683b9f2caee8207d49949bcb6b34b1cc20f8c",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/laflaming/rubezh-1944/actions/runs/52927409302",
+    "jobs": [
+      {
+        "name": "build",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "report-build-status",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "deploy",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "research": "CoH2 tutorial and community guide retrieved through connected Firecrawl. Distinction between terrain/playable/core documented in MAP_SCALE_COH2.md.",
+  "checks": "Strict git diff --check for source/docs. Generated Three.js JS bundle checked with blank-at-eol disabled for shader-string whitespace and exact equality to game/dist.",
+  "http": "Cloud direct github.io proxy access is blocked; local static root tested under /rubezh-1944/. Remote deployment state checked through GitHub API."
+}
