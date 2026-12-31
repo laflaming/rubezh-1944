@@ -1,0 +1,45 @@
+{
+  "version": "0.20.85",
+  "releaseCommit": "c165b52c1684041798285179ee75b4d036bc094a",
+  "push": {
+    "mode": "atomic non-force",
+    "branches": [
+      "main",
+      "gh-pages"
+    ],
+    "success": true
+  },
+  "remoteTree": {
+    "files": 591,
+    "remoteFiles": 591,
+    "mismatch": []
+  },
+  "rootBuildFiles": 17,
+  "classicFilesPreserved": 7,
+  "pages": {
+    "run": 52875058320,
+    "commit": "c165b52c1684041798285179ee75b4d036bc094a",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/laflaming/rubezh-1944/actions/runs/52875058320",
+    "jobs": [
+      {
+        "name": "build",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "deploy",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "report-build-status",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "checks": "Строгий git diff --check исходников/документов. Для generated Three.js JS bundle отключён blank-at-eol из-за пробелов в shader strings; остальные проверки и точное равенство game/dist прошли.",
+  "http": "Прямой github.io блокируется прокси Cloud; финальный статический smoke выполнен локально по /rubezh-1944/. Deployment проверяется API GitHub."
+}
