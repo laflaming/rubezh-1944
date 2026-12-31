@@ -1163,36 +1163,157 @@ small {
   position: absolute;
   z-index: 30;
   right: 14px;
+  left: auto;
   top: 64px;
   width: min(420px, calc(100vw - 28px));
-  max-height: calc(100dvh - 78px);
-  overflow: auto;
-  background: #102123f5;
+  max-height: calc(100dvh - 90px);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  overflow: hidden;
+  background: linear-gradient(145deg, #172b2cfa, #0c191cf7);
   border: 1px solid #c0a76b;
-  border-radius: 8px;
-  padding: 12px;
+  border-top: 3px solid #c0a76b;
+  border-radius: 10px;
+  padding: 10px;
   box-sizing: border-box;
+  box-shadow: 0 12px 35px #0008;
+}
+#engineerPanel[hidden] {
+  display: none;
 }
 #engineerPanel header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
+  flex-shrink: 0;
 }
-#engineerPanel p {
+#engineerPanel header > b {
+  flex: 1;
+  font-size: 15px;
+  line-height: 1.15;
+  color: #edd09a;
+}
+#engineerPanel header button {
+  min-height: 44px;
+  padding: 7px 10px;
   font-size: 12px;
-  color: #c5cabb;
+  flex-shrink: 0;
+}
+#engineerOverview {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2px;
+  flex-shrink: 0;
+  font-size: 12px;
+  line-height: 1.2;
+  color: #bdcaba;
+}
+#engineerStatus {
+  color: #d8e6d3;
+  font-size: 13px;
+  font-weight: 600;
+}
+#engineerBudget {
+  color: #82c3d0;
+}
+#engineerTabs {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+#engineerTabs button {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 3px;
+  font-size: 12px;
+  border-radius: 5px;
+}
+#engineerTabs button.active {
+  border-color: #d6b46d;
+  background: #535942;
+  color: #f6dfa1;
+}
+#engineerHelp {
+  font-size: 11px;
+  line-height: 1.2;
+  color: #aab8ad;
+  margin: 0;
+  flex-shrink: 0;
 }
 #engineerChoices {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 5px;
+  min-height: 44px;
+  overflow: auto;
+  align-content: start;
+  padding-right: 2px;
+  overscroll-behavior: contain;
 }
 #engineerChoices button {
-  min-height: 44px;
+  min-height: 52px;
   font-size: 12px;
-  padding: 7px;
+  padding: 7px 6px;
   overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+#engineerChoices button[hidden] {
+  display: none;
+}
+#engineerChoices b {
+  font-weight: 600;
+  line-height: 1.12;
+}
+#engineerChoices small {
+  font-size: 10px;
+  line-height: 1.15;
+  color: #bdc8b4;
+}
+#engineerChoices button:disabled {
+  opacity: 0.63;
+  cursor: default;
+  border-style: dashed;
+}
+#engineerChoices button.equipped {
+  opacity: 1;
+  border-color: #79bfa8;
+  background: #28443d;
+}
+#engineerChoices button.equipped small {
+  color: #9fe0c6;
+}
+@media (max-height: 400px) {
+  #engineerPanel {
+    top: 52px;
+    max-height: calc(100dvh - 78px);
+    padding: 7px;
+    gap: 4px;
+  }
+  #engineerPanel header > b {
+    font-size: 13px;
+  }
+  #engineerHelp {
+    display: none;
+  }
+  #engineerOverview {
+    grid-template-columns: 1fr 1fr;
+    font-size: 11px;
+    gap: 1px;
+  }
+  #engineerStatus {
+    grid-column: 1/-1;
+    font-size: 12px;
+  }
+  #engineerChoices button {
+    min-height: 44px;
+    padding: 5px;
+  }
 }
 #engineeringMarkers {
   pointer-events: none;

@@ -1259,30 +1259,44 @@ function beginBasePlacement(kind: FacilityKind) {
   until = g.time + 3600;
 }
 el("baseBuild").onclick = () => openFactory(g, "barracks");
-setupEngineerPanel((action) => {
-  const worker = selected.length === 1 ? g.squads[selected[0]] : undefined;
-  if (paused || !worker?.engineer) return;
-  let result: string | undefined;
-  if (action === "sweeper" || action === "flamer")
-    result = upgradeEngineer(g, worker, action);
-  else if (action === "detonate") result = detonate(g, g.player);
-  else {
-    fieldAction = { game: g, unit: worker.id, action };
-    basePlacement = undefined;
-    engineerUnit = -1;
-    turning = antiTankUnit = -1;
-    targeting = aiming = reverse = group = false;
-    notice = "Укажите место или цель на карте. Стоп — отмена.";
-    until = g.time + 3600;
-  }
-  if (result != null) {
-    notice = result || "Выполнено";
-    until = g.time + 4;
-  }
-  el("engineerPanel").hidden = true;
-});
+setupEngineerPanel(
+  (action) => {
+    const worker = selected.length === 1 ? g.squads[selected[0]] : undefined;
+    if (paused || !worker?.engineer) return;
+    let result: string | undefined;
+    if (action === "sweeper" || action === "flamer")
+      result = upgradeEngineer(g, worker, action);
+    else if (action === "detonate") result = detonate(g, g.player);
+    else {
+      fieldAction = { game: g, unit: worker.id, action };
+      basePlacement = undefined;
+      engineerUnit = -1;
+      turning = antiTankUnit = -1;
+      targeting = aiming = reverse = group = false;
+      notice = "Укажите место или цель на карте. Стоп — отмена.";
+      until = g.time + 3600;
+    }
+    if (result != null) {
+      notice = result || "Выполнено";
+      until = g.time + 4;
+    }
+    el("engineerPanel").hidden = true;
+  },
+  () => el("stop").click(),
+);
 el("engineerTools").onclick = () => {
+  until = 0;
+  fieldAction = undefined;
+  basePlacement = undefined;
+  engineerUnit = -1;
+  turning = antiTankUnit = -1;
+  targeting = aiming = reverse = group = false;
   el("engineerPanel").hidden = !el("engineerPanel").hidden;
+  renderEngineerPanel(
+    g,
+    selected.length === 1 ? g.squads[selected[0]] : undefined,
+    paused,
+  );
 };
 function tapTerrain(x: number, y: number) {
   if (!paused && fieldAction) {
