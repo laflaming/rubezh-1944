@@ -650,7 +650,9 @@ export function strategy(g: Battle, t: number) {
       }
       if (n.contested) value += 13;
       if (s.fordAvoid?.index === i && s.fordAvoid.until > g.time) value -= 100;
-      value -= dist(n, c) * 0.51;
+      // Keep objective travel costs comparable on the larger operational maps.
+      // The five existing worlds retain exactly their previous distance weight.
+      value -= dist(n, c) * 0.51 * Math.min(1, 144 / worldOf(g.blocks).extent);
       value -= (assigned.get(i) ?? 0) * (g.level ? 24 : 11);
       if (g.level === 2)
         value -= contacts.filter((o) => dist(center(o), n) < 8).length * 3;

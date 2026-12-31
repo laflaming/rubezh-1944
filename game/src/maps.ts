@@ -56,6 +56,8 @@ export function createMap(id: WorldId = "crossing") {
     forest: 19440623,
     farmland: 19440814,
     railway: 19440723,
+    frontier: 19440916,
+    district: 19441007,
   }[id];
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const nearRoad = (x: number, z: number, r = 4.5) =>
@@ -120,7 +122,14 @@ export function createMap(id: WorldId = "crossing") {
       blocks.splice(i, 1);
   }
   blocks.push(...works);
-  const trees = { valley: 190, forest: 330, farmland: 250, railway: 420 }[id];
+  const trees = {
+    valley: 190,
+    forest: 330,
+    farmland: 250,
+    railway: 420,
+    frontier: 760,
+    district: 1100,
+  }[id];
   for (let n = 0, attempt = 0; n < trees && attempt < 8000; attempt++) {
     const x = Math.round((rand() * 2 - 1) * (w.bound - 3)),
       z = Math.round((rand() * 2 - 1) * (w.bound - 3));

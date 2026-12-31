@@ -565,7 +565,9 @@ export function terrain(blocks: Block[]) {
       ? "#69754c"
       : world.id === "railway"
         ? "#77715d"
-        : "#86834b";
+        : world.id === "district"
+          ? "#73805d"
+          : "#86834b";
   ctx.fillRect(0, 0, 2048, 2048);
   ctx.translate(1024, 1024);
   const pixelScale = 2048 / world.span,
@@ -583,6 +585,24 @@ export function terrain(blocks: Block[]) {
     );
     ctx.fill();
   }
+  if (world.id === "frontier")
+    for (let x = -world.extent + 32; x < world.extent - 20; x += 48)
+      for (let z = -world.extent + 28; z < world.extent - 20; z += 48) {
+        if (Math.abs(z) < 14) continue;
+        ctx.fillStyle = Math.round(x + z) % 5 ? "#a29255" : "#657844";
+        ctx.fillRect(x - 15, z - 13, 30, 26);
+        ctx.fillStyle = "#534d2e40";
+        for (let row = 0; row < 24; row++)
+          ctx.fillRect(x - 15 + row * 1.25, z - 13, 0.2, 26);
+      }
+  if (world.id === "district")
+    for (const [x, z] of world.villages) {
+      ctx.fillStyle = "#a19a7655";
+      ctx.fillRect(x - 18, z - 16, 36, 32);
+      ctx.strokeStyle = "#d2c49b77";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x - 16, z - 14, 32, 28);
+    }
   if (world.id === "farmland")
     for (let x = -100; x <= 100; x += 40)
       for (let z of [-82, -34, 22, 70]) {

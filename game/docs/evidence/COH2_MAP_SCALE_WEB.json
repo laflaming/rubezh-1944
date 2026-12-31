@@ -1,0 +1,64 @@
+{
+  "method": "Firecrawl web search with returned page content, followed by direct markdown retrieval of the tutorial and community guide.",
+  "sources": [
+    {
+      "url": "https://modding.companyofheroes.com/deleted:world-builder-tutorial",
+      "title": "Italy - Essence Engine Wiki",
+      "status": 200,
+      "cache": "hit",
+      "facts": {
+        "tutorialTerrain": [
+          640,
+          640
+        ],
+        "tutorialPlayable": [
+          320,
+          320
+        ],
+        "legacyRecommendation": "Keep playable area under512x512 for performance; tutorial advice, not a universal current engine limit."
+      }
+    },
+    {
+      "url": "https://www.bombrats.com/company-heroes-2-worldbuilder-tutorials/",
+      "title": "Company Of Heroes 2 WorldBuilder Tutorials",
+      "status": 200,
+      "published": "2014-01-10T17:22:54+00:00",
+      "kind": "Community author guidance from2014",
+      "suggestedSizes": [
+        {
+          "mode": "1v1",
+          "playable": 320,
+          "core": 256
+        },
+        {
+          "mode": "2v2",
+          "playable": 416,
+          "core": 352
+        },
+        {
+          "mode": "3v3",
+          "playable": 480,
+          "core": 416
+        },
+        {
+          "mode": "4v4",
+          "playable": 576,
+          "core": 512
+        }
+      ],
+      "authorListedMaximum": {
+        "playable": 928,
+        "core": 896
+      },
+      "limit": "Author-stated editor reference, not independently tested or assumed to apply to every version."
+    },
+    {
+      "url": "https://www.coh2.org/topic/93626/interactivity-stage-and-map-size",
+      "kind": "Community explanation of Terrain Size, Playable Area and32–64m interactivity border; retrieved in Firecrawl search."
+    },
+    {
+      "url": "https://vestigo.gg/en/coh2/maps",
+      "kind": "Community catalogue of map dimensions; retrieved in Firecrawl search."
+    }
+  ]
+}

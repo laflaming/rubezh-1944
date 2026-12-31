@@ -165,3 +165,28 @@ Chromium/Linux, touch, качество0, mute. Контролируемая com
 Дополнительный новый engineer.mjs прошёл все три армии/экрана: производство, стройка и её загрузка, помощь ремонту/загрузка/завершение, отмена с возвратом; наложения подсказки на команды и ошибок консоли нет. Результаты включены в COMBAT_HUD.json.
 
 Публикация0.20.85: атомарный push c165b52 в main/gh-pages,591 файлов совпали с remote tree, root17 и classic7 сверены. Run52875058320 build/deploy success. [Доказательство](docs/evidence/PUBLICATION_0.20.85.json). Strict diff-check источников/памяти прошёл; generated JS с пробелами внутри shader strings проверен с core.whitespace=-blank-at-eol и точным равенством dist.
+
+## 0.20.86: карты512×512 и640×640м
+
+Исходная точка4846d19. [Отчёт и снимки](LARGE_MAPS_QA.md), [seed/условия/данные](docs/evidence/LARGE_MAPS.json), [сверка CoH2](MAP_SCALE_COH2.md).
+
+```sh
+npx tsx --test tests/largeMaps.test.ts > reports/large-maps-targeted-final.log 2>&1
+npm test > reports/large-maps-full-test.log 2>&1
+npm run build > reports/large-maps-build.log 2>&1
+npx tsx tests/combinedArms.ts --world=frontier --soviet > reports/large-maps-final-frontier-soviet.log 2>&1
+npx tsx tests/combinedArms.ts --world=frontier > reports/large-maps-final-frontier-usa.log 2>&1
+npx tsx tests/combinedArms.ts --world=district --soviet > reports/large-maps-final-district-soviet.log 2>&1
+npx tsx tests/combinedArms.ts --world=district > reports/large-maps-final-district-usa.log 2>&1
+node tests/largeMaps.mjs > reports/large-maps-browser-final.log 2>&1
+node tests/largeMapsRender.mjs > reports/large-maps-render.log 2>&1
+node tests/largeMapsStatic.mjs > reports/large-maps-static.log 2>&1
+```
+
+Сначала11 адресных проверили генерацию/все армии и режимы/36 тяжёлых маршрутов/выход смешанной группы за старую границу/снабжение/производство/сохранение. Затем шесть первоначальных речных боёв не завершились за600с; отдельные два теста воспроизвели парковку ИИ у тыловых ресурсов. После нормализации штрафа расстояния финальные13/13 и один полный1172/1172 прошли, fail/cancel/skip0,133.141с. Build успешен6.76с, прежнее предупреждение Vite о чанке>500kB сохраняется. SHA256 планировок всех пяти прежних карт совпали с baseline.
+
+Повторные12 обычных supply-боёв: frontier/district, СССР/США против Германии, level2, player0, seed19440606/19441011/19441012. strategy обеих сторон каждые1.25с, автоматический think выключен. Без введённых извне ресурсов/отрядов. Все завершились за224.2–392.5с (сумма3398.1с);12 снимков на40с сохранили точное состояние каждого из300 шагов/15с продолжения. После сравнения продолжает исходный матч. Общий баланс и все режимы этими12 случаями не приняты.
+
+Chromium/Linux, качество0, mute, touch: frontier/СССР740×360, district/Германия390×844, frontier/США960×540, district/СССР320×568. Проверены меню/описание, старт, переход к сектору, миникарта дальше прежних144м, колесо до maxZoom180/220, fog640/768 и сохранение/загрузка координат/zoom, вращение/возврат, отсутствие ошибок. Первый сценарий прочитал ширину сразу после setViewportSize и увидел старый canvas; после двух requestAnimationFrame переполнение не воспроизвелось. Исправлен тест, приложение для этого не менялось. Драйвер возвращает краткие поля снимка вместо всей карты fog через CDP. Финальный прогон четырёх случаев прошёл.
+
+8 переключений largeMapsRender: стабильные106 geometries/6 textures, WebGL error0. Для осмотра сверху туман специально выключен, камера вне обычного игрового вида; это не штатное раскрытие врагов. Статический root по /rubezh-1944/ на320/district и740/frontier подтвердил штаб/переход/сохранение/загрузку; root17 файлов из dist, classic7 сохранены. Физическая память, телефонный FPS, Safari/WebKit и реальные Android/iOS не проверялись. Числа WebGL не выдаются за RAM. Подробные проверки размеров CoH2 через Firecrawl — COH2_MAP_SCALE_WEB.json; raw чужие страницы/изображения в игру не включены.

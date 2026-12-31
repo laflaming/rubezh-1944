@@ -18,7 +18,7 @@
 | Система | Код |
 |---|---|
 | Три армии при двух сторонах боя | [armies.ts](src/armies.ts), [modes.ts](src/modes.ts) |
-| Пять карт, включая «Поля и переправы» и «Железнодорожный район» | [worlds.ts](src/worlds.ts), [maps.ts](src/maps.ts) |
+| Семь карт, включая поля512×512 и640×640м | [worlds.ts](src/worlds.ts), [maps.ts](src/maps.ts) |
 | Общевойсковой, пехотный, снабжение, уничтожение, обучение и прорыв | [modes.ts](src/modes.ts) |
 | Пехота, пулемёты, техника, противотанковый приказ и транспорт | [units.ts](src/units.ts), [armor.ts](src/armor.ts), [antiTank.ts](src/antiTank.ts), [transport.ts](src/transport.ts) |
 | Видимость, укрытия, подавление, разрушения, экономика и захват | [combat.ts](src/combat.ts), [supply.ts](src/supply.ts), [destruction.ts](src/destruction.ts) |

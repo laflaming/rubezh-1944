@@ -1,4 +1,11 @@
-export type WorldId = "crossing" | "valley" | "forest" | "farmland" | "railway";
+export type WorldId =
+  | "crossing"
+  | "valley"
+  | "forest"
+  | "farmland"
+  | "railway"
+  | "frontier"
+  | "district";
 export type Road = readonly [number, number, number, number];
 export type Resource = "manpower" | "ammo" | "fuel" | "victory";
 export type WorldSite = { x: number; z: number; resource: Resource };
@@ -21,6 +28,7 @@ export type World = {
   sectors?: WorldSite[];
   links?: [number, number][];
   description?: string;
+  maxZoom?: number;
 };
 const sites = ["Южный склад", "Северный склад", "Брод З", "Мост", "Брод В"];
 const network: [number, number][] = [
@@ -38,6 +46,8 @@ const network: [number, number][] = [
   [8, 3],
 ];
 export const worlds: Record<WorldId, World> = {
+  frontier: operational("frontier", 256, 152),
+  district: operational("district", 320, 192),
   farmland: strategic("farmland", 120, 72),
   railway: strategic("railway", 144, 84),
   crossing: {
@@ -141,6 +151,90 @@ export const worlds: Record<WorldId, World> = {
     ],
   },
 };
+function operational(
+  id: "frontier" | "district",
+  extent: number,
+  flank: number,
+): World {
+  const river = id === "frontier",
+    hub = extent - 40,
+    side = river ? 120 : 152;
+  const villages: [number, number][] = [
+    [-36, 34],
+    [36, -34],
+    [-flank - 24, 38],
+    [flank + 24, -38],
+    [-flank + 24, -42],
+    [flank - 24, 42],
+    [-56, hub - 12],
+    [56, -hub + 12],
+    [-112, side + 34],
+    [112, -side - 34],
+    [-38, side - 34],
+    [38, -side + 34],
+    [flank + 24, side],
+    [-flank - 24, -side],
+  ];
+  if (!river) villages.push([-248, 220], [248, -220], [-136, -230], [136, 230]);
+  return {
+    id,
+    name: river ? "Широкая долина" : "Пограничный округ",
+    extent,
+    bound: extent - 1,
+    fog: river ? 640 : 768,
+    span: river ? 640 : 768,
+    base: extent - 18,
+    hub,
+    river,
+    maxZoom: river ? 180 : 220,
+    crossings: [-flank, 0, flank],
+    bridges: river ? [-flank, flank] : [],
+    allies: 2,
+    roads: [
+      [0, -extent + 12, 0, extent - 12],
+      [-flank, -hub, -flank, hub],
+      [flank, -hub, flank, hub],
+      [-extent + 18, side, extent - 18, side],
+      [-extent + 18, -side, extent - 18, -side],
+      [-flank, 0, flank, 0],
+      [-84, -hub, -84, hub],
+      [84, -hub, 84, hub],
+      [0, hub, -flank, side],
+      [0, hub, flank, side],
+      [0, -hub, -flank, -side],
+      [0, -hub, flank, -side],
+      [-flank, side, -84, 0],
+      [flank, -side, 84, 0],
+    ],
+    villages,
+    sites: [
+      "Южный штаб",
+      "Северный штаб",
+      "Западный плацдарм",
+      "Центральный узел",
+      "Восточный плацдарм",
+      "Южный арсенал · боеприпасы",
+      "Южный парк · топливо",
+      "Северный арсенал · боеприпасы",
+      "Северный парк · топливо",
+    ],
+    sectors: [
+      { x: 0, z: hub, resource: "manpower" },
+      { x: 0, z: -hub, resource: "manpower" },
+      { x: -flank, z: 0, resource: "victory" },
+      { x: 0, z: 0, resource: "victory" },
+      { x: flank, z: 0, resource: "victory" },
+      { x: -84, z: side, resource: "ammo" },
+      { x: 84, z: side, resource: "fuel" },
+      { x: 84, z: -side, resource: "ammo" },
+      { x: -84, z: -side, resource: "fuel" },
+    ],
+    links: network.map(([a, b]) => [a, b]),
+    description: river
+      ? "Огромная карта 512 × 512 м: два моста, центральный брод, 14 поселений, поля и три направления наступления. Девять связанных секторов; дальние маршруты делают транспорт особенно полезным."
+      : "Огромная карта 640 × 640 м: 18 поселений, лесополосы, диагональные дороги и широкие обходы без реки. Девять связанных секторов и три передовые позиции.",
+  };
+}
 function strategic(
   id: "farmland" | "railway",
   extent: number,

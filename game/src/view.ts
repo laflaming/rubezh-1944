@@ -43,7 +43,7 @@ export function adjust(angle = 0, factor = 1) {
   zoom = T.MathUtils.clamp(
     zoom * factor,
     10,
-    currentWorld.id === "crossing" ? 80 : 120,
+    currentWorld.maxZoom ?? (currentWorld.id === "crossing" ? 80 : 120),
   );
   focus.clampScalar(-currentWorld.bound, currentWorld.bound);
   camera.position

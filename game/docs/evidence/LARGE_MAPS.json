@@ -1,0 +1,1159 @@
+{
+  "version": "0.20.86",
+  "baselineCommit": "4846d19277ce96b88227cee339f6a1a3cc338e63",
+  "task": "Два оригинальных поля512×512 и640×640 со сверкой масштаба CoH2.",
+  "research": "MAP_SCALE_COH2.md; Firecrawl прочитал учебник и руководство сообщества, данные в COH2_MAP_SCALE_WEB.json. Размеры Terrain/Playable/Core различаются.",
+  "layouts": [
+    {
+      "id": "frontier",
+      "world": {
+        "id": "frontier",
+        "name": "Широкая долина",
+        "extent": 256,
+        "bound": 255,
+        "fog": 640,
+        "span": 640,
+        "base": 238,
+        "hub": 216,
+        "river": true,
+        "maxZoom": 180,
+        "crossings": [
+          -152,
+          0,
+          152
+        ],
+        "bridges": [
+          -152,
+          152
+        ],
+        "allies": 2,
+        "roads": [
+          [
+            0,
+            -244,
+            0,
+            244
+          ],
+          [
+            -152,
+            -216,
+            -152,
+            216
+          ],
+          [
+            152,
+            -216,
+            152,
+            216
+          ],
+          [
+            -238,
+            120,
+            238,
+            120
+          ],
+          [
+            -238,
+            -120,
+            238,
+            -120
+          ],
+          [
+            -152,
+            0,
+            152,
+            0
+          ],
+          [
+            -84,
+            -216,
+            -84,
+            216
+          ],
+          [
+            84,
+            -216,
+            84,
+            216
+          ],
+          [
+            0,
+            216,
+            -152,
+            120
+          ],
+          [
+            0,
+            216,
+            152,
+            120
+          ],
+          [
+            0,
+            -216,
+            -152,
+            -120
+          ],
+          [
+            0,
+            -216,
+            152,
+            -120
+          ],
+          [
+            -152,
+            120,
+            -84,
+            0
+          ],
+          [
+            152,
+            -120,
+            84,
+            0
+          ]
+        ],
+        "villages": [
+          [
+            -36,
+            34
+          ],
+          [
+            36,
+            -34
+          ],
+          [
+            -176,
+            38
+          ],
+          [
+            176,
+            -38
+          ],
+          [
+            -128,
+            -42
+          ],
+          [
+            128,
+            42
+          ],
+          [
+            -56,
+            204
+          ],
+          [
+            56,
+            -204
+          ],
+          [
+            -112,
+            154
+          ],
+          [
+            112,
+            -154
+          ],
+          [
+            -38,
+            86
+          ],
+          [
+            38,
+            -86
+          ],
+          [
+            176,
+            120
+          ],
+          [
+            -176,
+            -120
+          ]
+        ],
+        "sites": [
+          "Южный штаб",
+          "Северный штаб",
+          "Западный плацдарм",
+          "Центральный узел",
+          "Восточный плацдарм",
+          "Южный арсенал · боеприпасы",
+          "Южный парк · топливо",
+          "Северный арсенал · боеприпасы",
+          "Северный парк · топливо"
+        ],
+        "sectors": [
+          {
+            "x": 0,
+            "z": 216,
+            "resource": "manpower"
+          },
+          {
+            "x": 0,
+            "z": -216,
+            "resource": "manpower"
+          },
+          {
+            "x": -152,
+            "z": 0,
+            "resource": "victory"
+          },
+          {
+            "x": 0,
+            "z": 0,
+            "resource": "victory"
+          },
+          {
+            "x": 152,
+            "z": 0,
+            "resource": "victory"
+          },
+          {
+            "x": -84,
+            "z": 120,
+            "resource": "ammo"
+          },
+          {
+            "x": 84,
+            "z": 120,
+            "resource": "fuel"
+          },
+          {
+            "x": 84,
+            "z": -120,
+            "resource": "ammo"
+          },
+          {
+            "x": -84,
+            "z": -120,
+            "resource": "fuel"
+          }
+        ],
+        "links": [
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            1,
+            8
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            6,
+            3
+          ],
+          [
+            6,
+            4
+          ],
+          [
+            7,
+            3
+          ],
+          [
+            7,
+            4
+          ],
+          [
+            8,
+            2
+          ],
+          [
+            8,
+            3
+          ]
+        ],
+        "description": "Огромная карта 512 × 512 м: два моста, центральный брод, 14 поселений, поля и три направления наступления. Девять связанных секторов; дальние маршруты делают транспорт особенно полезным."
+      },
+      "counts": {
+        "tree": 760,
+        "house": 56,
+        "wall": 60,
+        "fence": 50
+      },
+      "layoutSha256": "2422ee0ba78fa8a3b0d1af709d2bd6fdba0b751c8ab05f9c98b9857a5e762008"
+    },
+    {
+      "id": "district",
+      "world": {
+        "id": "district",
+        "name": "Пограничный округ",
+        "extent": 320,
+        "bound": 319,
+        "fog": 768,
+        "span": 768,
+        "base": 302,
+        "hub": 280,
+        "river": false,
+        "maxZoom": 220,
+        "crossings": [
+          -192,
+          0,
+          192
+        ],
+        "bridges": [],
+        "allies": 2,
+        "roads": [
+          [
+            0,
+            -308,
+            0,
+            308
+          ],
+          [
+            -192,
+            -280,
+            -192,
+            280
+          ],
+          [
+            192,
+            -280,
+            192,
+            280
+          ],
+          [
+            -302,
+            152,
+            302,
+            152
+          ],
+          [
+            -302,
+            -152,
+            302,
+            -152
+          ],
+          [
+            -192,
+            0,
+            192,
+            0
+          ],
+          [
+            -84,
+            -280,
+            -84,
+            280
+          ],
+          [
+            84,
+            -280,
+            84,
+            280
+          ],
+          [
+            0,
+            280,
+            -192,
+            152
+          ],
+          [
+            0,
+            280,
+            192,
+            152
+          ],
+          [
+            0,
+            -280,
+            -192,
+            -152
+          ],
+          [
+            0,
+            -280,
+            192,
+            -152
+          ],
+          [
+            -192,
+            152,
+            -84,
+            0
+          ],
+          [
+            192,
+            -152,
+            84,
+            0
+          ]
+        ],
+        "villages": [
+          [
+            -36,
+            34
+          ],
+          [
+            36,
+            -34
+          ],
+          [
+            -216,
+            38
+          ],
+          [
+            216,
+            -38
+          ],
+          [
+            -168,
+            -42
+          ],
+          [
+            168,
+            42
+          ],
+          [
+            -56,
+            268
+          ],
+          [
+            56,
+            -268
+          ],
+          [
+            -112,
+            186
+          ],
+          [
+            112,
+            -186
+          ],
+          [
+            -38,
+            118
+          ],
+          [
+            38,
+            -118
+          ],
+          [
+            216,
+            152
+          ],
+          [
+            -216,
+            -152
+          ],
+          [
+            -248,
+            220
+          ],
+          [
+            248,
+            -220
+          ],
+          [
+            -136,
+            -230
+          ],
+          [
+            136,
+            230
+          ]
+        ],
+        "sites": [
+          "Южный штаб",
+          "Северный штаб",
+          "Западный плацдарм",
+          "Центральный узел",
+          "Восточный плацдарм",
+          "Южный арсенал · боеприпасы",
+          "Южный парк · топливо",
+          "Северный арсенал · боеприпасы",
+          "Северный парк · топливо"
+        ],
+        "sectors": [
+          {
+            "x": 0,
+            "z": 280,
+            "resource": "manpower"
+          },
+          {
+            "x": 0,
+            "z": -280,
+            "resource": "manpower"
+          },
+          {
+            "x": -192,
+            "z": 0,
+            "resource": "victory"
+          },
+          {
+            "x": 0,
+            "z": 0,
+            "resource": "victory"
+          },
+          {
+            "x": 192,
+            "z": 0,
+            "resource": "victory"
+          },
+          {
+            "x": -84,
+            "z": 152,
+            "resource": "ammo"
+          },
+          {
+            "x": 84,
+            "z": 152,
+            "resource": "fuel"
+          },
+          {
+            "x": 84,
+            "z": -152,
+            "resource": "ammo"
+          },
+          {
+            "x": -84,
+            "z": -152,
+            "resource": "fuel"
+          }
+        ],
+        "links": [
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            1,
+            8
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            6,
+            3
+          ],
+          [
+            6,
+            4
+          ],
+          [
+            7,
+            3
+          ],
+          [
+            7,
+            4
+          ],
+          [
+            8,
+            2
+          ],
+          [
+            8,
+            3
+          ]
+        ],
+        "description": "Огромная карта 640 × 640 м: 18 поселений, лесополосы, диагональные дороги и широкие обходы без реки. Девять связанных секторов и три передовые позиции."
+      },
+      "counts": {
+        "tree": 1100,
+        "house": 75,
+        "wall": 79,
+        "fence": 69
+      },
+      "layoutSha256": "bbfd6b6331dc3485d76b22aa8f93abef4b2581349b630e6b99e1b791c26a9f27"
+    }
+  ],
+  "legacyLayoutSha256": {
+    "farmland": "82288e2f203c157cf4e3aee7c5a9bb58dd1d38d9fc52783ad898bf6bdbc80cb9",
+    "railway": "df61d6572a8d9e44e96393574e5c4fcb61e1118aa8df72ab41fcee48fe84930e",
+    "crossing": "ca610754e830e3e87f64a2577fd1f778e1248654197820ffc7ae405436abcaa4",
+    "valley": "19da8d66c2105e197ec52ff7259decc2faf58f1016988c034e93b1d9d1595ba0",
+    "forest": "021ff1dd6cc0610994be2e5dde028d3cdef64c3b6b5117efa56048a92ae3aa67"
+  },
+  "targeted": {
+    "command": "npx tsx --test tests/largeMaps.test.ts",
+    "initialMapCases": 11,
+    "aiReproductionBefore": {
+      "tests": 2,
+      "failures": 2,
+      "state": "Отряды остаются у собственных тыловых ресурсов и штаба на обеих новых картах."
+    },
+    "finalTests": 13,
+    "finalPass": 13,
+    "heavyRoutes": 36,
+    "modesAndArmies": "Все три армии ×0/1/2/3/5 на обеих картах; обучение сохраняет прежнюю crossing."
+  },
+  "diagnosis": {
+    "initialNaturalRiverCases": 6,
+    "initialReached600WithoutWinner": 6,
+    "cause": "Абсолютный штраф расстояния0.51 перекрывал выгоду от далёкого передового сектора.",
+    "fix": "Умножение только этого штрафа на min(1,144/extent). На пяти прежних картах множитель1; дальности оружия, скорости, экономика и популяция не масштабируются."
+  },
+  "naturalBattles": {
+    "command": "tests/combinedArms.ts --world=<frontier|district> [--soviet]",
+    "conditions": "Обычный старт supply, level2, player0, СССР/США против Германии, seed19440606/19441011/19441012. strategy обеих сторон каждые1.25с, автоматический think выключен. Без введённых извне подразделений/ресурсов.",
+    "cases": [
+      {
+        "seed": 19440606,
+        "worldId": "district",
+        "armies": [
+          2,
+          1
+        ],
+        "simulatedSeconds": 351.6500000000457,
+        "winner": 0,
+        "compared": 300,
+        "maxSquads": 12,
+        "maxShells": 8,
+        "maxRevision": 17,
+        "survivors": [
+          30,
+          27
+        ],
+        "elapsedMs": 34411.646921
+      },
+      {
+        "seed": 19441011,
+        "worldId": "district",
+        "armies": [
+          2,
+          1
+        ],
+        "simulatedSeconds": 252.7000000000232,
+        "winner": 1,
+        "compared": 300,
+        "maxSquads": 11,
+        "maxShells": 8,
+        "maxRevision": 23,
+        "survivors": [
+          29,
+          26
+        ],
+        "elapsedMs": 26787.165515
+      },
+      {
+        "seed": 19441012,
+        "worldId": "district",
+        "armies": [
+          2,
+          1
+        ],
+        "simulatedSeconds": 392.50000000005497,
+        "winner": 1,
+        "compared": 300,
+        "maxSquads": 11,
+        "maxShells": 8,
+        "maxRevision": 12,
+        "survivors": [
+          27,
+          27
+        ],
+        "elapsedMs": 20079.136574000004
+      },
+      {
+        "seed": 19440606,
+        "worldId": "district",
+        "armies": [
+          0,
+          1
+        ],
+        "simulatedSeconds": 224.20000000001673,
+        "winner": 1,
+        "compared": 300,
+        "maxSquads": 11,
+        "maxShells": 8,
+        "maxRevision": 17,
+        "survivors": [
+          29,
+          28
+        ],
+        "elapsedMs": 20218.891452000003
+      },
+      {
+        "seed": 19441011,
+        "worldId": "district",
+        "armies": [
+          0,
+          1
+        ],
+        "simulatedSeconds": 251.4000000000229,
+        "winner": 0,
+        "compared": 300,
+        "maxSquads": 13,
+        "maxShells": 8,
+        "maxRevision": 23,
+        "survivors": [
+          28,
+          27
+        ],
+        "elapsedMs": 29047.253201000003
+      },
+      {
+        "seed": 19441012,
+        "worldId": "district",
+        "armies": [
+          0,
+          1
+        ],
+        "simulatedSeconds": 245.90000000002166,
+        "winner": 1,
+        "compared": 300,
+        "maxSquads": 11,
+        "maxShells": 9,
+        "maxRevision": 10,
+        "survivors": [
+          26,
+          27
+        ],
+        "elapsedMs": 17193.770698
+      },
+      {
+        "seed": 19440606,
+        "worldId": "frontier",
+        "armies": [
+          2,
+          1
+        ],
+        "simulatedSeconds": 256.95000000002415,
+        "winner": 1,
+        "compared": 300,
+        "maxSquads": 13,
+        "maxShells": 9,
+        "maxRevision": 16,
+        "survivors": [
+          28,
+          30
+        ],
+        "elapsedMs": 17951.604885
+      },
+      {
+        "seed": 19441011,
+        "worldId": "frontier",
+        "armies": [
+          2,
+          1
+        ],
+        "simulatedSeconds": 280.8500000000296,
+        "winner": 1,
+        "compared": 300,
+        "maxSquads": 13,
+        "maxShells": 9,
+        "maxRevision": 19,
+        "survivors": [
+          28,
+          28
+        ],
+        "elapsedMs": 11757.409604
+      },
+      {
+        "seed": 19441012,
+        "worldId": "frontier",
+        "armies": [
+          2,
+          1
+        ],
+        "simulatedSeconds": 289.6500000000316,
+        "winner": 0,
+        "compared": 300,
+        "maxSquads": 12,
+        "maxShells": 8,
+        "maxRevision": 17,
+        "survivors": [
+          30,
+          27
+        ],
+        "elapsedMs": 21130.416669000002
+      },
+      {
+        "seed": 19440606,
+        "worldId": "frontier",
+        "armies": [
+          0,
+          1
+        ],
+        "simulatedSeconds": 335.9500000000421,
+        "winner": 1,
+        "compared": 300,
+        "maxSquads": 14,
+        "maxShells": 9,
+        "maxRevision": 14,
+        "survivors": [
+          28,
+          26
+        ],
+        "elapsedMs": 27213.970007
+      },
+      {
+        "seed": 19441011,
+        "worldId": "frontier",
+        "armies": [
+          0,
+          1
+        ],
+        "simulatedSeconds": 244.90000000002144,
+        "winner": 1,
+        "compared": 300,
+        "maxSquads": 14,
+        "maxShells": 9,
+        "maxRevision": 13,
+        "survivors": [
+          28,
+          28
+        ],
+        "elapsedMs": 25352.339322999997
+      },
+      {
+        "seed": 19441012,
+        "worldId": "frontier",
+        "armies": [
+          0,
+          1
+        ],
+        "simulatedSeconds": 271.45000000002744,
+        "winner": 1,
+        "compared": 300,
+        "maxSquads": 14,
+        "maxShells": 9,
+        "maxRevision": 9,
+        "survivors": [
+          30,
+          30
+        ],
+        "elapsedMs": 13434.333428999998
+      }
+    ],
+    "finished": 12,
+    "simulatedSeconds": 3398.1,
+    "loadChecks": 12,
+    "loadMethod": "Снимок на40с, точное равенство simulation state каждого из300 шагов за15с. Затем продолжает исходный матч."
+  },
+  "browser": {
+    "engine": "Chromium/Linux",
+    "quality": 0,
+    "muted": true,
+    "touchEmulation": true,
+    "cases": [
+      {
+        "world": "frontier",
+        "side": 2,
+        "width": 740,
+        "height": 360,
+        "edge": 512,
+        "fog": 640,
+        "maxZoom": 180,
+        "miniCamera": {
+          "x": 230.40000986582476,
+          "z": -204.80001973164957,
+          "zoom": 180,
+          "world": "frontier",
+          "error": 0
+        },
+        "savedAndLoaded": true,
+        "rotation": {
+          "width": 360,
+          "scroll": 360,
+          "wide": []
+        },
+        "errors": []
+      },
+      {
+        "world": "district",
+        "side": 1,
+        "width": 390,
+        "height": 844,
+        "edge": 640,
+        "fog": 768,
+        "maxZoom": 220,
+        "miniCamera": {
+          "x": 288.00002639358104,
+          "z": -255.99998680320942,
+          "zoom": 220,
+          "world": "district",
+          "error": 0
+        },
+        "savedAndLoaded": true,
+        "rotation": {
+          "width": 844,
+          "scroll": 844,
+          "wide": []
+        },
+        "errors": []
+      },
+      {
+        "world": "frontier",
+        "side": 0,
+        "width": 960,
+        "height": 540,
+        "edge": 512,
+        "fog": 640,
+        "maxZoom": 180,
+        "miniCamera": {
+          "x": 230.40000657635142,
+          "z": -204.8000131527029,
+          "zoom": 180,
+          "world": "frontier",
+          "error": 0
+        },
+        "savedAndLoaded": true,
+        "rotation": {
+          "width": 540,
+          "scroll": 540,
+          "wide": []
+        },
+        "errors": []
+      },
+      {
+        "world": "district",
+        "side": 2,
+        "width": 320,
+        "height": 568,
+        "edge": 640,
+        "fog": 768,
+        "maxZoom": 220,
+        "miniCamera": {
+          "x": 288.00003126172317,
+          "z": -255.99998436913842,
+          "zoom": 220,
+          "world": "district",
+          "error": 0
+        },
+        "savedAndLoaded": true,
+        "rotation": {
+          "width": 568,
+          "scroll": 568,
+          "wide": []
+        },
+        "errors": []
+      }
+    ],
+    "checks": "Меню/начало, все армии на четырёх видах, переход сектора, миникарта за старую границу144м, отдаление колесом до180/220, сохранение/загрузка координат/zoom/fog, вращение/возврат, отсутствие ошибок.",
+    "rotationDiagnostic": "Первый тест читал scrollWidth сразу после setViewportSize и увидел старую ширину canvas. После ожидания двух requestAnimationFrame переполнение не воспроизвелось; приложение для этого не менялось. Драйвер возвращает краткие поля снимка вместо всей карты fog через CDP.",
+    "render": {
+      "engine": "chromium",
+      "switches": 8,
+      "stable": [
+        {
+          "id": "frontier",
+          "memory": {
+            "geometries": 106,
+            "textures": 6
+          },
+          "children": 4,
+          "orbit": 2,
+          "error": 0
+        },
+        {
+          "id": "district",
+          "memory": {
+            "geometries": 106,
+            "textures": 6
+          },
+          "children": 4,
+          "orbit": 2,
+          "error": 0
+        }
+      ],
+      "errors": []
+    },
+    "renderConditions": "8 переключений; для осмотра сверху туман специально выключен, камера вне обычного игрового положения. Это не раскрытие карты в обычном бою. Числа106 geometries/6 textures — счётчики WebGL, не физическая RAM/телефонный FPS.",
+    "static": [
+      {
+        "width": 320,
+        "height": 568,
+        "world": "district",
+        "layout": {
+          "width": 307,
+          "scroll": 307,
+          "buttons": [
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            }
+          ]
+        },
+        "savedAndLoaded": true,
+        "errors": []
+      },
+      {
+        "width": 740,
+        "height": 360,
+        "world": "frontier",
+        "layout": {
+          "width": 540,
+          "scroll": 540,
+          "buttons": [
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            }
+          ]
+        },
+        "savedAndLoaded": true,
+        "errors": []
+      }
+    ],
+    "staticRoute": "/rubezh-1944/"
+  },
+  "unitTests": {
+    "command": "npm test",
+    "tests": 1172,
+    "pass": 1172,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMs": 133140.522676
+  },
+  "build": {
+    "command": "npm run build",
+    "success": true,
+    "durationSeconds": 6.76,
+    "warning": "Vite JS chunk >500kB"
+  },
+  "rootBuildFiles": [
+    "app.webmanifest",
+    "badge-192.png",
+    "badge-512.png",
+    "breeze.wav",
+    "cannon.wav",
+    "crash.wav",
+    "distant.wav",
+    "emblem.svg",
+    "impact.wav",
+    "index.html",
+    "motor.wav",
+    "reload.wav",
+    "rifle.wav",
+    "stride.wav",
+    "sw.js",
+    "assets/index-OPyG_JVv.js",
+    "assets/index-D3BOhKiy.css"
+  ],
+  "classicSha256": {
+    "classic/index.html": "0581bd4aa77a7b0a9c16df598ee4d5613d17c715b17ecfb4e7330c2a0b4be1a9",
+    "classic/textures/material0.jpg": "406ceca3e80f5c71a51eff334f8ca22c817858c23d396341a67cf4108a7c7b34",
+    "classic/textures/material1.jpg": "59f0ddfe458c547603692d5d35292589facc84b3de08abff7c59b61538146add",
+    "classic/textures/material2.jpg": "3392eed5271caa4b6ee61f943eefd6f50e1c9ffa8ccb392ee99f1fe65a5d6796",
+    "classic/textures/material3.jpg": "90b64020b03113dc634ffd277e85c093fb6182fe008b8ea403b69cf69cbfe80c",
+    "classic/vendor/LICENSE": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454",
+    "classic/vendor/three.module.js": "ce1fa418de16a19495a9f72495580e3015d7745c296d3ce0485897f902ddedfb"
+  },
+  "limits": [
+    "Это оригинальные карты, а не перенесённые схемы/материалы CoH.",
+    "512/640 — номинальные поля; центр юнита ограничен extent-1м, фон больше. Наш640 крупнее многих полей CoH2; равенство темпа, баланса и числа игроков не утверждается.",
+    "Бой двух сторон и популяция30 сохранены. Серия из12 seed-сценариев не доказывает общий баланс.",
+    "Нет приёмки физических Android/iOS или Safari/WebKit. Большие карты требуют отдельной мобильной проверки."
+  ],
+  "artifactsSha256": {
+    "docs/evidence/LARGE_MAPS_frontier_aerial.png": "8e1e5e741f6c7bacb11dadd5ab5d89814a203ed205da725aebb419355da9aa4a",
+    "docs/evidence/LARGE_MAPS_district_aerial.png": "fcda92d1005fe91fed78043d382fc717047936ab9cc2e2456cf54f02cee32be0",
+    "docs/evidence/LARGE_MAPS_frontier_740.png": "9d8429d6c0c64fa584dca6b67ba5fecc0fc5b3d6f38090f3d8550434a9ec3e00",
+    "docs/evidence/LARGE_MAPS_district_390.png": "6ab1f6486ac98ad8a1e6cbf3fbbe5e79e1aad4705eb3f35c4e3f7e2d5890b0d9",
+    "src/worlds.ts": "7328578e70d836fd1f2f02a33c27989f8871b6777921c0951fbf41e44469d6fb",
+    "src/maps.ts": "ceece518f3e07e7c66f032157ee4449c0a2749a814565c2efbd703fe2b4235eb",
+    "src/terrain.ts": "886d2b3306fbce466147adfc16ad32cfc8ad322059eacb5d36876cf34e9bcea4",
+    "src/view.ts": "44259227673c47723884dcb2dfb04133587383074c6ffc8da60972548e083199",
+    "src/strategy.ts": "8c82c8f724182aaf0a60796437b422360067e822b96f7478b248a88267cce3a2",
+    "src/main.ts": "55c77d8f568e2e75799727dff6c4e67f724d40f1acb848a4068ffa35e4469762",
+    "tests/largeMaps.test.ts": "43d8e3d29a2426651f70904ceb26aec6f60ec8b7f9b43c0b66ae03261f91e68b",
+    "tests/largeMaps.mjs": "ec0b71efc0096fe4920bde9b1450ff3f6a6a6fff7780f5ad38a637877ed43b2b",
+    "tests/largeMapsRender.mjs": "ebd4fa7396f0313be2ba819b06ed961d5b1208268449835b5f63808cbffe7d3f",
+    "tests/largeMapsStatic.mjs": "3672be1128fcd5d19c259dc53d47fc4570af211ffe683fa5378fe9532b7e318b"
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "scope": "CoH2 metadata examples with an additional web check of WorldBuilder tutorials through Firecrawl",
+  "source": {
+    "url": "https://github.com/platoon-of-zeroes/poz2/blob/68b1514b00e6d32ff36cf5530f949a5e690fd640/crates/poz2-map/src/playable_frame.rs",
+    "commit": "68b1514b00e6d32ff36cf5530f949a5e690fd640",
+    "path": "crates/poz2-map/src/playable_frame.rs",
+    "blob": "057225e0bf98759c5666d940b17966b92de4e0cf",
+    "method": "Source separates mapsize from a playable frame measured on installed-game minimap pictures (patch4.0.24336.0), estimated side accuracy about1metre."
+  },
+  "examples": [
+    {
+      "id": "2p_angoville_farms",
+      "mapsize": [
+        320,
+        320
+      ],
+      "estimatedPlayable": [
+        264.6,
+        259.6
+      ]
+    },
+    {
+      "id": "2p_faymonville_approach",
+      "mapsize": [
+        384,
+        320
+      ],
+      "estimatedPlayable": [
+        330,
+        252
+      ]
+    },
+    {
+      "id": "6p_angermuende",
+      "mapsize": [
+        640,
+        384
+      ],
+      "estimatedPlayable": [
+        523.8,
+        292.6
+      ]
+    },
+    {
+      "id": "6p_hill_331",
+      "mapsize": [
+        512,
+        512
+      ],
+      "estimatedPlayable": [
+        475.3,
+        465.7
+      ]
+    },
+    {
+      "id": "8p_narva_v2",
+      "mapsize": [
+        672,
+        704
+      ],
+      "estimatedPlayable": [
+        494.9,
+        555.5
+      ]
+    }
+  ],
+  "access": {
+    "officialModding": "Direct Cloud shell CONNECT403; tutorial subsequently read via Firecrawl with HTTP200.",
+    "firecrawl": "Connected, web search and two page retrievals completed; findings in COH2_MAP_SCALE_WEB.json.",
+    "availableSource": "GitHub connector accessed the public source above."
+  },
+  "design": {
+    "frontier": {
+      "edge": 512,
+      "area": 262144
+    },
+    "district": {
+      "edge": 640,
+      "area": 409600
+    },
+    "note": "Our dimensions describe the intended playable footprint (actual centre bound is extent-1m); the scenery margin is larger. Original layouts, not reproduced CoH scenarios. Similar order of magnitude; not a claim of equal travel times, balance, or player counts."
+  }
+}

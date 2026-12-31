@@ -38,3 +38,5 @@ TypeScript в строгом режиме, Three.js `^0.180.0`, Vite `^7.3.8`; �
 - Графический пресет выбирает пользователь. Класс Adaptive сохранился в quality.ts, но наличие класса не означает его использование в main.
 - `npm run build` выполняет `tsc`, Vite и генерацию автономного кэша. `dist/` и `reports/` исключены из Git исходников.
 
+
+Карты frontier/district (0.20.86): определения512/640м и optional maxZoom в worlds, генератор в maps и фон в terrain. Новые поля сохраняют девять секторов; strategy нормализует только расстояние при extent>144. Регрессия — tests/largeMaps.test.ts, браузер — largeMaps.mjs/Render.mjs/Static.mjs. Старые5 layout SHA сохранены в LARGE_MAPS.json.
