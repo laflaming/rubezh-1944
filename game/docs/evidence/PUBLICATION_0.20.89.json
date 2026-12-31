@@ -1,0 +1,34 @@
+{
+  "version": "0.20.89",
+  "releaseCommit": "9795d1ea08408689684998903c3bd9dbf73588de",
+  "applicationCommit": "0d05658",
+  "push": {
+    "mode": "atomic non-force",
+    "branches": [
+      "main",
+      "gh-pages"
+    ],
+    "success": true
+  },
+  "remoteTree": {
+    "files": 652,
+    "remoteFiles": 652,
+    "mismatch": []
+  },
+  "rootBuildFiles": 17,
+  "classicFilesPreserved": 7,
+  "pages": {
+    "run": 53020426932,
+    "commit": "9795d1ea08408689684998903c3bd9dbf73588de",
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": [
+      { "name": "build", "status": "completed", "conclusion": "success" },
+      { "name": "deploy", "status": "completed", "conclusion": "success" },
+      { "name": "report-build-status", "status": "completed", "conclusion": "success" }
+    ],
+    "url": "https://github.com/laflaming/rubezh-1944/actions/runs/53020426932"
+  },
+  "checks": "25 addressed tests including100 heavy routes; final1250/1250 full tests; build; 8 natural battles and8 exact loads; 4 touch browser cases plus static root320/740. Final strict source/docs diff-check passed; generated JS shader whitespace checked with blank-at-eol disabled; exact root/dist and classic hashes. Generated Matplotlib SVG trailing spaces normalized in follow-up; XML and path tokens unchanged.",
+  "http": "Remote release verified through GitHub API and local root under /rubezh-1944/. Physical mobile acceptance remains open."
+}
