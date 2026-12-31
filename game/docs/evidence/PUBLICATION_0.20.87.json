@@ -1,0 +1,33 @@
+{
+  "version": "0.20.87",
+  "releaseCommit": "0eb39a2dbcab8ef495533e5d9c52fafb232abcba",
+  "push": {
+    "mode": "atomic non-force",
+    "branches": [
+      "main",
+      "gh-pages"
+    ],
+    "success": true
+  },
+  "remoteTree": {
+    "files": 622,
+    "remoteFiles": 622,
+    "mismatch": []
+  },
+  "rootBuildFiles": 17,
+  "classicFilesPreserved": 7,
+  "pages": {
+    "run": 52931926414,
+    "commit": "0eb39a2dbcab8ef495533e5d9c52fafb232abcba",
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": [
+      { "name": "build", "status": "completed", "conclusion": "success" },
+      { "name": "deploy", "status": "completed", "conclusion": "success" },
+      { "name": "report-build-status", "status": "completed", "conclusion": "success" }
+    ],
+    "url": "https://github.com/laflaming/rubezh-1944/actions/runs/52931926414"
+  },
+  "checks": "1200/1200 full tests, 28 targeted, build, 12 natural battles and exact saves, four UI cases and static root320/740. Strict staged source/docs diff-check; generated JS blank-at-eol disabled for shader strings, exact equality to dist.",
+  "http": "Local root served under /rubezh-1944/. Remote publication verified through GitHub API; direct github.io previously blocked by Cloud proxy."
+}
