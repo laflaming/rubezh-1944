@@ -1,11 +1,18 @@
+import {
+  cancelFieldWork,
+  fieldWorkStep,
+  engineerCombat,
+  fieldAI,
+  fieldLabel,
+} from "./fieldEngineering";
 import { facilitySpecs } from "./base";
 import type { Army } from "./armies";
 import { alive, center, order, recruit, type Squad } from "./units";
 import { visible, type Battle } from "./combat";
 import { pt, dist, free, water, type Point, type Block } from "./map";
 import { worldOf } from "./worlds";
-import { supplied, request } from "./supply";
-import { hullRadius } from "./weapons";
+import { costs } from "./supply";
+import { hullRadius, dangerRadius } from "./weapons";
 import { resetBounds } from "./cohesion";
 
 export const engineerNames = ["Тыловой эшелон", "Пионеры", "Сапёры"];
@@ -15,7 +22,7 @@ export const engineerRules = {
   reach: 6,
   limit: 6,
   hp: 140,
-  repairBonus: 2,
+  repairBonus: 6,
 };
 type Job = (
   | {
@@ -28,6 +35,13 @@ type Job = (
   | { kind: "repair"; target: number }
 ) & { cancelled?: true };
 export type EngineerState = {
+  work?: import("./fieldEngineering").Work;
+  equipment?: "sweeper" | "flamer";
+  specialKind?: "aid" | "volley";
+  specialUntil?: number;
+  specialTarget?: number;
+  nextSpecial?: number;
+  nextFlame?: number;
   building?: number;
   job?: Job;
   interruptedUntil?: number;
@@ -48,10 +62,15 @@ export function recruitEngineer(
   return s;
 }
 export function cancelEngineering(g: Battle, s: Squad, interrupted = false) {
+  cancelFieldWork(g, s);
   const state = s.engineer,
     job = state?.job;
   if (state?.building != null) state.building = undefined;
   if (!state || !job) return;
+  if (job.kind === "repair") {
+    const target = g.squads[job.target];
+    if (target?.vehicle) target.vehicle.repair = false;
+  }
   if (job.kind === "sandbags" && g.supply)
     g.supply.teams[s.team].men += job.paid;
   state.job = undefined;
@@ -59,10 +78,19 @@ export function cancelEngineering(g: Battle, s: Squad, interrupted = false) {
   if (interrupted) state.interruptedUntil = g.time + 3;
 }
 function ready(g: Battle, s: Squad) {
-  if (!s.engineer || !g.supply || g.winner >= 0) return "Работа недоступна";
+  if (!s.engineer || g.winner >= 0) return "Работа недоступна";
   if (s.carrier != null || s.boarding != null || s.house != null)
     return "Сначала выйдите из дома или БТР";
   if (alive(s).length < 2) return "Нужны два бойца";
+  if (
+    g.shells.some(
+      (f) =>
+        f.kind === "barrage" &&
+        f.age > 0 &&
+        dist(center(s), f.from) < dangerRadius,
+    )
+  )
+    return "Площадка под обстрелом";
   if (s.stress >= 0.65 || alive(s).some((m) => m.hit > 0))
     return "Расчёт под огнём";
   return "";
@@ -138,7 +166,9 @@ function siteReason(g: Battle, s: Squad, b: Block) {
 export function buildStatus(g: Battle, s: Squad, p: Point) {
   const error = ready(g, s);
   if (error) return error;
-  if (s.engineer!.job) return "Сначала отмените текущую работу";
+  if (!g.supply) return "Нужно снабжение";
+  if (s.engineer!.job || s.engineer!.work)
+    return "Сначала отмените текущую работу";
   if (!Number.isFinite(p.x + p.z)) return "За границей карты";
   if (alive(s).filter((m) => dist(m, p) <= engineerRules.reach).length < 2)
     return "Подведите двух бойцов ближе: 6 м";
@@ -184,6 +214,7 @@ function repairReason(g: Battle, s: Squad, target: Squad) {
   if (!target.vehicle || target.team !== s.team || !alive(target).length)
     return "Нужна своя повреждённая машина";
   if (target.men[0].hp >= 100) return "Ремонт не требуется";
+  if (target.men[0].hit > 0) return "Машина под огнём";
   if (target.men[0].route.length || Math.abs(target.vehicle.speed) > 0.1)
     return "Сначала остановите машину";
   if (
@@ -191,12 +222,6 @@ function repairReason(g: Battle, s: Squad, target: Squad) {
       .length < 2
   )
     return "Подведите двух бойцов ближе: 6 м";
-  if (
-    !g.supply ||
-    !supplied(g.supply, s.team, center(s)) ||
-    !supplied(g.supply, s.team, target.men[0])
-  )
-    return "Нужна база или связанный сектор";
   if (
     g.squads.some(
       (u) =>
@@ -212,12 +237,19 @@ function repairReason(g: Battle, s: Squad, target: Squad) {
 export function startEngineeringRepair(g: Battle, s: Squad, target: Squad) {
   const error =
     ready(g, s) ||
-    (s.engineer!.job ? "Сначала отмените текущую работу" : "") ||
+    (s.engineer!.job || s.engineer!.work || s.engineer!.building != null
+      ? "Сначала отмените текущую работу"
+      : "") ||
     repairReason(g, s, target);
   if (error) return error;
   if (!target.vehicle!.repair) {
-    const paid = request(g, s.team, "repair", target);
-    if (paid) return paid;
+    if (g.supply) {
+      if (g.supply.teams[s.team].fuel < costs.repair.fuel) return "Не хватает топлива";
+      g.supply.teams[s.team].fuel -= costs.repair.fuel;
+    }
+    target.vehicle!.repair = true;
+    target.men[0].route = [];
+    target.marchContact = undefined;
   }
   hold(s);
   s.engineer!.approach = undefined;
@@ -226,6 +258,8 @@ export function startEngineeringRepair(g: Battle, s: Squad, target: Squad) {
   return "";
 }
 export function engineering(g: Battle, dt: number) {
+  fieldWorkStep(g, dt);
+  engineerCombat(g, dt);
   const assisted = new Set<number>();
   for (const s of g.squads) {
     const state = s.engineer,
@@ -297,28 +331,35 @@ export function engineerLabel(g: Battle, s: Squad) {
     state.building == null ? undefined : g.base?.facilities[state.building];
   if (building && g.blocks[building.block]?.hp > 0)
     return `Стройка ${Math.floor((building.progress / facilitySpecs[building.kind].time) * 100)}%`;
+  if (state.work)
+    return (
+      fieldLabel(state.work.kind) +
+      " " +
+      Math.floor(Math.min(1, state.work.progress / state.work.seconds) * 100) +
+      "%"
+    );
   if (state.job?.kind === "sandbags")
     return `Мешки ${Math.floor(Math.min(1, state.job.progress / engineerRules.seconds) * 100)}%`;
-  if (state.job?.kind === "repair") return "Помощь в ремонте";
+  if (state.job?.kind === "repair") return "Ремонт техники";
   if ((state.interruptedUntil ?? 0) > g.time) return "Работа прервана";
   return alive(s).length < 2 ? "Нужны два бойца" : "Готов к работе";
 }
 export function engineerAI(g: Battle, s: Squad, contacts = g.contacts(s.team)) {
   const state = s.engineer!;
-  if (state.job || state.building != null) return true;
+  if (
+    state.job?.kind === "repair" &&
+    !g.squads[state.job.target]?.vehicle?.repair
+  )
+    cancelEngineering(g, s);
+  if (state.job || state.work || state.building != null) return true;
+  if (fieldAI(g, s, contacts)) return true;
   if (ready(g, s) || contacts.some((u) => dist(center(u), center(s)) < 14)) {
     state.approach = undefined;
     return false;
   }
   const damaged = g
     .side(s.team)
-    .filter(
-      (u) =>
-        u.vehicle &&
-        u.men[0].hp < 95 &&
-        supplied(g.supply!, s.team, u.men[0]) &&
-        !u.men[0].route.length,
-    )
+    .filter((u) => u.vehicle && u.men[0].hp < 95 && !u.men[0].route.length)
     .sort((a, b) => dist(center(s), a.men[0]) - dist(center(s), b.men[0]))[0];
   if (damaged && dist(center(s), damaged.men[0]) < 30) {
     if (!startEngineeringRepair(g, s, damaged)) return true;
@@ -346,4 +387,23 @@ export function engineerAI(g: Battle, s: Squad, contacts = g.contacts(s.team)) {
     if (!startSandbags(g, s, p)) return true;
   }
   return false;
+}
+
+export function repairCrew(g: Battle, target: Squad) {
+  return g
+    .side(target.team)
+    .filter(
+      (s) =>
+        s.engineer &&
+        !s.engineer.job &&
+        !s.engineer.work &&
+        s.engineer.building == null &&
+        !ready(g, s) &&
+        alive(s).filter((m) => dist(m, target.men[0]) <= engineerRules.reach)
+          .length >= 2,
+    )
+    .sort(
+      (a, b) =>
+        dist(center(a), center(target)) - dist(center(b), center(target)),
+    )[0];
 }

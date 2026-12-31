@@ -1,3 +1,4 @@
+import { addRepairCrew } from "./repairCrewFixture";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Battle } from "../src/combat";
@@ -165,6 +166,7 @@ test("manual move, hull turn, aimed fire and paid repair cancel the plan", () =>
       s.men[0].hp = 60;
       g.supply!.teams[0].fuel = 100;
       g.supply!.nodes[0].z = 18;
+      addRepairCrew(g, s);
       assert.equal(request(g, 0, "repair", s), "");
     }
     assert.equal(s.vehicle!.coverMove, undefined);

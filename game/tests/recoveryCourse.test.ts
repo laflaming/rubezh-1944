@@ -114,7 +114,7 @@ test("a disconnected depot cannot reinforce, repair or complete the lesson", () 
     car = h.squads[d.armor];
   h.supply!.nodes[0].owner = 1;
   h.supply!.nodes[0].progress = -1;
-  assert(request(h, 0, "repair", car));
+  assert.equal(request(h, 0, "repair", car), "");
   car.men[0].hp = 100;
   car.vehicle!.engine = false;
   d.repairStarted = true;

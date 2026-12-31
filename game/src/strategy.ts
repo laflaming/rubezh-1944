@@ -1,3 +1,4 @@
+import { repairCrew } from "./engineer";
 import { baseAI } from "./base";
 import { recoverCoveredArmor } from "./coverRecovery";
 import { mortarAI, mortarRules } from "./mortar";
@@ -94,6 +95,7 @@ function delivery(g: Battle, car: Squad, reserved: Point[]) {
 }
 export function strategy(g: Battle, t: number) {
   baseAI(g, t);
+  for (const s of g.side(t)) if (s.engineer) engineerAI(g, s, g.contacts(t));
   const map = g.supply!,
     bank = map.teams[t],
     own = g.side(t),
@@ -360,11 +362,32 @@ export function strategy(g: Battle, t: number) {
             ),
         );
     }
+    if (
+      g.level &&
+      s.vehicle &&
+      (s.men[0].hp < 64 || damagedSystems(s)) &&
+      repairCrew(g, s) &&
+      !contacts.some((u) => dist(center(u), c) < 14)
+    )
+      request(g, t, "repair", s);
     if (g.level && supplied(map, t, c)) {
       if (!s.vehicle && alive(s).length < s.men.length)
         request(g, t, "replace", s);
-      if (s.vehicle && (s.men[0].hp < 64 || damagedSystems(s)))
-        request(g, t, "repair", s);
+      if (s.vehicle && (s.men[0].hp < 64 || damagedSystems(s))) {
+        const reason = request(g, t, "repair", s);
+        if (
+          reason &&
+          bank.fuel >= costs.repair.fuel &&
+          g.side(t).some((u) => u.engineer)
+        ) {
+          // Stay at the service destination until a real repair crew reaches the hull.
+          s.men[0].route = [];
+          s.goal = center(s);
+          s.vehicle.speed = 0;
+          s.vehicle.coverMove = undefined;
+          continue;
+        }
+      }
     }
     // A cut supply line or empty manpower pool must not send survivors
     // straight back to the ford while they are waiting for replacements.

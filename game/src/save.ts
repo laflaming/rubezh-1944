@@ -1,3 +1,4 @@
+import { bindSmoke } from "./fieldEngineering";
 import type { Report } from "./recon";
 import { Battle } from "./combat";
 import { bindWorld, worlds } from "./worlds";
@@ -47,6 +48,7 @@ export function restore(data: Save) {
   const g = new Battle(state.blocks);
   Object.assign(g, state);
   bindWorld(g.blocks, g.worldId);
+  bindSmoke(g.blocks, g.fieldEngineering?.smoke ?? []);
   if (g.supply) g.supply.worldId ??= g.worldId;
   for (const s of g.squads) {
     s.army ??= g.armies[s.team];

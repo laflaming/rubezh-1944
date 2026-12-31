@@ -1,4 +1,19 @@
 import {
+  setupEngineerPanel,
+  renderEngineerPanel,
+  type ToolAction,
+} from "./engineerPanel";
+import { engineeringVisual } from "./engineeringVisual";
+import {
+  startFieldWork,
+  startFieldTarget,
+  fieldSpecs,
+  upgradeEngineer,
+  detonate,
+  engineerSpecial,
+  upgradeFieldBuilding,
+} from "./fieldEngineering";
+import {
   startBuilding,
   findBuildingSite,
   facilityAlive,
@@ -45,6 +60,7 @@ import { rank, resetBounds } from "./cohesion";
 import { nearestHouse, occupy, leave } from "./garrison";
 import { pickup, drop } from "./transport";
 import { pixelRatio } from "./quality";
+let fieldAction: { game: Battle; unit: number; action: ToolAction } | undefined;
 let basePlacement:
   { kind: FacilityKind; unit: number; game: Battle } | undefined;
 let turning = -1,
@@ -139,7 +155,7 @@ let g = new Battle(blocks, 0, 1, Math.random, true),
   started = false;
 document.body.insertAdjacentHTML(
   "beforeend",
-  '<div id="hud"><div id="slotsPreview"></div><div id="tags"></div><div id="score"></div><div id="fps"></div><button id="pause" aria-label="Пауза"></button><div id="hint"></div><div id="squadsBar"></div><div id="cards"></div><button id="lessonTarget" hidden></button><div id="actions" role="group" aria-label="Приказы выбранному отряду"><div id="maneuvers"><button id="turn" hidden></button><button id="bounds" hidden></button><button id="house" hidden></button><button id="stance" hidden></button><button id="bomb" hidden>По цели</button><button id="antiTank" hidden>ПТ</button><button id="baseBuild" hidden>База</button><button id="bags" hidden>Мешки · 20 Р</button><button id="fieldRepair" hidden>Помочь ремонту</button></div><button id="reverse" hidden>Назад</button><button id="repair" hidden>Ремонт</button><button id="group">Группа</button><button id="stop">Стоп</button><button id="back">Отход</button></div><section id="menu"></section></div>',
+  '<div id="hud"><div id="slotsPreview"></div><div id="tags"></div><div id="score"></div><div id="fps"></div><button id="pause" aria-label="Пауза"></button><div id="hint"></div><div id="squadsBar"></div><div id="cards"></div><button id="lessonTarget" hidden></button><div id="actions" role="group" aria-label="Приказы выбранному отряду"><div id="maneuvers"><button id="turn" hidden></button><button id="bounds" hidden></button><button id="house" hidden></button><button id="stance" hidden></button><button id="bomb" hidden>По цели</button><button id="antiTank" hidden>ПТ</button><button id="baseBuild" hidden>База</button><button id="engineerTools" hidden>Работы</button><button id="bags" hidden>Мешки · 20 Р</button><button id="fieldRepair" hidden>Помочь ремонту</button></div><button id="reverse" hidden>Назад</button><button id="repair" hidden>Ремонт</button><button id="group">Группа</button><button id="stop">Стоп</button><button id="back">Отход</button></div><section id="menu"></section></div>',
 );
 const el = (id: string) => document.getElementById(id)!;
 const menu = el("menu");
@@ -684,6 +700,14 @@ function update() {
   )
     basePlacement = undefined;
   el("baseBuild").hidden = !g.base || !t?.engineer;
+  el("engineerTools").hidden = !t?.engineer;
+  renderEngineerPanel(g, t, paused);
+  if (
+    fieldAction &&
+    (paused || fieldAction.game !== g || t?.id !== fieldAction.unit)
+  )
+    fieldAction = undefined;
+  engineeringVisual(g, screen);
   el("maneuvers").classList.toggle("engineer", !!t?.engineer);
   el("bags").hidden =
     !t?.engineer ||
@@ -703,14 +727,14 @@ function update() {
         : "Мешки · 20 Р";
   el("fieldRepair").textContent =
     t?.engineer?.job?.kind === "repair"
-      ? "Прервать помощь"
+      ? "Прервать ремонт"
       : engineerUnit >= 0 && engineerAction === "repair"
         ? "Отмена"
-        : "Помочь ремонту";
+        : "Ремонт техники";
   el("bags").title =
     "Мешки с песком: 20 резервов, до 6 м, 6 укреплений за бой. При отмене резервы возвращаются.";
   el("fieldRepair").title =
-    "Ускорить оплаченный ремонт своей машины у связанного сектора. Без действующего ремонта — 12 топлива; Стоп прекращает только помощь.";
+    "Только инженеры чинят технику: два бойца до 6 м, 12 топлива за начало. Вне снабжения тоже можно; Стоп прекращает ремонт.";
   el("bags").classList.toggle(
     "active",
     t?.engineer?.job?.kind === "sandbags" ||
@@ -840,7 +864,8 @@ function update() {
   el("bomb").title = t?.mortar
     ? `${mortarRules.minimum}–${mortarRules.range} м · ${mortarRules.ammo} боеп. за мину · только видимая область`
     : "";
-  el("repair").hidden = el("reverse").hidden = !t?.vehicle;
+  el("repair").hidden = true;
+  el("reverse").hidden = !t?.vehicle;
   const repair = el("repair"),
     repairing = !!t?.vehicle?.repair;
   repair.classList.toggle("active", repairing);
@@ -1037,6 +1062,7 @@ let reverse = false,
   notice = "",
   until = 0;
 function chooseEngineering(action: "sandbags" | "repair") {
+  fieldAction = undefined;
   const s = g.squads[selected[0]];
   if (paused || selected.length !== 1 || !s?.engineer) return;
   if (s.engineer.job) {
@@ -1194,16 +1220,22 @@ function unitAt(x: number, y: number, enemyVehicleOnly = false) {
   );
 }
 function beginBasePlacement(kind: FacilityKind) {
+  fieldAction = undefined;
   const current = selected.length === 1 ? g.squads[selected[0]] : undefined;
   const worker =
     current?.engineer &&
     !current.engineer.job &&
+    !current.engineer.work &&
     current.engineer.building == null
       ? current
       : g
           .side(g.player)
           .find(
-            (s) => s.engineer && !s.engineer.job && s.engineer.building == null,
+            (s) =>
+              s.engineer &&
+              !s.engineer.job &&
+              !s.engineer.work &&
+              s.engineer.building == null,
           );
   if (!worker) {
     notice = "Нужны свободные инженеры. Их можно заказать в штабе.";
@@ -1227,7 +1259,94 @@ function beginBasePlacement(kind: FacilityKind) {
   until = g.time + 3600;
 }
 el("baseBuild").onclick = () => openFactory(g, "barracks");
+setupEngineerPanel((action) => {
+  const worker = selected.length === 1 ? g.squads[selected[0]] : undefined;
+  if (paused || !worker?.engineer) return;
+  let result: string | undefined;
+  if (action === "sweeper" || action === "flamer")
+    result = upgradeEngineer(g, worker, action);
+  else if (action === "detonate") result = detonate(g, g.player);
+  else {
+    fieldAction = { game: g, unit: worker.id, action };
+    basePlacement = undefined;
+    engineerUnit = -1;
+    turning = antiTankUnit = -1;
+    targeting = aiming = reverse = group = false;
+    notice = "Укажите место или цель на карте. Стоп — отмена.";
+    until = g.time + 3600;
+  }
+  if (result != null) {
+    notice = result || "Выполнено";
+    until = g.time + 4;
+  }
+  el("engineerPanel").hidden = true;
+});
+el("engineerTools").onclick = () => {
+  el("engineerPanel").hidden = !el("engineerPanel").hidden;
+};
 function tapTerrain(x: number, y: number) {
+  if (!paused && fieldAction) {
+    const s = g.squads[fieldAction.unit],
+      k = fieldAction.action,
+      p = ground(x, y);
+    let error = "";
+    if (k in fieldSpecs)
+      error = startFieldWork(
+        g,
+        s,
+        k as import("./fieldEngineering").FieldKind,
+        p,
+      );
+    else if (["smoke", "volley", "aid"].includes(k)) {
+      const u = g.squads
+        .filter((u) => alive(u).length)
+        .sort((a, b) => dist(center(a), p) - dist(center(b), p))[0];
+      error = engineerSpecial(
+        g,
+        s,
+        k as "smoke" | "volley" | "aid",
+        p,
+        u && dist(center(u), p) < 5 ? u.id : undefined,
+      );
+    } else if (k === "disarm") {
+      const d = g.fieldEngineering?.devices
+        .filter((d) => d.active && d.revealed & (1 << g.player))
+        .sort((a, b) => dist(a, p) - dist(b, p))[0];
+      error =
+        d && dist(d, p) < 4
+          ? startFieldTarget(g, s, "disarm", d.id)
+          : "Укажите обнаруженную мину";
+    } else if (k === "salvage" || k === "recrew") {
+      const u = g.squads
+        .filter((u) => !alive(u).length)
+        .sort((a, b) => dist(a.men[0], p) - dist(b.men[0], p))[0];
+      error =
+        u && dist(u.men[0], p) < 6
+          ? startFieldTarget(g, s, k, u.id)
+          : "Укажите брошенный объект";
+    } else {
+      const b = blocks
+        .map((b, i) => ({ b, i }))
+        .filter((o) => o.b.hp > 0)
+        .sort((a, b) => dist(a.b, p) - dist(b.b, p))[0];
+      error =
+        !b || dist(b.b, p) > 6
+          ? "Укажите здание или ограду"
+          : k.startsWith("upgrade:")
+            ? upgradeFieldBuilding(
+                g,
+                g.player,
+                b.i,
+                k.slice(8) as "mg" | "medical" | "reinforce",
+              )
+            : startFieldTarget(g, s, k as "cut" | "repairBuilding", b.i);
+    }
+    notice = error || "Инженеры выполняют приказ";
+    until = g.time + 5;
+    if (!error) fieldAction = undefined;
+    return;
+  }
+
   if (!paused && basePlacement) {
     const p = ground(x, y);
     const error = startBuilding(
@@ -1485,6 +1604,7 @@ controls(
         targeting ||
         engineerUnit >= 0 ||
         !!basePlacement ||
+        !!fieldAction ||
         antiTankUnit >= 0 ||
         turning >= 0
       )
@@ -1518,6 +1638,7 @@ controls(
       targeting ||
       engineerUnit >= 0 ||
       !!basePlacement ||
+      !!fieldAction ||
       antiTankUnit >= 0 ||
       turning >= 0 ||
       !canPlace(squads) ||
@@ -1639,6 +1760,11 @@ el("group").onclick = () => {
   }
 };
 el("stop").onclick = () => {
+  if (fieldAction) {
+    fieldAction = undefined;
+    until = 0;
+    return;
+  }
   if (basePlacement) {
     basePlacement = undefined;
     until = 0;
@@ -1791,7 +1917,7 @@ function practice() {
       "4 / 6　Выберите выделенную карточку повреждённого танка",
       "4 / 6　Нажмите «К складу», чтобы подвести танк",
       "4 / 6　Дождитесь прибытия и остановки танка",
-      "5 / 6　Нажмите «Ремонт». Будет списано 12 топлива.",
+      "5 / 6　Откройте штаб → «Назначить инженеров». Цена: 12 топлива.",
       "5 / 6　Дождитесь ремонта · " + Math.ceil(car.men[0].hp) + "%",
       "6 / 6　Урок пройден. Отряд пополнен, танк исправен. Удерживайте связь со складом.",
     ][c.step];
@@ -1812,7 +1938,7 @@ function practice() {
           ? "openHQ"
           : "buy-replace"
         : c.step === 7
-          ? "repair"
+          ? "buy-repair"
           : undefined,
     );
     if (c.step === 3 && !hq.hidden) {
@@ -2162,6 +2288,7 @@ function frame(now: number) {
       antiTankUnit >= 0 ||
       engineerUnit >= 0 ||
       !!basePlacement ||
+      !!fieldAction ||
       aiming ||
       !!formationHint,
   );

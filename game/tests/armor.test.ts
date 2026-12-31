@@ -23,7 +23,7 @@ for (let x of [0, 23, -23])
     }
     assert(dist(center(t), pt(x, -6)) < 1, JSON.stringify(center(t)));
   });
-test("armor direction, ricochet, repair, wreck", () => {
+test("armor direction, ricochet, no crew self-repair, wreck", () => {
   const t = tank(0, 4, 0, 0),
     v = t.vehicle!;
   assert.equal(armorSide(t.men[0], pt(10, 0)), 1);
@@ -31,8 +31,9 @@ test("armor direction, ricochet, repair, wreck", () => {
   assert(penetrate(t, pt(0, 8), 60, 20, () => 0.1));
   assert(v.engine);
   v.repair = true;
+  const hp = t.men[0].hp;
   for (let i = 0; i < 130; i++) drive(t, [], [t], 0.05);
-  assert(!v.engine && t.men[0].hp === 100);
+  assert(v.engine && t.men[0].hp === hp);
   penetrate(t, pt(0, 8), 100, 110, () => 0.3);
   assert.equal(alive(t).length, 0);
 });

@@ -109,10 +109,6 @@ export function drive(s: Squad, blocks: Block[], squads: Squad[], dt: number) {
   v.recoil = Math.max(0, v.recoil - dt * 1.6);
   m.hit = Math.max(0, m.hit - dt);
   m.cool -= dt;
-  if (v.repair && m.hit <= 0 && Math.abs(v.speed) < 0.05) {
-    m.hp = Math.min(100, m.hp + dt * 4);
-    if (m.hp >= 100) v.tracks = v.engine = v.gun = v.repair = false;
-  }
   const wait = traffic(s, squads, blocks, dt);
   const obstacles = vehicleObstacles(blocks, v.kind);
   const radius = hullRadius(v.kind);
@@ -444,7 +440,7 @@ export function armorAI(g: Battle, s: Squad) {
     ? pt(0, sign * (worldOf(g.blocks).hub + 3))
     : pt(0, sign * (g.side(s.team).length === 1 || g.time > 42 ? 1 : 7));
   if (retreat && dist(m, point) < 3) {
-    v.repair = true;
+    // A withdrawn hull waits for an engineer; crews cannot heal themselves.
     m.route = [];
     return;
   }

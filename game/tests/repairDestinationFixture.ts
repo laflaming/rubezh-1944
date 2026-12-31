@@ -1,3 +1,4 @@
+import { addRepairCrew } from "./repairCrewFixture";
 import assert from "node:assert/strict";
 import { Battle } from "../src/combat";
 import { createMap } from "../src/maps";
@@ -54,6 +55,7 @@ export function destinationScene(
       block: 0,
       until: g.time + 60,
     };
+  const crew = addRepairCrew(g, car);
   const bank = map.teams[team];
   bank.men = bank.ammo = 0;
   bank.fuel = 24;

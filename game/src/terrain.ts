@@ -88,6 +88,8 @@ function buildBlock({
   facility,
   owner,
   unfinished,
+  fieldType,
+  upgrade,
 }: Block) {
   const batches = current.parts,
     groups = current.groups,
@@ -123,6 +125,46 @@ function buildBlock({
         rand(),
         rand(),
       );
+    return;
+  }
+  if (fieldType) {
+    if (hp <= 0) {
+      box(0x655f50, x, y + 0.15, z, w, 0.3, d);
+      return;
+    }
+    if (fieldType === "wire") {
+      for (let j = 0; j < 4; j++)
+        box(0x756953, x - w / 2 + (j * w) / 3, y + 0.55, z, 0.12, 1.1, 0.12);
+      for (const h of [0.3, 0.65, 0.95])
+        box(0x878777, x, y + h, z, w, 0.045, 0.045);
+    } else if (fieldType === "tankTrap") {
+      for (const a of [-0.8, 0.8]) {
+        box(0x555952, x + a, y + 0.65, z, 0.14, 1.8, 0.14, 0, 0, 0.8);
+        box(0x555952, x + a, y + 0.65, z, 0.14, 1.8, 0.14, 0, 0, -0.8);
+      }
+    } else if (fieldType.startsWith("cache")) {
+      for (let j = 0; j < 4; j++)
+        box(
+          fieldType === "cacheFuel" ? 0x5c6551 : 0x967c50,
+          x + ((j % 2) - 0.5) * 0.8,
+          y + 0.45,
+          z + (Math.floor(j / 2) - 0.5) * 0.8,
+          0.7,
+          0.9,
+          0.7,
+        );
+    } else {
+      box(0x77705a, x, y + 0.9, z, w, 1.8, d);
+      box(0x5d6355, x, y + 1.9, z, w + 0.2, 0.35, d + 0.2);
+      box(0x232b27, x, y + 1.05, z - d / 2 - 0.05, w * 0.6, 0.5, 0.1);
+      if (upgrade === "mg")
+        box(0x333a32, x, y + 1.05, z - d / 2 - 0.6, 0.15, 0.15, 1.2);
+      if (upgrade === "medical") {
+        box(0xd4cbb2, x, y + 2.2, z, 1.1, 0.1, 1.1);
+        box(0xba6354, x, y + 2.26, z, 0.7, 0.1, 0.2);
+        box(0xba6354, x, y + 2.27, z, 0.2, 0.1, 0.7);
+      }
+    }
     return;
   }
   if (kind === "factory") {

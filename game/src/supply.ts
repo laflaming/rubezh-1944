@@ -1,3 +1,5 @@
+import { repairCrew, startEngineeringRepair } from "./engineer";
+import { fieldIncome } from "./fieldEngineering";
 import {
   pendingProduction,
   producer,
@@ -84,6 +86,7 @@ export function createSupply(worldId: WorldId = "crossing") {
   const world = worlds[worldId];
   return {
     worldId,
+    forward: [] as (Point & { team: number })[],
     nodes: world.sectors?.map((n, i) => ({
       ...sector(n.x, n.z, i < 2 ? i : -1),
       resource: n.resource,
@@ -126,6 +129,7 @@ export function connected(s: Supply, team: number, index: number) {
 }
 export function supplied(s: Supply, team: number, p: Point) {
   return (
+    (s.forward ?? []).some((b) => b.team === team && dist(p, b) < 8) ||
     dist(p, basesOf(s)[team]) <= 6 ||
     s.nodes.some(
       (node, i) => connected(s, team, i) && dist(node, p) <= sectorRadius + 1,
@@ -239,7 +243,9 @@ export function check(g: Battle, t: number, a: Action, s?: Squad) {
       (!s.vehicle || s.men[0].hp >= 100 || s.vehicle.repair)
     )
       return "Ремонт не требуется";
-    if (!supplied(g.supply, t, center(s)))
+    if (a === "repair" && !repairCrew(g, s))
+      return "Нужны инженеры рядом: до 6 м";
+    if (a !== "repair" && !supplied(g.supply, t, center(s)))
       return "Нужна база или связанный сектор";
   }
   if (a === "barrage" && (state.nextBarrage ?? 0) > g.time)
@@ -263,6 +269,17 @@ export function request(
 ) {
   const reason = check(g, t, a, s);
   if (reason) return reason;
+  if (a === "repair" && s?.vehicle) {
+    const crew = repairCrew(g, s)!;
+    s.marchContact = undefined;
+    cancelYield(s);
+    s.vehicle.aim = undefined;
+    s.vehicle.facing = undefined;
+    s.vehicle.coverMove = undefined;
+    s.men[0].route = [];
+    s.vehicle.speed = 0;
+    return startEngineeringRepair(g, crew, s);
+  }
   const state = g.supply!.teams[t],
     price = costs[a];
   if (a === "barrage") {
@@ -345,15 +362,6 @@ export function request(
     s.strength = alive(s).length;
     s.morale = Math.min(1, s.morale + 0.08);
     state.replaced++;
-  }
-  if (a === "repair" && s?.vehicle) {
-    s.marchContact = undefined;
-    cancelYield(s);
-    s.vehicle.facing = undefined;
-    s.vehicle.coverMove = undefined;
-    s.vehicle.aim = undefined;
-    s.vehicle.repair = true;
-    s.men[0].route = [];
   }
   return "";
 }
@@ -456,12 +464,24 @@ export function logistics(g: Battle, dt: number) {
     state.men = Math.min(480, state.men + dt * rate.men);
     state.ammo = Math.min(180, state.ammo + dt * rate.ammo);
     state.fuel = Math.min(150, state.fuel + dt * rate.fuel);
+    const extra = fieldIncome(g, t);
+    state.ammo = Math.min(180, state.ammo + dt * extra.ammo);
+    state.fuel = Math.min(150, state.fuel + dt * extra.fuel);
     produce(g, t);
     for (const f of g.base?.facilities ?? [])
       if (f.team === t && facilityAlive(g, f) && !g.blocks[f.block].unfinished)
         produce(g, t, f);
     for (const u of g.side(t))
-      if (u.vehicle?.repair && !supplied(supply, t, center(u)))
+      if (
+        u.vehicle?.repair &&
+        !g
+          .side(t)
+          .some(
+            (s) =>
+              s.engineer?.job?.kind === "repair" &&
+              s.engineer.job.target === u.id,
+          )
+      )
         u.vehicle.repair = false;
     const margin = rates[1 - t].flags - rate.flags;
     if (margin > 0) g.score[t] = Math.max(0, g.score[t] - dt * margin);

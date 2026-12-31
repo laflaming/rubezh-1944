@@ -30,6 +30,7 @@ export function recruit(
   army: Army = team as Army,
 ) {
   return {
+    salvaged: undefined as boolean | undefined,
     team,
     army,
     carrier: undefined as number | undefined,
@@ -122,6 +123,7 @@ export function order(
   if (s.engineer) {
     if (s.engineer.building != null) s.engineer.building = undefined;
     if (s.engineer.job) s.engineer.job.cancelled = true;
+    if (s.engineer.work) s.engineer.work.cancelled = true;
     s.engineer.approach = undefined;
   }
   if (s.mortar) {

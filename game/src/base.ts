@@ -155,7 +155,8 @@ function builderReason(g: Battle, s: Squad | undefined) {
     return "Сначала выйдите из дома или БТР";
   if (s.stress >= 0.65 || alive(s).some((m) => m.hit > 0))
     return "Расчёт под огнём";
-  if (s.engineer.job || s.engineer.building != null) return "Инженеры заняты";
+  if (s.engineer.job || s.engineer.work || s.engineer.building != null)
+    return "Инженеры заняты";
   return "";
 }
 export function buildingReason(g: Battle, t: number, kind: FacilityKind) {
@@ -195,6 +196,7 @@ function shape(
     w: s.w,
     d: s.d,
     hp: unfinished ? s.hp * 0.2 : s.hp,
+    maxHp: s.hp,
     facility: kind,
     owner: t,
     unfinished,
@@ -441,7 +443,13 @@ export function baseAI(g: Battle, t: number) {
   if (!g.base) return;
   let worker = g
     .side(t)
-    .find((s) => s.engineer && !s.engineer.job && s.engineer.building == null);
+    .find(
+      (s) =>
+        s.engineer &&
+        !s.engineer.job &&
+        !s.engineer.work &&
+        s.engineer.building == null,
+    );
   if (!g.side(t).some((s) => s.engineer)) {
     request(g, t, "engineer");
     return;

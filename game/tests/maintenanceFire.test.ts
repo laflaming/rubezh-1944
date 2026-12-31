@@ -1,3 +1,4 @@
+import { addRepairCrew } from "./repairCrewFixture";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Battle } from "../src/combat";
@@ -20,6 +21,7 @@ function setup(team: number, level = 1) {
   const bank = g.supply!.teams[team];
   bank.men = bank.ammo = 0;
   bank.fuel = 38;
+  addRepairCrew(g, car);
   assert.equal(request(g, team, "repair", car), "");
   const warning = {
     team: 1 - team,
@@ -87,7 +89,16 @@ test("an interrupted repair does not consume another payment under the remaining
   assert.equal(bank.fuel, 26);
   assert(car.men[0].route.length > 0);
   g.shells = [];
+  car.men[0].hit = 0;
   Object.assign(car.men[0], pt(0, 15));
+  strategy(g, 0);
+  assert.equal(
+    car.vehicle!.repair,
+    false,
+    "the engineer is also still hit by the blast",
+  );
+  for (let i = 0; i < 5; i++) g.step();
+  bank.fuel = 26;
   strategy(g, 0);
   assert.equal(car.vehicle!.repair, true);
   assert.equal(bank.fuel, 26 - costs.repair.fuel);

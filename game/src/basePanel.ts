@@ -76,6 +76,7 @@ export function setupBasePanel(
           s?.team === g.player &&
           s.engineer &&
           !s.engineer.job &&
+          !s.engineer.work &&
           s.engineer.building == null &&
           alive(s).length >= 2,
       );

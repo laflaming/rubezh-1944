@@ -1,3 +1,4 @@
+import { obscured } from "./fieldEngineering";
 import { construction } from "./base";
 import { marchContacts } from "./marchContact";
 import { mortarStep, mortarAI } from "./mortar";
@@ -49,7 +50,10 @@ export function cover(m: Point, enemy: Point, blocks: Block[]) {
 export function visible(p: Point, friends: Squad[], blocks: Block[]) {
   return friends.some((s) =>
     alive(s).some(
-      (m) => dist(m, p) < sight(s.vehicle?.kind) && clear(m, p, blocks),
+      (m) =>
+        dist(m, p) < sight(s.vehicle?.kind) &&
+        !obscured(m, p, blocks) &&
+        clear(m, p, blocks),
     ),
   );
 }
@@ -61,7 +65,7 @@ export type Shot = {
   breakage?: boolean;
   muzzle?: number;
   chest?: number;
-  kind?: "impact" | "cannon" | "bounce" | "rocket";
+  kind?: "impact" | "cannon" | "bounce" | "rocket" | "flame";
 };
 export class Battle {
   supply?: Supply;
@@ -70,6 +74,7 @@ export class Battle {
   supplyCourse?: SupplyCourse;
   recoveryCourse?: RecoveryCourse;
   transportCourse?: TransportCourse;
+  declare fieldEngineering?: import("./fieldEngineering").FieldState;
   declare base?: import("./base").BaseState;
   tutorial = -1;
   lesson = 0;
@@ -267,7 +272,7 @@ export class Battle {
         continue;
       }
       recover(s, dt, (this.supply?.teams[s.team].rallyUntil ?? 0) > this.time);
-      if (s.engineer?.job) continue;
+      if (s.engineer?.job || s.engineer?.work) continue;
       if (s.atGun) {
         atGunStep(this, s, dt);
         continue;

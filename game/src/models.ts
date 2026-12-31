@@ -419,7 +419,8 @@ export function models(squads: Squad[], selected: number[]) {
       if (collecting && s.retrieval?.lifting) continue;
       if (s.engineer) {
         part(0, 0x4e533b, 0, sy - 0.1, sz - 0.23, 0.34, 0.4, 0.16);
-        const working = !!s.engineer.job;
+        const working =
+          !!s.engineer.job || !!s.engineer.work || s.engineer.building != null;
         part(
           2,
           0x775d39,
@@ -442,6 +443,13 @@ export function models(squads: Squad[], selected: number[]) {
           0.045,
           working ? -0.6 : 0.2,
         );
+        if (s.engineer.equipment === "flamer")
+          part(2, 0x64714b, 0.15, sy - 0.15, sz - 0.35, 0.15, 0.45, 0.15);
+        if (s.engineer.equipment === "sweeper" && s.men.indexOf(m) === 0) {
+          part(2, 0x616d60, 0.4, sy - 0.55, sz + 0.4, 0.04, 0.8, 0.04);
+          part(0, 0x606a5b, 0.4, sy - 0.95, sz + 0.4, 0.45, 0.07, 0.35);
+          continue;
+        }
         if (working) continue;
       }
       if ((s.mortar || s.atGun) && m === alive(s)[0]) continue;

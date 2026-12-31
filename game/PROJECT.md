@@ -22,6 +22,7 @@
 | Общевойсковой, пехотный, снабжение, уничтожение, обучение и прорыв | [modes.ts](src/modes.ts) |
 | Пехота, пулемёты, техника, противотанковый приказ и транспорт | [units.ts](src/units.ts), [armor.ts](src/armor.ts), [antiTank.ts](src/antiTank.ts), [transport.ts](src/transport.ts) |
 | Видимость, укрытия, подавление, разрушения, экономика и захват | [combat.ts](src/combat.ts), [supply.ts](src/supply.ts), [destruction.ts](src/destruction.ts) |
+| Инженерный ремонт, полевые работы и оборудование | [engineer.ts](src/engineer.ts), [fieldEngineering.ts](src/fieldEngineering.ts), [engineerPanel.ts](src/engineerPanel.ts) |
 | Постройка производственной базы в новых матчах со снабжением | [base.ts](src/base.ts), [basePanel.ts](src/basePanel.ts), [supply.ts](src/supply.ts) |
 | Сохранения, настройки и PWA | [save.ts](src/save.ts), [preferences.ts](src/preferences.ts), [offline.mjs](scripts/offline.mjs) |
 

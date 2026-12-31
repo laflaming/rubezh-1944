@@ -69,17 +69,14 @@ for (const army of [0, 1, 2] as Army[])
       );
       assert.deepEqual(snapshot(g, view).state, snapshot(copy, view).state);
     });
-    test(`engineers accelerate normal paid supplied repair and restore ${army}/${team}`, () => {
+    test(`engineers alone perform paid field repair and restore ${army}/${team}`, () => {
       const { g, s, car, bank, view } = engineerScene(army, team);
       assert(supplied(g.supply!, team, car.men[0]));
       assert.equal(startEngineeringRepair(g, s, car), "");
       assert.equal(bank.fuel, 48 - costs.repair.fuel);
       assert(car.vehicle!.repair);
       for (let i = 0; i < 20; i++) g.step();
-      assert(
-        car.men[0].hp > 45.8,
-        "repair assistance adds to the normal four HP/s",
-      );
+      assert(car.men[0].hp > 45.8, "working engineers restore six HP/s");
       const copy = restore(snapshot(g, view));
       for (let i = 0; i < 220; i++) {
         g.step();
@@ -191,7 +188,7 @@ test("engineers join a paid repair without charging or stacking", () => {
   const { g, s, car, bank } = engineerScene();
   assert.equal(request(g, 0, "repair", car), "");
   const fuel = bank.fuel;
-  assert.equal(startEngineeringRepair(g, s, car), "");
+  assert.equal(s.engineer!.job?.kind, "repair");
   assert.equal(bank.fuel, fuel);
   const other = recruitEngineer(0, 0, 16, g.squads.length, 2);
   g.squads.push(other);
@@ -201,32 +198,29 @@ test("engineers join a paid repair without charging or stacking", () => {
   );
   assert.equal(bank.fuel, fuel);
   cancelEngineering(g, s);
-  assert(car.vehicle!.repair);
+  assert(!car.vehicle!.repair);
   assert.equal(bank.fuel, fuel);
 });
-test("engineering never starts free or disconnected repair", () => {
+test("engineering charges once and repairs outside a connected sector", () => {
   const { g, s, car, bank } = engineerScene();
   bank.fuel = 0;
   assert.equal(startEngineeringRepair(g, s, car), "Не хватает топлива");
   assert(!car.vehicle!.repair);
   bank.fuel = 48;
   g.supply!.nodes[0].owner = 1;
-  assert.equal(
-    startEngineeringRepair(g, s, car),
-    "Нужна база или связанный сектор",
-  );
-  assert.equal(bank.fuel, 48);
+  assert.equal(startEngineeringRepair(g, s, car), "");
+  assert.equal(bank.fuel, 36);
 });
-test("supply loss cancels assistance without healing for free", () => {
+test("supply loss does not remove a working engineer from field repair", () => {
   const { g, s, car } = engineerScene();
   startEngineeringRepair(g, s, car);
   Object.assign(g.supply!.nodes[0], { owner: 1, progress: -1 });
   const hp = car.men[0].hp;
   engineering(g, 1);
-  assert.equal(car.men[0].hp, hp);
-  assert.equal(s.engineer!.job, undefined);
+  assert(car.men[0].hp > hp);
+  assert.equal(s.engineer!.job?.kind, "repair");
   g.step();
-  assert(!car.vehicle!.repair);
+  assert(car.vehicle!.repair);
 });
 test("moving vehicle stops assistance without an extra repair tick", () => {
   const { g, s, car } = engineerScene();
@@ -253,16 +247,16 @@ test("combat deaths clear fieldwork escrow before battle termination", () => {
   assert(bank.men >= 300);
   assert(!g.blocks.some((b) => b.fieldwork === 0));
 });
-test("engineer interruption leaves the vehicle's paid normal repair running", () => {
+test("engineer interruption stops the entire repair", () => {
   const { g, s, car } = engineerScene();
   startEngineeringRepair(g, s, car);
   order(s, pt(-6, 16), g.blocks);
   engineering(g, 0.05);
   assert.equal(s.engineer!.job, undefined);
-  assert(car.vehicle!.repair);
+  assert(!car.vehicle!.repair);
   const hp = car.men[0].hp;
   g.step();
-  assert(car.men[0].hp > hp);
+  assert.equal(car.men[0].hp, hp);
 });
 test("completed sandbags are destructible and cannot refund their price", () => {
   const { g, s, bank, point } = engineerScene();

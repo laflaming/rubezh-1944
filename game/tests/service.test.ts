@@ -1,3 +1,4 @@
+import { addRepairCrew } from "./repairCrewFixture";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Battle } from "../src/combat";
@@ -13,6 +14,12 @@ function match(team: number) {
   bank.men = 0;
   bank.ammo = 0;
   bank.fuel = 12;
+  const crew = addRepairCrew(g, g.squads[4 + team]);
+  for (const m of crew.men) {
+    m.x = 3.5;
+    m.z = 15 * (team ? -1 : 1);
+    m.route = [];
+  }
   return { g, car: g.squads[4 + team], bank, sign: team ? -1 : 1 };
 }
 for (const team of [0, 1])
@@ -38,7 +45,7 @@ for (const team of [0, 1])
       assert.equal(copy.squads[car.id].men[0].hp, 100);
       assert.equal(copy.squads[car.id].vehicle![fault], false);
     });
-test("AI resumes a partly completed systems repair after its depot reconnects", () => {
+test("engineer repair continues across depot loss and reconnection without another payment", () => {
   const { g, car, bank } = match(0);
   Object.assign(car.men[0], pt(0, 15), { hp: 60 });
   car.vehicle!.engine = true;
@@ -49,13 +56,13 @@ test("AI resumes a partly completed systems repair after its depot reconnects", 
   g.supply!.nodes[0].owner = 1;
   g.supply!.nodes[0].progress = -1;
   g.step();
-  assert.equal(car.vehicle!.repair, false);
+  assert.equal(car.vehicle!.repair, true);
   g.supply!.nodes[0].owner = 0;
   g.supply!.nodes[0].progress = 1;
   const fuel = bank.fuel;
   strategy(g, 0);
   assert.equal(car.vehicle!.repair, true);
-  assert.equal(bank.fuel, fuel - costs.repair.fuel);
+  assert.equal(bank.fuel, fuel);
 });
 test("opening production retains fuel for a damaged system even above 70% hull", () => {
   const { g, car, bank } = match(0);

@@ -30,6 +30,11 @@ export type Block = Point & {
   kind: string;
   hp: number;
   fieldwork?: number;
+  fieldOwner?: number;
+  fieldType?: import("./fieldEngineering").FieldKind;
+  maxHp?: number;
+  upgrade?: "mg" | "medical" | "reinforce";
+  nextShot?: number;
   facility?: import("./base").FacilityKind;
   owner?: number;
   unfinished?: boolean;
@@ -103,7 +108,13 @@ export function clear(a: Point, b: Point, blocks: Block[]) {
   const dx = b.x - a.x,
     dz = b.z - a.z;
   for (const o of blocks) {
-    if (o.hp <= 0 || o.kind === "wall" || o.kind === "fence") continue;
+    if (
+      o.hp <= 0 ||
+      o.kind === "wall" ||
+      o.kind === "fence" ||
+      o.fieldType === "tankTrap"
+    )
+      continue;
     if (
       aPort &&
       blocks[aPort.index] === o &&
@@ -178,7 +189,10 @@ export function free(p: Point, blocks: Block[], r = 0.32) {
   return (
     Math.max(Math.abs(p.x), Math.abs(p.z)) <= worldOf(blocks).bound &&
     !water(p.x, p.z, r, worldOf(blocks)) &&
-    !nearby(p, blocks, r).some((o) => o.hp > 0 && inside(p, o, r))
+    !nearby(p, blocks, r).some(
+      (o) =>
+        o.hp > 0 && !(o.fieldType === "tankTrap" && r < 1) && inside(p, o, r),
+    )
   );
 }
 export type Reservation = Point & { clearance?: number };

@@ -1,3 +1,4 @@
+import { recruitEngineer } from "./engineer";
 import type { Battle } from "./combat";
 import { pt, dist } from "./map";
 import { alive, center, type Squad } from "./units";
@@ -25,6 +26,15 @@ export function beginRecoveryCourse(g: Battle) {
   infantry.goal = center(infantry);
   armor.men[0].hp = 60;
   armor.vehicle!.engine = true;
+  g.squads.push(
+    recruitEngineer(
+      g.player,
+      8 * sign,
+      14 * sign,
+      g.squads.length,
+      g.armies[g.player],
+    ),
+  );
   g.recoveryCourse = {
     step: 0,
     infantry: infantry.id,

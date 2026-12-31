@@ -54,6 +54,7 @@ export function occupy(g: Battle, s: Squad, h: Block) {
     return "Нет пути";
   resetBounds(s);
   if (s.engineer?.job) s.engineer.job.cancelled = true;
+  if (s.engineer?.work) s.engineer.work.cancelled = true;
   if (s.engineer?.building != null) s.engineer.building = undefined;
   if (s.mg) pack(s);
   s.boarding = undefined;

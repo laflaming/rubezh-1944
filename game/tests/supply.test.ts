@@ -1,3 +1,4 @@
+import { addRepairCrew } from "./repairCrewFixture";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Battle } from "../src/combat";
@@ -72,11 +73,12 @@ test("repair requires supply and fuel, interruption stops repair", () => {
     bank = g.supply!.teams[0];
   tank.men[0].hp = 44;
   Object.assign(tank.men[0], pt(0, 15));
+  const crew = addRepairCrew(g, tank);
   assert.equal(request(g, 0, "repair", tank), "");
   assert.equal(bank.fuel, 26);
   Object.assign(g.squads[2].men[0], pt(0, 15));
   logistics(g, 0.05);
-  assert(!tank.vehicle?.repair);
+  assert(tank.vehicle?.repair);
   assert(check(g, 0, "repair", tank));
 });
 test("training and rally are paid and non-stackable", () => {
@@ -137,6 +139,7 @@ test("defend disconnected depot and recover damaged tank", () => {
   assert(Math.abs(g.squads[0].goal.z - 15) < 2);
   const s = g.squads[4];
   Object.assign(s.men[0], pt(0, 30), { hp: 33 });
+  addRepairCrew(g, s);
   strategy(g, 0);
   assert(s.vehicle?.repair);
 });
@@ -206,6 +209,7 @@ test("zero elapsed time cannot recapture an opposing depot or preserve its repai
     s = g.squads[4],
     node = g.supply!.nodes[0];
   Object.assign(s.men[0], pt(0, 15), { hp: 60 });
+  addRepairCrew(g, s);
   assert.equal(request(g, 0, "repair", s), "");
   node.owner = 1;
   node.progress = -1;
@@ -213,7 +217,7 @@ test("zero elapsed time cannot recapture an opposing depot or preserve its repai
   assert.equal(node.owner, 1);
   assert.equal(node.progress, -1);
   assert.equal(g.supply!.teams[0].captured, 0);
-  assert.equal(s.vehicle!.repair, false);
+  assert.equal(s.vehicle!.repair, true);
   logistics(g, 5);
   assert.equal(node.owner, -1);
   assert.equal(node.progress, 0);

@@ -1,3 +1,4 @@
+import { smokeFor } from "./fieldEngineering";
 import { worldOf, worlds, type World } from "./worlds";
 import { sight } from "./weapons";
 import { type Block, pt, inside, height } from "./map";
@@ -84,6 +85,19 @@ function updateMask(blocks: Block[], half: number, revision?: number) {
   maskBlocks = blocks;
   maskRevision = revision;
   mask.fill(0);
+  for (const c of smokeFor(blocks))
+    for (
+      let z = Math.max(-half, Math.floor(c.z - c.radius));
+      z < Math.min(half, c.z + c.radius);
+      z++
+    )
+      for (
+        let x = Math.max(-half, Math.floor(c.x - c.radius));
+        x < Math.min(half, c.x + c.radius);
+        x++
+      )
+        if (Math.hypot(x - c.x, z - c.z) < c.radius)
+          mask[(z + half) * size + x + half] = 1;
   for (const b of blocks) {
     if (b.hp <= 0 || b.kind === "wall" || b.kind === "fence") continue;
     for (

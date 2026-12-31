@@ -1,3 +1,4 @@
+import { addRepairCrew } from "./repairCrewFixture";
 import { Battle } from "../src/combat";
 import { createMap } from "../src/maps";
 import { supplied } from "../src/supply";
@@ -38,6 +39,7 @@ export function fixture(worldId: "farmland" | "railway", team: number) {
   place(car, supply.nodes[3]);
   car.men[0].hp = 20;
   Object.assign(car.vehicle!, { engine: true, tracks: true, gun: true });
+  addRepairCrew(g, car);
   const enemies = g.squads.filter((s) => s.team !== team && !s.vehicle);
   place(enemies[0], supply.nodes[a]);
   return { g, car, a, b, enemies };

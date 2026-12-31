@@ -1,3 +1,4 @@
+import { addRepairCrew } from "./repairCrewFixture";
 import assert from "node:assert/strict";
 import { Battle } from "../src/combat";
 import { bindWorld, type WorldId } from "../src/worlds";
@@ -46,5 +47,12 @@ export function recoveryScene(
   bank.fuel = 24;
   Object.assign(g.supply!.nodes[team], pt(14 * sign, 35 * sign));
   assert(!supplied(g.supply!, team, s.men[0]));
+  const crew = addRepairCrew(g, s);
+  for (const [i, m] of crew.men.entries()) {
+    m.x = (17 + i * 0.4) * sign;
+    m.z = 35 * sign;
+    m.route = [];
+  }
+  crew.goal = { x: 17 * sign, z: 35 * sign };
   return { g, s, f, bank, team, sign };
 }

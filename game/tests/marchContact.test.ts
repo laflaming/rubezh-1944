@@ -1,3 +1,4 @@
+import { addRepairCrew } from "./repairCrewFixture";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Battle } from "../src/combat";
@@ -367,6 +368,7 @@ test("a valid paid repair cancels the saved march immediately", async () => {
   Object.assign(g.supply.nodes[0], pt(0, 30));
   g.supply.teams[0].fuel = 100;
   s.men[0].hp = 70;
+  addRepairCrew(g, s);
   assert.equal(request(g, 0, "repair", s), "");
   assert(!s.marchContact);
   assert(s.vehicle!.repair);
