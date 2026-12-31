@@ -73,15 +73,6 @@ try {
         await p.tap("#openHQ");
         await p.tap("#facility-barracks");
         await p.tap("#build-barracks");
-        // The short landscape command dock occupies the centre; pan using the clear left side.
-        assert.equal(
-          await p.evaluate(() => document.elementFromPoint(110, 145)?.tagName),
-          "CANVAS",
-        );
-        await p.mouse.move(110, 145);
-        await p.mouse.down();
-        await p.mouse.move(40, 145);
-        await p.mouse.up();
       } else if (mode === "sandbags") await p.tap("#bags");
       else {
         await p.tap("#engineerTools");

@@ -1,0 +1,716 @@
+{
+  "version": "0.20.92",
+  "scope": "T3 one-time construction camera framing outside HUD",
+  "baseline": [
+    {
+      "army": 0,
+      "world": "crossing",
+      "width": 568,
+      "height": 320,
+      "kind": "barracks",
+      "center": {
+        "x": 283.99999999999994,
+        "y": 159.7152182235722
+      },
+      "box": {
+        "left": 242.65064129538868,
+        "right": 322.7774129160509,
+        "top": 138.7549683590986,
+        "bottom": 185.0028207058865
+      },
+      "overlays": [
+        {
+          "id": "actions",
+          "left": 262,
+          "right": 554,
+          "top": 101,
+          "bottom": 254,
+          "width": 292,
+          "height": 153,
+          "hidden": false
+        },
+        {
+          "id": "cards",
+          "left": 14,
+          "right": 554,
+          "top": 264,
+          "bottom": 308,
+          "width": 540,
+          "height": 44,
+          "hidden": false
+        },
+        {
+          "id": "mini",
+          "left": 14,
+          "right": 92,
+          "top": 70,
+          "bottom": 148,
+          "width": 78,
+          "height": 78,
+          "hidden": false
+        },
+        {
+          "id": "hint",
+          "left": 48.1171875,
+          "right": 519.8828125,
+          "top": 60,
+          "bottom": 92,
+          "width": 471.765625,
+          "height": 32,
+          "hidden": false
+        },
+        {
+          "id": "score",
+          "left": 14,
+          "right": 152.953125,
+          "top": 12,
+          "bottom": 56,
+          "width": 138.953125,
+          "height": 44,
+          "hidden": false
+        },
+        {
+          "id": "openHQ",
+          "left": 410,
+          "right": 504,
+          "top": 12,
+          "bottom": 57,
+          "width": 94,
+          "height": 45,
+          "hidden": false
+        },
+        {
+          "id": "pause",
+          "left": 510,
+          "right": 554,
+          "top": 12,
+          "bottom": 56,
+          "width": 44,
+          "height": 44,
+          "hidden": false
+        }
+      ],
+      "overlap": [
+        "actions"
+      ],
+      "tag": "BUTTON",
+      "focus": {
+        "x": 13,
+        "z": 27
+      },
+      "yaw": 0.27,
+      "zoom": 38,
+      "errors": []
+    }
+  ],
+  "addressed": {
+    "tests": 7,
+    "pass": 7,
+    "fail": 0
+  },
+  "full": {
+    "tests": 1275,
+    "pass": 1275,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMs": 54869.282911
+  },
+  "build": {
+    "success": true,
+    "seconds": 3.21,
+    "warning": "JS chunk exceeds 500kB"
+  },
+  "browser": [
+    {
+      "army": 0,
+      "world": "crossing",
+      "width": 568,
+      "height": 320,
+      "kind": "barracks",
+      "center": {
+        "x": 209.8075418047069,
+        "y": 159.71521822357062
+      },
+      "box": {
+        "left": 165.54687089310542,
+        "right": 250.91727003834387,
+        "top": 138.64831192807316,
+        "bottom": 185.1494324710858
+      },
+      "overlays": [
+        {
+          "id": "actions",
+          "left": 262,
+          "right": 554,
+          "top": 101,
+          "bottom": 254,
+          "width": 292,
+          "height": 153,
+          "hidden": false
+        },
+        {
+          "id": "cards",
+          "left": 14,
+          "right": 554,
+          "top": 264,
+          "bottom": 308,
+          "width": 540,
+          "height": 44,
+          "hidden": false
+        },
+        {
+          "id": "mini",
+          "left": 14,
+          "right": 92,
+          "top": 70,
+          "bottom": 148,
+          "width": 78,
+          "height": 78,
+          "hidden": false
+        },
+        {
+          "id": "hint",
+          "left": 48.1171875,
+          "right": 519.8828125,
+          "top": 60,
+          "bottom": 92,
+          "width": 471.765625,
+          "height": 32,
+          "hidden": false
+        },
+        {
+          "id": "score",
+          "left": 14,
+          "right": 152.953125,
+          "top": 12,
+          "bottom": 56,
+          "width": 138.953125,
+          "height": 44,
+          "hidden": false
+        },
+        {
+          "id": "openHQ",
+          "left": 410,
+          "right": 504,
+          "top": 12,
+          "bottom": 57,
+          "width": 94,
+          "height": 45,
+          "hidden": false
+        },
+        {
+          "id": "pause",
+          "left": 510,
+          "right": 554,
+          "top": 12,
+          "bottom": 56,
+          "width": 44,
+          "height": 44,
+          "hidden": false
+        }
+      ],
+      "overlap": [],
+      "tag": "CANVAS",
+      "focus": {
+        "x": 19.29957358320997,
+        "z": 25.1011508981472
+      },
+      "yaw": 0.27,
+      "zoom": 38,
+      "errors": []
+    },
+    {
+      "army": 2,
+      "world": "frontier",
+      "width": 320,
+      "height": 568,
+      "kind": "barracks",
+      "center": {
+        "x": 159.99999999999986,
+        "y": 276.8644735226164
+      },
+      "box": {
+        "left": 86.09562741370654,
+        "right": 228.93432316165922,
+        "top": 234.65809649643384,
+        "bottom": 327.8013620301096
+      },
+      "overlays": [
+        {
+          "id": "actions",
+          "left": 14,
+          "right": 306,
+          "top": 349,
+          "bottom": 502,
+          "width": 292,
+          "height": 153,
+          "hidden": false
+        },
+        {
+          "id": "cards",
+          "left": 14,
+          "right": 306,
+          "top": 512,
+          "bottom": 556,
+          "width": 292,
+          "height": 44,
+          "hidden": false
+        },
+        {
+          "id": "mini",
+          "left": 14,
+          "right": 138.953125,
+          "top": 70,
+          "bottom": 194.953125,
+          "width": 124.953125,
+          "height": 124.953125,
+          "hidden": false
+        },
+        {
+          "id": "hint",
+          "left": 14,
+          "right": 306,
+          "top": 60,
+          "bottom": 106,
+          "width": 292,
+          "height": 46,
+          "hidden": false
+        },
+        {
+          "id": "score",
+          "left": 14,
+          "right": 126.484375,
+          "top": 12,
+          "bottom": 56,
+          "width": 112.484375,
+          "height": 44,
+          "hidden": false
+        },
+        {
+          "id": "openHQ",
+          "left": 162,
+          "right": 256,
+          "top": 12,
+          "bottom": 57,
+          "width": 94,
+          "height": 45,
+          "hidden": false
+        },
+        {
+          "id": "pause",
+          "left": 262,
+          "right": 306,
+          "top": 12,
+          "bottom": 56,
+          "width": 44,
+          "height": 44,
+          "hidden": false
+        }
+      ],
+      "overlap": [],
+      "tag": "CANVAS",
+      "focus": {
+        "x": 13,
+        "z": 235
+      },
+      "yaw": 0.27,
+      "zoom": 38,
+      "errors": []
+    },
+    {
+      "army": 1,
+      "world": "district",
+      "width": 390,
+      "height": 844,
+      "kind": "support",
+      "center": {
+        "x": 195.00000000000043,
+        "y": 423.77692118975153
+      },
+      "box": {
+        "left": 71.74978491595976,
+        "right": 311.28792413674466,
+        "top": 354.97562548155145,
+        "bottom": 502.3357709294327
+      },
+      "overlays": [
+        {
+          "id": "actions",
+          "left": 84,
+          "right": 376,
+          "top": 625,
+          "bottom": 778,
+          "width": 292,
+          "height": 153,
+          "hidden": false
+        },
+        {
+          "id": "cards",
+          "left": 14,
+          "right": 376,
+          "top": 788,
+          "bottom": 832,
+          "width": 362,
+          "height": 44,
+          "hidden": false
+        },
+        {
+          "id": "mini",
+          "left": 14,
+          "right": 162,
+          "top": 70,
+          "bottom": 218,
+          "width": 148,
+          "height": 148,
+          "hidden": false
+        },
+        {
+          "id": "hint",
+          "left": 14,
+          "right": 376,
+          "top": 60,
+          "bottom": 106,
+          "width": 362,
+          "height": 46,
+          "hidden": false
+        },
+        {
+          "id": "score",
+          "left": 14,
+          "right": 152.953125,
+          "top": 12,
+          "bottom": 56,
+          "width": 138.953125,
+          "height": 44,
+          "hidden": false
+        },
+        {
+          "id": "openHQ",
+          "left": 232,
+          "right": 326,
+          "top": 12,
+          "bottom": 57,
+          "width": 94,
+          "height": 45,
+          "hidden": false
+        },
+        {
+          "id": "pause",
+          "left": 332,
+          "right": 376,
+          "top": 12,
+          "bottom": 56,
+          "width": 44,
+          "height": 44,
+          "hidden": false
+        }
+      ],
+      "overlap": [],
+      "tag": "CANVAS",
+      "focus": {
+        "x": 13,
+        "z": -289
+      },
+      "yaw": 3.411592653589793,
+      "zoom": 38,
+      "errors": []
+    },
+    {
+      "army": 2,
+      "world": "crossing",
+      "width": 740,
+      "height": 360,
+      "kind": "motor",
+      "center": {
+        "x": 365.56139692916656,
+        "y": 180.39041495458017
+      },
+      "box": {
+        "left": 305.06154369304124,
+        "right": 422.5443928283021,
+        "top": 146.45630155968303,
+        "bottom": 215.2495755889764
+      },
+      "overlays": [
+        {
+          "id": "actions",
+          "left": 434,
+          "right": 726,
+          "top": 195,
+          "bottom": 348,
+          "width": 292,
+          "height": 153,
+          "hidden": false
+        },
+        {
+          "id": "cards",
+          "left": 14,
+          "right": 422,
+          "top": 304,
+          "bottom": 348,
+          "width": 408,
+          "height": 44,
+          "hidden": false
+        },
+        {
+          "id": "mini",
+          "left": 14,
+          "right": 93.1875,
+          "top": 70,
+          "bottom": 149.1875,
+          "width": 79.1875,
+          "height": 79.1875,
+          "hidden": false
+        },
+        {
+          "id": "hint",
+          "left": 134.1171875,
+          "right": 605.8828125,
+          "top": 60,
+          "bottom": 92,
+          "width": 471.765625,
+          "height": 32,
+          "hidden": false
+        },
+        {
+          "id": "score",
+          "left": 14,
+          "right": 152.953125,
+          "top": 12,
+          "bottom": 56,
+          "width": 138.953125,
+          "height": 44,
+          "hidden": false
+        },
+        {
+          "id": "openHQ",
+          "left": 582,
+          "right": 676,
+          "top": 12,
+          "bottom": 57,
+          "width": 94,
+          "height": 45,
+          "hidden": false
+        },
+        {
+          "id": "pause",
+          "left": 682,
+          "right": 726,
+          "top": 12,
+          "bottom": 56,
+          "width": 44,
+          "height": 44,
+          "hidden": false
+        }
+      ],
+      "overlap": [],
+      "tag": "CANVAS",
+      "focus": {
+        "x": 13.345236127322904,
+        "z": 16.926056367094272
+      },
+      "yaw": 0.27,
+      "zoom": 38,
+      "errors": []
+    }
+  ],
+  "gestures": [
+    {
+      "army": 0,
+      "world": "crossing",
+      "width": 568,
+      "height": 320,
+      "kind": "barracks",
+      "center": {
+        "x": 209.8075418047069,
+        "y": 159.71521822357062
+      },
+      "box": {
+        "left": 165.54687089310542,
+        "right": 250.91727003834387,
+        "top": 138.64831192807316,
+        "bottom": 185.1494324710858
+      },
+      "overlays": [
+        {
+          "id": "actions",
+          "left": 262,
+          "right": 554,
+          "top": 101,
+          "bottom": 254,
+          "width": 292,
+          "height": 153,
+          "hidden": false
+        },
+        {
+          "id": "cards",
+          "left": 14,
+          "right": 554,
+          "top": 264,
+          "bottom": 308,
+          "width": 540,
+          "height": 44,
+          "hidden": false
+        },
+        {
+          "id": "mini",
+          "left": 14,
+          "right": 92,
+          "top": 70,
+          "bottom": 148,
+          "width": 78,
+          "height": 78,
+          "hidden": false
+        },
+        {
+          "id": "hint",
+          "left": 48.1171875,
+          "right": 519.8828125,
+          "top": 60,
+          "bottom": 92,
+          "width": 471.765625,
+          "height": 32,
+          "hidden": false
+        },
+        {
+          "id": "score",
+          "left": 14,
+          "right": 152.953125,
+          "top": 12,
+          "bottom": 56,
+          "width": 138.953125,
+          "height": 44,
+          "hidden": false
+        },
+        {
+          "id": "openHQ",
+          "left": 410,
+          "right": 504,
+          "top": 12,
+          "bottom": 57,
+          "width": 94,
+          "height": 45,
+          "hidden": false
+        },
+        {
+          "id": "pause",
+          "left": 510,
+          "right": 554,
+          "top": 12,
+          "bottom": 56,
+          "width": 44,
+          "height": 44,
+          "hidden": false
+        }
+      ],
+      "overlap": [],
+      "tag": "CANVAS",
+      "focus": {
+        "x": 19.29957358320997,
+        "z": 25.1011508981472
+      },
+      "yaw": 0.27,
+      "zoom": 38,
+      "gestureResults": {
+        "manualPanRetained": true,
+        "rotatedReentry": true,
+        "cancelBeforeFrame": true,
+        "wheelBeforeFrame": true,
+        "noPayment": true,
+        "loadedCameraRetained": true
+      },
+      "errors": []
+    }
+  ],
+  "static": [
+    {
+      "width": 568,
+      "height": 320,
+      "world": "crossing",
+      "overlap": [],
+      "paid": 100,
+      "saveLoad": true,
+      "sourceImports": false,
+      "facilities": [
+        {
+          "team": 0,
+          "kind": "hq"
+        },
+        {
+          "team": 1,
+          "kind": "hq"
+        },
+        {
+          "team": 1,
+          "kind": "barracks"
+        },
+        {
+          "team": 0,
+          "kind": "barracks"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "world": "frontier",
+      "overlap": [],
+      "paid": 100,
+      "saveLoad": true,
+      "sourceImports": false,
+      "facilities": [
+        {
+          "team": 0,
+          "kind": "hq"
+        },
+        {
+          "team": 1,
+          "kind": "hq"
+        },
+        {
+          "team": 1,
+          "kind": "barracks"
+        },
+        {
+          "team": 0,
+          "kind": "barracks"
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "previousPlacementRegression": [
+    {
+      "army": 0,
+      "width": 568,
+      "height": 320,
+      "mode": "base",
+      "green": "Казармы · 100 резервов · 0 топлива · Место подходит · Отпустите для приказа",
+      "red": "Казармы · 100 резервов · 0 топлива · Стройте у своей базы: до 26 м · Отпустите для приказа",
+      "pan": true,
+      "stop": true,
+      "cancelAndMultitouch": false,
+      "paid": {
+        "men": 100,
+        "ammo": 0
+      },
+      "saveLoad": true,
+      "errors": []
+    }
+  ],
+  "rootBuildFiles": 17,
+  "classicFilesPreserved": 7,
+  "screenshots": [
+    "BASE_FRAMING_BEFORE_568.png",
+    "BASE_FRAMING_AFTER_568.png",
+    "BASE_FRAMING_AFTER_320.png"
+  ],
+  "limits": [
+    "Chromium/Linux touch emulation is not a physical phone test",
+    "No new natural battle/FPS/RAM acceptance claimed",
+    "T3/T4 remain open",
+    "An infeasible viewport has no fabricated free target"
+  ]
+}

@@ -307,3 +307,23 @@ node tests/constructionStatic.mjs
 Отдельный constructionCancellation740px прошёл: смена выбранного расчёта при удержании прячет контур, позднее отпускание не создаёт работу и не двигает новое выделение; сохранённые маршруты пусты, боеприпасы180, errors=[].
 
 Публикация0.20.91: атомарный release63d01f4 в main/gh-pages,682 файла remote tree совпали; Pages run53043007611 build/deploy/report-build-status success — [PUBLICATION_0.20.91.json](docs/evidence/PUBLICATION_0.20.91.json). Финальная память отправляется отдельно только в main.
+
+## Кадрирование площадки базы ·0.20.92
+
+[Отчёт](BASE_FRAMING_QA.md), [данные/снимки](docs/evidence/BASE_FRAMING.json). Новый baseline568×320: центр площадки BUTTON/overlap actions; после правки CANVAS/overlap=[], вся геометрия вне HUD.7 адресных/один полный1275/1275, fail/cancel/skip0,54.869с. Tsc/build прошли3.21с с прежним chunk warning.
+
+```
+node tests/baseFraming.mjs --before
+npx tsx --test tests/clearPlacementPoint.test.ts
+npm test > reports/base-framing-full-test.log 2>&1
+npm run build > reports/base-framing-build.log 2>&1
+node tests/baseFraming.mjs
+node tests/baseFraming.mjs --gestures
+node tests/constructionPreview.mjs --base
+npx tsx tests/baseFramingStaticFixture.ts
+node tests/baseFramingStatic.mjs
+```
+
+Фактически4 функциональных вида — browser-first: США568×320/казармы/crossing, СССР320×568/казармы/frontier, Германия390×844/поддержка/district, СССР740×360/техника/crossing. Все проверили весь контур/границы/DOM-панели, удержание без оплаты, настоящий приказ и save/load. Первые виды прошли до добавления защитного initialView; конечный guard, сохранение ручного pan/масштаба, поворот/новый вход, Стоп/wheel до RAF и загрузка камеры проверены --gestures. Повторный полный ради браузерного драйвера не приписывается.
+
+Прежний constructionPreview --base прошёл без начального обходного pan: зелёный/красный контур, обычный свайп, Стоп, короткий tap и цена/загрузка. Статический root /rubezh-1944/568/320px прошёл в static-final, без импортов src: координаты из функциональной калибровки, CANVAS/overlap=[], цена100 и сохранение/загрузка. Первый static count3 падал при4 из-за ИИ: в диагностике сохранены HQ/казармы обеих сторон; финальная проверка считает свою сторону. Первый baseline fixture имел неверную длину fog и был отклонён валидатором; corrected baseline использует worlds.fog. Приложение для этих ошибок измерения не менялось.17 root/dist, classic7 и source index сверены. Физические телефоны/FPS/RAM/естественные бои/вся графика T3/T4 не засчитываются.

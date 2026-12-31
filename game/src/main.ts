@@ -1,3 +1,4 @@
+import { frameBaseSite } from "./frameBaseSite";
 import { constructionPlan, type ConstructionKind } from "./constructionPlan";
 import { constructionPreview } from "./constructionPreview";
 import {
@@ -19,6 +20,7 @@ import {
   startBuilding,
   findBuildingSite,
   facilityAlive,
+  facilitySpecs,
   type FacilityKind,
 } from "./base";
 import { openFactory } from "./basePanel";
@@ -1260,6 +1262,22 @@ function beginBasePlacement(kind: FacilityKind) {
   notice =
     "Площадка сбоку у базы · до 26 м · Удерживайте для контура · Стоп — отмена.";
   until = g.time + 3600;
+  const placement = basePlacement;
+  const initialView = [focus.x, focus.z, yaw, zoom].join();
+  requestAnimationFrame(() => {
+    if (
+      paused ||
+      basePlacement !== placement ||
+      constructionGesture ||
+      [focus.x, focus.z, yaw, zoom].join() !== initialView
+    )
+      return;
+    update();
+    el("hint").hidden = false;
+    el("hint").classList.add("direction");
+    el("hint").textContent = notice;
+    frameBaseSite(c, facilitySpecs[kind], screen);
+  });
 }
 el("baseBuild").onclick = () => openFactory(g, "barracks");
 setupEngineerPanel(
