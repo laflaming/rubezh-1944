@@ -39,7 +39,7 @@ for (const id of ["frontier", "district"] as const) {
     assert.equal(w.extent * 2, id === "frontier" ? 512 : 640);
     assert(w.fog >= w.extent * 2 + 32);
     assert(w.span >= w.extent * 2);
-    assert.equal(w.sectors!.length, 9);
+    assert.equal(w.sectors!.length, 25);
     assert.equal(w.villages.length, id === "frontier" ? 14 : 18);
     assert(b.filter((b) => b.kind === "house").length >= 35);
     assert(b.filter((b) => b.kind === "tree").length >= 700);
@@ -65,7 +65,7 @@ for (const id of ["frontier", "district"] as const) {
             );
       }
   });
-  test(`${id}: heavy routes reach all nine sectors from both depots`, () => {
+  test(`${id}: heavy routes reach all25 sectors from both depots`, () => {
     const b = createMap(id),
       obstacles = vehicleObstacles(b, "heavy");
     for (const sign of [-1, 1])
@@ -92,13 +92,12 @@ for (const id of ["frontier", "district"] as const) {
     logistics(g, 0);
     assert(g.squads.at(-1)!.engineer);
     assert(alive(g.squads.at(-1)!).every((m) => Math.abs(m.z - w.base) < 3));
-    g.supply!.nodes[5].owner = 0;
-    g.supply!.nodes[2].owner = 0;
-    assert(connected(g.supply!, 0, 2));
+    for (const i of [7, 12, 3]) g.supply!.nodes[i].owner = 0;
+    assert(connected(g.supply!, 0, 3));
     assert.equal(income(g.supply!, 0).flags, 1);
-    g.supply!.nodes[5].contested = true;
-    assert(!connected(g.supply!, 0, 2));
-    g.supply!.nodes[5].contested = false;
+    g.supply!.nodes[7].contested = true;
+    assert(!connected(g.supply!, 0, 3));
+    g.supply!.nodes[7].contested = false;
     const view = {
       x: 0,
       z: w.base,
@@ -144,9 +143,9 @@ for (const id of ["frontier", "district"] as const)
     g.next = Infinity;
     const map = g.supply!;
     Object.assign(map.teams[0], { men: 0, ammo: 0, fuel: 0, produced: 1 });
-    map.nodes[5].owner = map.nodes[6].owner = 0;
-    place(g.squads[0], map.nodes[5]);
-    place(g.squads[1], map.nodes[6]);
+    for (const n of map.nodes) if (n.z > 0) n.owner = 0;
+    place(g.squads[0], map.nodes[10]);
+    place(g.squads[1], map.nodes[14]);
     place(g.squads[4], map.nodes[0]);
     strategy(g, 0);
     assert(

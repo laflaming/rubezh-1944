@@ -36,6 +36,7 @@ import {
   supplied,
   connected,
   resourceOf,
+  supplyLinks,
   type Supply,
 } from "./supply";
 function damagedSystems(s: Squad) {
@@ -70,7 +71,7 @@ function delivery(g: Battle, car: Squad, reserved: Point[]) {
   const map = g.supply!,
     team = car.team,
     sign = team ? -1 : 1;
-  const { links } = worldOf(g.blocks);
+  const links = supplyLinks(map);
   const c = center(car);
   if (!links)
     return pt(
@@ -232,7 +233,7 @@ export function strategy(g: Battle, t: number) {
       request(g, t, "replace", s);
     mortarAI(g, s, contacts);
   }
-  const { links } = worldOf(g.blocks);
+  const links = supplyLinks(map);
   const carriers = tanks.filter((u) => u.vehicle?.kind === "carrier");
   for (const car of carriers) {
     if (escaping.has(car.id)) continue;
@@ -663,7 +664,7 @@ export function strategy(g: Battle, t: number) {
         )
           value += g.level ? 20 : 0;
       }
-      const links = worldOf(g.blocks).links;
+      const links = supplyLinks(map);
       if (links && n.owner !== t && i >= 2) {
         const adjacent = links.some(
           ([a, b]) =>

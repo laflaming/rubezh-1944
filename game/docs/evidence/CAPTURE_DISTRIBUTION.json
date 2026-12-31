@@ -1,0 +1,1475 @@
+{
+  "version": "0.20.89",
+  "baseline": "66219ff998a46b94ecd986977e37ad83e3bbf076",
+  "targeted": {
+    "tests": 25,
+    "pass": 25,
+    "fail": 0,
+    "newTests": 12,
+    "existingLargeMapsTests": 13,
+    "heavyRoutes": 100,
+    "durationMs": 12407.821892
+  },
+  "fullTest": {
+    "tests": 1250,
+    "pass": 1250,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMs": 116695.008299
+  },
+  "build": {
+    "success": true,
+    "viteSeconds": 4.44,
+    "warning": "Chunk exceeds500kB"
+  },
+  "layouts": [
+    {
+      "id": "frontier",
+      "name": "Широкая долина",
+      "extent": 256,
+      "river": true,
+      "roads": [
+        [
+          0,
+          -244,
+          0,
+          244
+        ],
+        [
+          -152,
+          -216,
+          -152,
+          216
+        ],
+        [
+          152,
+          -216,
+          152,
+          216
+        ],
+        [
+          -238,
+          120,
+          238,
+          120
+        ],
+        [
+          -238,
+          -120,
+          238,
+          -120
+        ],
+        [
+          -152,
+          0,
+          152,
+          0
+        ],
+        [
+          -84,
+          -216,
+          -84,
+          216
+        ],
+        [
+          84,
+          -216,
+          84,
+          216
+        ],
+        [
+          0,
+          216,
+          -152,
+          120
+        ],
+        [
+          0,
+          216,
+          152,
+          120
+        ],
+        [
+          0,
+          -216,
+          -152,
+          -120
+        ],
+        [
+          0,
+          -216,
+          152,
+          -120
+        ],
+        [
+          -152,
+          120,
+          -84,
+          0
+        ],
+        [
+          152,
+          -120,
+          84,
+          0
+        ]
+      ],
+      "crossings": [
+        -152,
+        0,
+        152
+      ],
+      "sites": [
+        "Южный штаб",
+        "Северный штаб",
+        "Западный плацдарм",
+        "Центральный узел",
+        "Восточный плацдарм",
+        "Южный тыл · дальний запад · боеприпасы",
+        "Южный тыл · запад · топливо",
+        "Южный тыл · центр · боеприпасы",
+        "Южный тыл · восток · топливо",
+        "Южный тыл · дальний восток · боеприпасы",
+        "Южный рубеж · дальний запад · топливо",
+        "Южный рубеж · запад · боеприпасы",
+        "Южный рубеж · центр · топливо",
+        "Южный рубеж · восток · боеприпасы",
+        "Южный рубеж · дальний восток · топливо",
+        "Северный рубеж · дальний запад · топливо",
+        "Северный рубеж · запад · боеприпасы",
+        "Северный рубеж · центр · топливо",
+        "Северный рубеж · восток · боеприпасы",
+        "Северный рубеж · дальний восток · топливо",
+        "Северный тыл · дальний запад · боеприпасы",
+        "Северный тыл · запад · топливо",
+        "Северный тыл · центр · боеприпасы",
+        "Северный тыл · восток · топливо",
+        "Северный тыл · дальний восток · боеприпасы"
+      ],
+      "nodes": [
+        {
+          "x": 0,
+          "z": 216,
+          "resource": "manpower"
+        },
+        {
+          "x": 0,
+          "z": -216,
+          "resource": "manpower"
+        },
+        {
+          "x": -152,
+          "z": 0,
+          "resource": "victory"
+        },
+        {
+          "x": 0,
+          "z": 0,
+          "resource": "victory"
+        },
+        {
+          "x": 152,
+          "z": 0,
+          "resource": "victory"
+        },
+        {
+          "x": -194,
+          "z": 194,
+          "resource": "ammo"
+        },
+        {
+          "x": -97,
+          "z": 194,
+          "resource": "fuel"
+        },
+        {
+          "x": 0,
+          "z": 194,
+          "resource": "ammo"
+        },
+        {
+          "x": 97,
+          "z": 194,
+          "resource": "fuel"
+        },
+        {
+          "x": 194,
+          "z": 194,
+          "resource": "ammo"
+        },
+        {
+          "x": -194,
+          "z": 97,
+          "resource": "fuel"
+        },
+        {
+          "x": -97,
+          "z": 97,
+          "resource": "ammo"
+        },
+        {
+          "x": 0,
+          "z": 97,
+          "resource": "fuel"
+        },
+        {
+          "x": 97,
+          "z": 97,
+          "resource": "ammo"
+        },
+        {
+          "x": 194,
+          "z": 97,
+          "resource": "fuel"
+        },
+        {
+          "x": -194,
+          "z": -97,
+          "resource": "fuel"
+        },
+        {
+          "x": -97,
+          "z": -97,
+          "resource": "ammo"
+        },
+        {
+          "x": 0,
+          "z": -97,
+          "resource": "fuel"
+        },
+        {
+          "x": 97,
+          "z": -97,
+          "resource": "ammo"
+        },
+        {
+          "x": 194,
+          "z": -97,
+          "resource": "fuel"
+        },
+        {
+          "x": -194,
+          "z": -194,
+          "resource": "ammo"
+        },
+        {
+          "x": -97,
+          "z": -194,
+          "resource": "fuel"
+        },
+        {
+          "x": 0,
+          "z": -194,
+          "resource": "ammo"
+        },
+        {
+          "x": 97,
+          "z": -194,
+          "resource": "fuel"
+        },
+        {
+          "x": 194,
+          "z": -194,
+          "resource": "ammo"
+        }
+      ],
+      "links": [
+        [
+          5,
+          6
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          12,
+          13
+        ],
+        [
+          13,
+          14
+        ],
+        [
+          15,
+          16
+        ],
+        [
+          16,
+          17
+        ],
+        [
+          17,
+          18
+        ],
+        [
+          18,
+          19
+        ],
+        [
+          20,
+          21
+        ],
+        [
+          21,
+          22
+        ],
+        [
+          22,
+          23
+        ],
+        [
+          23,
+          24
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          21
+        ],
+        [
+          0,
+          7
+        ],
+        [
+          1,
+          22
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          1,
+          23
+        ],
+        [
+          5,
+          10
+        ],
+        [
+          15,
+          20
+        ],
+        [
+          10,
+          2
+        ],
+        [
+          15,
+          2
+        ],
+        [
+          6,
+          11
+        ],
+        [
+          16,
+          21
+        ],
+        [
+          11,
+          2
+        ],
+        [
+          16,
+          2
+        ],
+        [
+          7,
+          12
+        ],
+        [
+          17,
+          22
+        ],
+        [
+          12,
+          3
+        ],
+        [
+          17,
+          3
+        ],
+        [
+          8,
+          13
+        ],
+        [
+          18,
+          23
+        ],
+        [
+          13,
+          4
+        ],
+        [
+          18,
+          4
+        ],
+        [
+          9,
+          14
+        ],
+        [
+          19,
+          24
+        ],
+        [
+          14,
+          4
+        ],
+        [
+          19,
+          4
+        ]
+      ],
+      "resourceScale": 0.2,
+      "coverage": {
+        "before": {
+          "samples": 993,
+          "mean": 81.781158326572,
+          "max": 217.8669318643837
+        },
+        "after": {
+          "samples": 993,
+          "mean": 41.559118026433595,
+          "max": 102.20078277586724
+        }
+      }
+    },
+    {
+      "id": "district",
+      "name": "Пограничный округ",
+      "extent": 320,
+      "river": false,
+      "roads": [
+        [
+          0,
+          -308,
+          0,
+          308
+        ],
+        [
+          -192,
+          -280,
+          -192,
+          280
+        ],
+        [
+          192,
+          -280,
+          192,
+          280
+        ],
+        [
+          -302,
+          152,
+          302,
+          152
+        ],
+        [
+          -302,
+          -152,
+          302,
+          -152
+        ],
+        [
+          -192,
+          0,
+          192,
+          0
+        ],
+        [
+          -84,
+          -280,
+          -84,
+          280
+        ],
+        [
+          84,
+          -280,
+          84,
+          280
+        ],
+        [
+          0,
+          280,
+          -192,
+          152
+        ],
+        [
+          0,
+          280,
+          192,
+          152
+        ],
+        [
+          0,
+          -280,
+          -192,
+          -152
+        ],
+        [
+          0,
+          -280,
+          192,
+          -152
+        ],
+        [
+          -192,
+          152,
+          -84,
+          0
+        ],
+        [
+          192,
+          -152,
+          84,
+          0
+        ]
+      ],
+      "crossings": [
+        -192,
+        0,
+        192
+      ],
+      "sites": [
+        "Южный штаб",
+        "Северный штаб",
+        "Западный плацдарм",
+        "Центральный узел",
+        "Восточный плацдарм",
+        "Южный тыл · дальний запад · боеприпасы",
+        "Южный тыл · запад · топливо",
+        "Южный тыл · центр · боеприпасы",
+        "Южный тыл · восток · топливо",
+        "Южный тыл · дальний восток · боеприпасы",
+        "Южный рубеж · дальний запад · топливо",
+        "Южный рубеж · запад · боеприпасы",
+        "Южный рубеж · центр · топливо",
+        "Южный рубеж · восток · боеприпасы",
+        "Южный рубеж · дальний восток · топливо",
+        "Северный рубеж · дальний запад · топливо",
+        "Северный рубеж · запад · боеприпасы",
+        "Северный рубеж · центр · топливо",
+        "Северный рубеж · восток · боеприпасы",
+        "Северный рубеж · дальний восток · топливо",
+        "Северный тыл · дальний запад · боеприпасы",
+        "Северный тыл · запад · топливо",
+        "Северный тыл · центр · боеприпасы",
+        "Северный тыл · восток · топливо",
+        "Северный тыл · дальний восток · боеприпасы"
+      ],
+      "nodes": [
+        {
+          "x": 0,
+          "z": 280,
+          "resource": "manpower"
+        },
+        {
+          "x": 0,
+          "z": -280,
+          "resource": "manpower"
+        },
+        {
+          "x": -192,
+          "z": 0,
+          "resource": "victory"
+        },
+        {
+          "x": 0,
+          "z": 0,
+          "resource": "victory"
+        },
+        {
+          "x": 192,
+          "z": 0,
+          "resource": "victory"
+        },
+        {
+          "x": -244,
+          "z": 244,
+          "resource": "ammo"
+        },
+        {
+          "x": -122,
+          "z": 244,
+          "resource": "fuel"
+        },
+        {
+          "x": 0,
+          "z": 244,
+          "resource": "ammo"
+        },
+        {
+          "x": 122,
+          "z": 244,
+          "resource": "fuel"
+        },
+        {
+          "x": 244,
+          "z": 244,
+          "resource": "ammo"
+        },
+        {
+          "x": -244,
+          "z": 122,
+          "resource": "fuel"
+        },
+        {
+          "x": -122,
+          "z": 122,
+          "resource": "ammo"
+        },
+        {
+          "x": 0,
+          "z": 122,
+          "resource": "fuel"
+        },
+        {
+          "x": 122,
+          "z": 122,
+          "resource": "ammo"
+        },
+        {
+          "x": 244,
+          "z": 122,
+          "resource": "fuel"
+        },
+        {
+          "x": -244,
+          "z": -122,
+          "resource": "fuel"
+        },
+        {
+          "x": -122,
+          "z": -122,
+          "resource": "ammo"
+        },
+        {
+          "x": 0,
+          "z": -122,
+          "resource": "fuel"
+        },
+        {
+          "x": 122,
+          "z": -122,
+          "resource": "ammo"
+        },
+        {
+          "x": 244,
+          "z": -122,
+          "resource": "fuel"
+        },
+        {
+          "x": -244,
+          "z": -244,
+          "resource": "ammo"
+        },
+        {
+          "x": -122,
+          "z": -244,
+          "resource": "fuel"
+        },
+        {
+          "x": 0,
+          "z": -244,
+          "resource": "ammo"
+        },
+        {
+          "x": 122,
+          "z": -244,
+          "resource": "fuel"
+        },
+        {
+          "x": 244,
+          "z": -244,
+          "resource": "ammo"
+        }
+      ],
+      "links": [
+        [
+          5,
+          6
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          12,
+          13
+        ],
+        [
+          13,
+          14
+        ],
+        [
+          15,
+          16
+        ],
+        [
+          16,
+          17
+        ],
+        [
+          17,
+          18
+        ],
+        [
+          18,
+          19
+        ],
+        [
+          20,
+          21
+        ],
+        [
+          21,
+          22
+        ],
+        [
+          22,
+          23
+        ],
+        [
+          23,
+          24
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          21
+        ],
+        [
+          0,
+          7
+        ],
+        [
+          1,
+          22
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          1,
+          23
+        ],
+        [
+          5,
+          10
+        ],
+        [
+          15,
+          20
+        ],
+        [
+          10,
+          2
+        ],
+        [
+          15,
+          2
+        ],
+        [
+          6,
+          11
+        ],
+        [
+          16,
+          21
+        ],
+        [
+          11,
+          2
+        ],
+        [
+          16,
+          2
+        ],
+        [
+          7,
+          12
+        ],
+        [
+          17,
+          22
+        ],
+        [
+          12,
+          3
+        ],
+        [
+          17,
+          3
+        ],
+        [
+          8,
+          13
+        ],
+        [
+          18,
+          23
+        ],
+        [
+          13,
+          4
+        ],
+        [
+          18,
+          4
+        ],
+        [
+          9,
+          14
+        ],
+        [
+          19,
+          24
+        ],
+        [
+          14,
+          4
+        ],
+        [
+          19,
+          4
+        ]
+      ],
+      "resourceScale": 0.2,
+      "coverage": {
+        "before": {
+          "samples": 1024,
+          "mean": 105.30003677125708,
+          "max": 288.294987816299
+        },
+        "after": {
+          "samples": 1024,
+          "mean": 51.82631967027093,
+          "max": 127.41271522104849
+        }
+      }
+    }
+  ],
+  "browser": {
+    "environment": "Chromium/Linux touch quality0 mute; actual new UI supply matches, save/load, old controlled nine-sector fixture injected before opening pause menu",
+    "cases": [
+      {
+        "id": "frontier",
+        "width": 740,
+        "height": 360,
+        "count": 25,
+        "jumpButtons": 26,
+        "lastPointNavigation": true,
+        "saveLoad": true,
+        "legacyNineLoad": true,
+        "legacyJumpButtons": 10,
+        "lastButton": {
+          "height": 46,
+          "overflow": false
+        },
+        "errors": []
+      },
+      {
+        "id": "district",
+        "width": 390,
+        "height": 844,
+        "count": 25,
+        "jumpButtons": 26,
+        "lastPointNavigation": true,
+        "saveLoad": true,
+        "legacyNineLoad": true,
+        "legacyJumpButtons": 10,
+        "lastButton": {
+          "height": 46,
+          "overflow": false
+        },
+        "errors": []
+      },
+      {
+        "id": "frontier",
+        "width": 320,
+        "height": 568,
+        "count": 25,
+        "jumpButtons": 26,
+        "lastPointNavigation": true,
+        "saveLoad": true,
+        "legacyNineLoad": true,
+        "legacyJumpButtons": 10,
+        "lastButton": {
+          "height": 59,
+          "overflow": false
+        },
+        "errors": []
+      },
+      {
+        "id": "district",
+        "width": 960,
+        "height": 540,
+        "count": 25,
+        "jumpButtons": 26,
+        "lastPointNavigation": true,
+        "saveLoad": true,
+        "legacyNineLoad": true,
+        "legacyJumpButtons": 10,
+        "lastButton": {
+          "height": 59,
+          "overflow": false
+        },
+        "errors": []
+      }
+    ]
+  },
+  "static": [
+    {
+      "width": 320,
+      "height": 568,
+      "world": "district",
+      "layout": {
+        "width": 307,
+        "scroll": 307,
+        "buttons": [
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 59,
+            "overflow": false
+          },
+          {
+            "height": 59,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 59,
+            "overflow": false
+          },
+          {
+            "height": 59,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 59,
+            "overflow": false
+          },
+          {
+            "height": 59,
+            "overflow": false
+          },
+          {
+            "height": 59,
+            "overflow": false
+          },
+          {
+            "height": 59,
+            "overflow": false
+          },
+          {
+            "height": 59,
+            "overflow": false
+          },
+          {
+            "height": 59,
+            "overflow": false
+          },
+          {
+            "height": 59,
+            "overflow": false
+          },
+          {
+            "height": 59,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 59,
+            "overflow": false
+          },
+          {
+            "height": 59,
+            "overflow": false
+          }
+        ]
+      },
+      "savedAndLoaded": true,
+      "errors": []
+    },
+    {
+      "width": 740,
+      "height": 360,
+      "world": "frontier",
+      "layout": {
+        "width": 540,
+        "scroll": 540,
+        "buttons": [
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 59,
+            "overflow": false
+          },
+          {
+            "height": 59,
+            "overflow": false
+          },
+          {
+            "height": 59,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          },
+          {
+            "height": 46,
+            "overflow": false
+          }
+        ]
+      },
+      "savedAndLoaded": true,
+      "errors": []
+    }
+  ],
+  "naturalBattles": {
+    "mode": "supply",
+    "level": 2,
+    "player": 0,
+    "enemyArmy": 1,
+    "strategyIntervalSeconds": 1.25,
+    "externalResourcesOrUnits": false,
+    "saveAtSeconds": 60,
+    "comparedStepsPerSave": 300,
+    "cases": [
+      {
+        "world": "frontier",
+        "army": 2,
+        "seed": 19441018,
+        "seconds": 458.95,
+        "winner": 0,
+        "score": [
+          300,
+          0
+        ],
+        "produced": [
+          4,
+          4
+        ],
+        "built": [
+          "0/barracks",
+          "0/hq",
+          "1/barracks",
+          "1/hq",
+          "1/motor",
+          "1/support"
+        ],
+        "maxRecords": 7,
+        "maxQueues": 2,
+        "compared": 300,
+        "wallMs": 17847.7
+      },
+      {
+        "world": "frontier",
+        "army": 2,
+        "seed": 19441019,
+        "seconds": 356.3,
+        "winner": 1,
+        "score": [
+          0,
+          300
+        ],
+        "produced": [
+          2,
+          1
+        ],
+        "built": [
+          "0/barracks",
+          "0/hq",
+          "0/motor",
+          "0/support",
+          "1/barracks",
+          "1/hq"
+        ],
+        "maxRecords": 6,
+        "maxQueues": 2,
+        "compared": 300,
+        "wallMs": 9533.7
+      },
+      {
+        "world": "frontier",
+        "army": 0,
+        "seed": 19441018,
+        "seconds": 389.8,
+        "winner": 1,
+        "score": [
+          0,
+          300
+        ],
+        "produced": [
+          3,
+          2
+        ],
+        "built": [
+          "0/barracks",
+          "0/hq",
+          "0/motor",
+          "0/support",
+          "1/barracks",
+          "1/hq"
+        ],
+        "maxRecords": 7,
+        "maxQueues": 2,
+        "compared": 300,
+        "wallMs": 10692
+      },
+      {
+        "world": "frontier",
+        "army": 0,
+        "seed": 19441019,
+        "seconds": 471.6,
+        "winner": 1,
+        "score": [
+          0,
+          129.99999999998016
+        ],
+        "produced": [
+          1,
+          2
+        ],
+        "built": [
+          "0/barracks",
+          "0/hq",
+          "1/barracks",
+          "1/hq",
+          "1/motor",
+          "1/support"
+        ],
+        "maxRecords": 7,
+        "maxQueues": 2,
+        "compared": 300,
+        "wallMs": 10506.2
+      },
+      {
+        "world": "district",
+        "army": 2,
+        "seed": 19441018,
+        "seconds": 409.7,
+        "winner": 0,
+        "score": [
+          267.9499999999927,
+          0
+        ],
+        "produced": [
+          2,
+          2
+        ],
+        "built": [
+          "0/barracks",
+          "0/hq",
+          "0/motor",
+          "0/support",
+          "1/barracks",
+          "1/hq",
+          "1/motor",
+          "1/support"
+        ],
+        "maxRecords": 8,
+        "maxQueues": 2,
+        "compared": 300,
+        "wallMs": 18060.6
+      },
+      {
+        "world": "district",
+        "army": 2,
+        "seed": 19441019,
+        "seconds": 387.3,
+        "winner": 1,
+        "score": [
+          0,
+          239.19999999998618
+        ],
+        "produced": [
+          3,
+          1
+        ],
+        "built": [
+          "0/barracks",
+          "0/hq",
+          "0/support",
+          "1/barracks",
+          "1/hq"
+        ],
+        "maxRecords": 6,
+        "maxQueues": 2,
+        "compared": 300,
+        "wallMs": 12645.4
+      },
+      {
+        "world": "district",
+        "army": 0,
+        "seed": 19441018,
+        "seconds": 407.6,
+        "winner": 1,
+        "score": [
+          0,
+          231.54999999998444
+        ],
+        "produced": [
+          2,
+          2
+        ],
+        "built": [
+          "0/barracks",
+          "0/hq",
+          "0/motor",
+          "0/support",
+          "1/barracks",
+          "1/hq",
+          "1/motor",
+          "1/support"
+        ],
+        "maxRecords": 8,
+        "maxQueues": 2,
+        "compared": 300,
+        "wallMs": 12466.5
+      },
+      {
+        "world": "district",
+        "army": 0,
+        "seed": 19441019,
+        "seconds": 362.95,
+        "winner": 1,
+        "score": [
+          0,
+          228.19999999998367
+        ],
+        "produced": [
+          2,
+          3
+        ],
+        "built": [
+          "0/barracks",
+          "0/hq",
+          "0/support",
+          "1/barracks",
+          "1/hq",
+          "1/support"
+        ],
+        "maxRecords": 8,
+        "maxQueues": 2,
+        "compared": 300,
+        "wallMs": 9686.8
+      }
+    ]
+  },
+  "files": {
+    "build": {
+      "app.webmanifest": "61527ccb252a965bc619304212d9445cdc788bac5b66d994368603d407cc4183",
+      "badge-192.png": "d15f646aa1db4c399a1e2eaf6174b4e3efcab38676e76584b94ba8757eb5a307",
+      "badge-512.png": "2a7d15bce7f77502a0f6e2b15db5c35e6a2fab6d71aee7ddc1b11409c89d73fa",
+      "breeze.wav": "983f37b80e17c88d4c24c851dd5d49a661c99204cc8d4108e96d4dd9cc9c6b46",
+      "cannon.wav": "abe0c85de8bc18d1b094592213285552bb757b7fd626cd4f2723e96d7500f037",
+      "crash.wav": "3183c419038a3a2991858dfdf4cc4f9985f09f78f0d9d519a9406141506bc63f",
+      "distant.wav": "db8cba21d8198f4954f382ef08776f77b295eac5e2e33e30f9efdb09859c7221",
+      "emblem.svg": "0f5bc4b51e098493d45e1c87b76252584f33711b720d3320c6444c526e49cc4c",
+      "impact.wav": "dafc65b435a2099e71d341ab9b5f7736556b3bb3bf899e475239571df17137a9",
+      "index.html": "c17cca25f7ea3fb7ab591109f694a0e97c6ea8136ee97a43d257bf7800d81356",
+      "motor.wav": "06f49784a981724b57d15d113ee6aba1d6b23d1381a506cdbe5e5e0cdeee721c",
+      "reload.wav": "b7da7ec67983c6feb7c4683b02c108e0b7dcaea4d9bf4f673d69dfd796c811c2",
+      "rifle.wav": "3748ba5df2419533d70f23bf3c99616bf07bc7aea9aa61bd0723d2e66133b5e5",
+      "stride.wav": "e2e8bb46b3c1c793f0cfe8194dcb2329d51a0183cceb9bb222f4f9fc1beebb53",
+      "sw.js": "f4d83e17227f59ae4f3f7994686863eba7460bb910d91cbff7fea24d77acf81c",
+      "assets/index-CVfLgRGY.js": "4fe4e60aa7df52d12fbe1c5094277020d6ff172ebf2b7def015e820c81fc440d",
+      "assets/index-BDCaIlOu.css": "6c2e6238120802db1636b8c7629864301b8dfe538e2b3015c516ae0eb3a21c96"
+    },
+    "classic": {
+      "classic/index.html": "0581bd4aa77a7b0a9c16df598ee4d5613d17c715b17ecfb4e7330c2a0b4be1a9",
+      "classic/textures/material0.jpg": "406ceca3e80f5c71a51eff334f8ca22c817858c23d396341a67cf4108a7c7b34",
+      "classic/textures/material1.jpg": "59f0ddfe458c547603692d5d35292589facc84b3de08abff7c59b61538146add",
+      "classic/textures/material2.jpg": "3392eed5271caa4b6ee61f943eefd6f50e1c9ffa8ccb392ee99f1fe65a5d6796",
+      "classic/textures/material3.jpg": "90b64020b03113dc634ffd277e85c093fb6182fe008b8ea403b69cf69cbfe80c",
+      "classic/vendor/LICENSE": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454",
+      "classic/vendor/three.module.js": "ce1fa418de16a19495a9f72495580e3015d7745c296d3ce0485897f902ddedfb"
+    }
+  },
+  "diagnostics": [
+    "Initial2/2 count regressions showed9 instead25",
+    "First implementation TDZ in legacy constants fixed before application tests passed",
+    "Distance-spacing assertions exclude special headquarters near home resource row; neutral sectors remain evenly spaced",
+    "Initial browser legacy fixture wrote after pause menu cached a different snapshot via slots(). Writing before opening menu and waiting for count10 fixed the harness; application unchanged for this race"
+  ],
+  "limitations": [
+    "Sampled coverage uses Euclidean distance, not path or capture radius",
+    "Old large saves retain9 points and12 links; new matches use25 and42",
+    "Other five deterministic map hashes unchanged",
+    "Resource income scaled0.2 per new neutral resource preserves former full-control income; match tempo and all-mode balance not accepted",
+    "Physical Android/iOS, thermal performance, real device memory/FPS and art acceptance not tested"
+  ]
+}

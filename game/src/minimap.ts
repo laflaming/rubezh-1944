@@ -1,7 +1,7 @@
 import type { Report } from "./recon";
 import type { Shell } from "./armor";
 import { dangerRadius } from "./weapons";
-import { basesOf, connected, type Supply } from "./supply";
+import { basesOf, connected, supplyLinks, type Supply } from "./supply";
 import { type Squad, center } from "./units";
 import { type Block } from "./map";
 import { adjust, focus, ground, currentWorld } from "./view";
@@ -113,13 +113,13 @@ export function mini(
       ctx.beginPath();
       ctx.moveTo(basesOf(supply)[i].x, basesOf(supply)[i].z);
       ctx.lineTo(hub.x, hub.z);
-      for (const n of worldOf(blocks).links ? [] : supply.nodes.slice(2)) {
+      for (const n of supplyLinks(supply) ? [] : supply.nodes.slice(2)) {
         ctx.moveTo(hub.x, hub.z);
         ctx.lineTo(n.x, n.z);
       }
       ctx.stroke();
     }
-    for (const [a, b] of worldOf(blocks).links ?? []) {
+    for (const [a, b] of supplyLinks(supply) ?? []) {
       const p = supply.nodes[a],
         q = supply.nodes[b];
       ctx.strokeStyle =

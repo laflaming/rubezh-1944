@@ -217,6 +217,14 @@ export function command(
           jump(i === s.nodes.length ? basesOf(s)[g.player] : s.nodes[i]);
         el("jumps").append(button);
       }
+    while (s && discs.length < s.nodes.length + 2) {
+      const d = discs[0].clone();
+      d.geometry = discs[0].geometry.clone();
+      d.material = discs[0].material.clone();
+      d.visible = false;
+      scene.add(d);
+      discs.push(d);
+    }
     discs.forEach((d, i) => {
       d.visible = !!s && i < s.nodes.length + 2;
       if (!s || !d.visible) return;

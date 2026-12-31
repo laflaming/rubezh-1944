@@ -29,6 +29,7 @@ export type World = {
   links?: [number, number][];
   description?: string;
   maxZoom?: number;
+  sectorScale?: number;
 };
 const sites = ["Южный склад", "Северный склад", "Брод З", "Мост", "Брод В"];
 const network: [number, number][] = [
@@ -45,6 +46,20 @@ const network: [number, number][] = [
   [8, 2],
   [8, 3],
 ];
+export const legacyOperationalSites = [
+  "Южный штаб",
+  "Северный штаб",
+  "Западный плацдарм",
+  "Центральный узел",
+  "Восточный плацдарм",
+  "Южный арсенал · боеприпасы",
+  "Южный парк · топливо",
+  "Северный арсенал · боеприпасы",
+  "Северный парк · топливо",
+];
+export const legacyOperationalLinks = network.map(
+  ([a, b]) => [a, b] as [number, number],
+);
 export const worlds: Record<WorldId, World> = {
   frontier: operational("frontier", 256, 152),
   district: operational("district", 320, 192),
@@ -151,6 +166,51 @@ export const worlds: Record<WorldId, World> = {
     ],
   },
 };
+function operationalSectors(extent: number, hub: number, flank: number) {
+  const sectors: WorldSite[] = [
+    { x: 0, z: hub, resource: "manpower" },
+    { x: 0, z: -hub, resource: "manpower" },
+    { x: -flank, z: 0, resource: "victory" },
+    { x: 0, z: 0, resource: "victory" },
+    { x: flank, z: 0, resource: "victory" },
+  ];
+  const sites = legacyOperationalSites.slice(0, 5),
+    links: [number, number][] = [];
+  const step = Math.round(extent * 0.38),
+    cols = [-2 * step, -step, 0, step, 2 * step],
+    rows = [2 * step, step, -step, -2 * step];
+  const rowNames = [
+      "Южный тыл",
+      "Южный рубеж",
+      "Северный рубеж",
+      "Северный тыл",
+    ],
+    colNames = ["дальний запад", "запад", "центр", "восток", "дальний восток"];
+  rows.forEach((z, r) =>
+    cols.forEach((x, c) => {
+      const resource: Resource =
+        (c + (r === 1 || r === 2 ? 1 : 0)) % 2 === 0 ? "ammo" : "fuel";
+      sectors.push({ x, z, resource });
+      sites.push(
+        rowNames[r] +
+          " · " +
+          colNames[c] +
+          " · " +
+          (resource === "ammo" ? "боеприпасы" : "топливо"),
+      );
+      if (c > 0) links.push([5 + r * 5 + c - 1, 5 + r * 5 + c]);
+    }),
+  );
+  for (const c of [1, 2, 3]) {
+    links.push([0, 5 + c], [1, 20 + c]);
+  }
+  for (let c = 0; c < 5; c++) {
+    links.push([5 + c, 10 + c], [15 + c, 20 + c]);
+    const front = c < 2 ? 2 : c === 2 ? 3 : 4;
+    links.push([10 + c, front], [15 + c, front]);
+  }
+  return { sectors, sites, links };
+}
 function operational(
   id: "frontier" | "district",
   extent: number,
@@ -176,6 +236,7 @@ function operational(
     [-flank - 24, -side],
   ];
   if (!river) villages.push([-248, 220], [248, -220], [-136, -230], [136, 230]);
+  const capture = operationalSectors(extent, hub, flank);
   return {
     id,
     name: river ? "Широкая долина" : "Пограничный округ",
@@ -207,32 +268,13 @@ function operational(
       [flank, -side, 84, 0],
     ],
     villages,
-    sites: [
-      "Южный штаб",
-      "Северный штаб",
-      "Западный плацдарм",
-      "Центральный узел",
-      "Восточный плацдарм",
-      "Южный арсенал · боеприпасы",
-      "Южный парк · топливо",
-      "Северный арсенал · боеприпасы",
-      "Северный парк · топливо",
-    ],
-    sectors: [
-      { x: 0, z: hub, resource: "manpower" },
-      { x: 0, z: -hub, resource: "manpower" },
-      { x: -flank, z: 0, resource: "victory" },
-      { x: 0, z: 0, resource: "victory" },
-      { x: flank, z: 0, resource: "victory" },
-      { x: -84, z: side, resource: "ammo" },
-      { x: 84, z: side, resource: "fuel" },
-      { x: 84, z: -side, resource: "ammo" },
-      { x: -84, z: -side, resource: "fuel" },
-    ],
-    links: network.map(([a, b]) => [a, b]),
+    sites: capture.sites,
+    sectors: capture.sectors,
+    links: capture.links,
+    sectorScale: 0.2,
     description: river
-      ? "Огромная карта 512 × 512 м: два моста, центральный брод, 14 поселений, поля и три направления наступления. Девять связанных секторов; дальние маршруты делают транспорт особенно полезным."
-      : "Огромная карта 640 × 640 м: 18 поселений, лесополосы, диагональные дороги и широкие обходы без реки. Девять связанных секторов и три передовые позиции.",
+      ? "Огромная карта 512 × 512 м: два моста, центральный брод, 14 поселений, поля и три направления наступления. 25 связанных секторов, равномерные тыловые и передовые рубежи; дальние маршруты делают транспорт особенно полезным."
+      : "Огромная карта 640 × 640 м: 18 поселений, лесополосы, диагональные дороги и широкие обходы без реки. 25 связанных секторов: четыре ресурсных рубежа и три передовые позиции.",
   };
 }
 function strategic(

@@ -13,7 +13,15 @@ import { recruitMortar } from "./mortar";
 import { recruitAtGun, atGunRules } from "./atGun";
 import { recruitEngineer } from "./engineer";
 import { specialAllowed } from "./armies";
-import { worlds, worldOf, worldBases, type WorldId } from "./worlds";
+import {
+  worlds,
+  worldOf,
+  worldBases,
+  legacyOperationalSites,
+  legacyOperationalLinks,
+  type WorldId,
+  type Resource,
+} from "./worlds";
 import { supplyCourseStep } from "./supplyCourse";
 import { cancelYield } from "./traffic";
 import { pack, operatorOf } from "./support";
@@ -24,8 +32,20 @@ import { type Squad, alive, center, recruit } from "./units";
 import { hullRadius, charge, type Chassis, battery } from "./weapons";
 import { visible } from "./combat";
 import { tank } from "./armor";
+const legacyOperational = (s: Supply) =>
+  ["frontier", "district"].includes(s.worldId ?? "") &&
+  s.nodes.length === 9 &&
+  !s.layout;
 export const sectorNames = (s?: Supply) =>
-  worlds[s?.worldId ?? "crossing"].sites;
+  s?.layout?.sites ??
+  (s && legacyOperational(s)
+    ? legacyOperationalSites
+    : worlds[s?.worldId ?? "crossing"].sites);
+export const supplyLinks = (s: Supply) =>
+  s.layout?.links ??
+  (legacyOperational(s)
+    ? legacyOperationalLinks
+    : worlds[s.worldId ?? "crossing"].links);
 export const bases = [pt(0, 30), pt(0, -30)];
 export const basesOf = (s?: Supply) =>
   worldBases(worlds[s?.worldId ?? "crossing"]);
@@ -55,6 +75,7 @@ export type Sector = Point & {
   owner: number;
   progress: number;
   contested: boolean;
+  resource?: Resource;
 };
 function sector(x: number, z: number, owner = -1): Sector {
   return {
@@ -86,6 +107,14 @@ export function createSupply(worldId: WorldId = "crossing") {
   const world = worlds[worldId];
   return {
     worldId,
+    layout:
+      world.sectorScale == null
+        ? undefined
+        : {
+            links: world.links!.map(([a, b]) => [a, b] as [number, number]),
+            sites: [...world.sites],
+            resourceScale: world.sectorScale,
+          },
     forward: [] as (Point & { team: number })[],
     nodes: world.sectors?.map((n, i) => ({
       ...sector(n.x, n.z, i < 2 ? i : -1),
@@ -102,7 +131,7 @@ export function createSupply(worldId: WorldId = "crossing") {
 }
 export type Supply = ReturnType<typeof createSupply>;
 export function connected(s: Supply, team: number, index: number) {
-  const links = worlds[s.worldId ?? "crossing"].links;
+  const links = supplyLinks(s);
   if (links) {
     const reached = new Set<number>();
     const queue = [team];
@@ -138,6 +167,16 @@ export function supplied(s: Supply, team: number, p: Point) {
 }
 export function resourceOf(s: Supply, index: number) {
   return (
+    s.nodes[index]?.resource ??
+    (legacyOperational(s)
+      ? index < 2
+        ? "manpower"
+        : index < 5
+          ? "victory"
+          : index === 5 || index === 7
+            ? "ammo"
+            : "fuel"
+      : undefined) ??
     worlds[s.worldId ?? "crossing"].sectors?.[index]?.resource ??
     (index < 2
       ? "manpower"
@@ -163,9 +202,10 @@ export function income(s: Supply, team: number) {
       const resource = resourceOf(s, i),
         strategic = !!worlds[s.worldId ?? "crossing"].links;
       if (!strategic || resource === "victory") flags++;
-      men += 0.4;
-      ammo += resource === "ammo" ? 1.15 : 0.28;
-      fuel += resource === "fuel" ? 1.05 : 0.19;
+      const scale = i >= 5 ? (s.layout?.resourceScale ?? 1) : 1;
+      men += 0.4 * scale;
+      ammo += (resource === "ammo" ? 1.15 : 0.28) * scale;
+      fuel += (resource === "fuel" ? 1.05 : 0.19) * scale;
     }
   });
   return { men, ammo, fuel, flags };
