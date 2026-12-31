@@ -1,0 +1,45 @@
+{
+  "version": "0.20.84",
+  "releaseCommit": "b6f79fae66b22f2ed6a96a593dfcfcd5ca52f34b",
+  "push": {
+    "mode": "atomic non-force",
+    "branches": [
+      "main",
+      "gh-pages"
+    ],
+    "success": true
+  },
+  "remoteTree": {
+    "files": 577,
+    "remoteFiles": 577,
+    "mismatch": []
+  },
+  "rootBuildFiles": 17,
+  "classicFilesPreserved": 7,
+  "pages": {
+    "run": 52871527434,
+    "commit": "b6f79fae66b22f2ed6a96a593dfcfcd5ca52f34b",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/laflaming/rubezh-1944/actions/runs/52871527434",
+    "jobs": [
+      {
+        "name": "build",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "report-build-status",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "deploy",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "http": "Прямой github.io недоступен через прокси Cloud; статический smoke выполнен локально по /rubezh-1944/, удалённый статус проверяется API GitHub.",
+  "checks": "Строгий git diff --check прошёл для исходников/документов. У сгенерированного Three.js bundle есть 5 trailing whitespace внутри shader strings: проверен с core.whitespace=-blank-at-eol и точным равенством game/dist; bundle вручную не менялся."
+}

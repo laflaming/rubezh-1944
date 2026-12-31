@@ -6,9 +6,9 @@
 
 ## Подтверждённая контрольная точка
 
-- Подтверждён успешный Pages deployment версии **0.20.83**, release `5fcbb69a43978d19a6998e1ae5a345e910d13a1a`, run52850951231: build/deploy success. Прежняя очередь завершилась; причина задержки не установлена.
-- 1159/1159 тестов, build и браузерные проверки инженеров относятся к этапу0.20.83; [ENGINEERS.json](docs/evidence/ENGINEERS.json), методика — [TESTING.md](TESTING.md).
-- Затем выполнена серия T2 без изменения приложения:28 боёв и36 проверок загрузки. [COMBINED_ARMS.json](docs/evidence/COMBINED_ARMS.json).
+- Подтверждён успешный Pages deployment версии **0.20.84**, release `b6f79fae66b22f2ed6a96a593dfcfcd5ca52f34b`, run52871527434: build/deploy success. [Публикация](docs/evidence/PUBLICATION_0.20.84.json).
+- Новый npm test1159/1159, финальный build, Chromium шести экранов и статический smoke двух экранов. [HQ_NAVIGATION.json](docs/evidence/HQ_NAVIGATION.json), методика — TESTING.
+- Предыдущая серия T2:28 боёв и36 проверок загрузки. [COMBINED_ARMS.json](docs/evidence/COMBINED_ARMS.json).
 - Физические Android/iOS и общая приёмка остаются открытыми.
 
 ## Последний рабочий этап
@@ -19,6 +19,6 @@ T3 остаётся открытой: на снимке320px верхний сч
 
 Предыдущий этап T2:28 боёв на farmland/railway, СССР/США против Германии, supply/breakthrough, пять seed;20 исходов,8 по600с,36 загрузок без расхождений. [Отчёт](COMBINED_ARMS_QA.md). В0.20.83 реализованы инженеры трёх армий, полевые укрытия и помощь оплаченному ремонту; [ENGINEERS.json](docs/evidence/ENGINEERS.json). Мины, разминирование, дым, ремонт вне снабжения и повторное занятие орудий не входят в завершённые первые этапы.
 
-QA T2 отправлена атомарным push в main и gh-pages: `0fe929a`. Все566 файлов удалённого tree совпали;17 файлов root сборки и7 classic сохранены. [Результат публикации](docs/evidence/PUBLICATION_T2.json). На последней проверке новый run52859299620: build/deploy success; успешный deployment0.20.83 уже подтверждён предыдущим run. Прямой HTTP github.io блокируется прокси Cloud; статус проверяется API GitHub. Пользователь требует немедленно публиковать каждый проверенный этап (AGENTS/PROJECT).
+0.20.84 отправлена атомарным push в main и gh-pages: release `b6f79fa`. Все577 файлов совпали с remote tree, root17 обновлён из dist, classic7 сохранены. [Результат публикации](docs/evidence/PUBLICATION_0.20.84.json). Pages run52871527434 на последней проверке: build/deploy success; успешный deployment0.20.84 подтверждён. Предыдущий QA T2 run52859299620 завершился успешно. Прямой HTTP github.io блокируется прокси Cloud. Пользователь требует немедленно публиковать каждый проверенный этап (AGENTS/PROJECT).
 
 Предыдущие этапы: T1 — диагностика ремонта без воспроизведения дефекта (ce64ffd), сравнение с CoH2 (75e6f6e), T5 — миномёты (0.20.81), T6 — ПТ-пушки (0.20.82, release 3dff562). Очередь и требования — TASKS/PROJECT.
