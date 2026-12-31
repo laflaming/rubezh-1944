@@ -43,6 +43,7 @@ export function controls(
     } else {
       if (!drag && Math.hypot(e.clientX - a.clientX, e.clientY - a.clientY) < 7)
         return;
+      if (!drag) clearPreview();
       drag = true;
       focus.add(ground(a.clientX, a.clientY).sub(ground(e.clientX, e.clientY)));
       adjust();

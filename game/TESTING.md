@@ -287,3 +287,21 @@ Chromium/Linux touch quality0/mute, управляемые engineerScene: ССС
 Первый CSS-вариант перекрывал native hidden: минимальный браузерный пример подтвердил hidden=true/display=flex. Добавлено явное скрытие. Max-height учитывает HUD12px. Первый функциональный fixture выбрал флаг — сцена скорректирована, не ограничения размещения. Статический root320/740px: вкладки, покупка и загрузка комплекта, статус «Установлен», доступность мины и скрытая кнопка самостоятельного ремонта танка; errors=[]. Root17 из dist/classic7 сверены. Это UI-этап: новых естественных боёв не приписывается; физические телефоны/мобильный FPS/RAM/вся графика T3 не приняты.
 
 Публикация0.20.90: атомарный release1eb1ae1 в main/gh-pages,664 файла remote tree совпали. Root17/classic7 сверены. Strict staged diff-check прошёл; generated JS shader strings проверены с core.whitespace=-blank-at-eol и точным равенством dist. Статус Pages — [PUBLICATION_0.20.90.json](docs/evidence/PUBLICATION_0.20.90.json).
+
+## Контур размещения ·0.20.91
+
+[Отчёт](CONSTRUCTION_PREVIEW_QA.md), [данные/снимки](docs/evidence/CONSTRUCTION_PREVIEW.json). Baseline740px без контура;11 новых адресных прошли, один полный1268/1268, fail/cancel/skip0,90.053с. Build/tsc прошли5.64с с прежним chunk warning. Первый объединённый121-тестовый запуск имел5 ошибок нового timestamp-сравнения, исправлено сравнение snapshot.state, существующие сценарии проходили. После последнего UI-guard отпускания полный suite не повторялся: его работа проверена браузером и build.
+
+```
+npx tsx --test tests/constructionPlan.test.ts
+npm test > reports/construction-full-test.log 2>&1
+npm run build > reports/construction-build.log 2>&1
+node tests/constructionPreview.mjs
+node tests/constructionCancellation.mjs
+npx tsx tests/constructionStaticFixture.ts
+node tests/constructionStatic.mjs
+```
+
+Фактические4 завершённых функциональных случая собраны из browser-paid740px, browser-rest390/320px и browser-base568px; проходившие случаи не повторялись. Все проверили зелёный/красный контур, цену/причину, удержание без оплаты, отказ, свайп, Стоп, реальную постройку и save/load. СССР740 дополнительно CDP touchCancel/два пальца; США568 — короткий touchscreen.tap. На коротком экране сначала панорамирование в свободной левой области выводит площадку из-под dock; это корректировка сценария, не правил игры. Проверка проекции сверяет ground(pointer)+0.2м: увеличение фиксированного допуска после двух неудач прекращено и диагностировано в BUGS. После записи банк содержит обычный доход; точная оплата проверяется paid/work и unit-тестами. Статический root /rubezh-1944/320/740px без src-импортов прошёл: контур, оплата мины, сохранение/загрузка, errors=[].17 root/dist, classic7 и game/index.html сверены. Физические телефоны, естественные бои, FPS/RAM и вся T3/T4 не засчитываются.
+
+Отдельный constructionCancellation740px прошёл: смена выбранного расчёта при удержании прячет контур, позднее отпускание не создаёт работу и не двигает новое выделение; сохранённые маршруты пусты, боеприпасы180, errors=[].

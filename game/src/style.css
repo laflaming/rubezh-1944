@@ -1337,3 +1337,9 @@ small {
   border-color: #ff8c70;
   color: #ff8c70;
 }
+
+#constructionPreview { position:fixed; inset:0; width:100vw; height:100vh; overflow:visible; pointer-events:none; color:#91edb0; z-index:2; }
+#constructionPreview[data-state="invalid"] { color:#ff9184; }
+#constructionPreview path { fill:currentColor; fill-opacity:.2; stroke:currentColor; stroke-width:2; stroke-linejoin:round; }
+#constructionPreview circle { fill:#142924; stroke:currentColor; stroke-width:2; }
+#constructionPreview .symbol { fill:none; fill-opacity:1; stroke-width:2; stroke-linecap:round; }

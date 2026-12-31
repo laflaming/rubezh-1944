@@ -227,10 +227,9 @@ function site(g: Battle, s: Squad, k: FieldKind, p: Point) {
   }
   return "";
 }
-function approach(g: Battle, s: Squad, p: Point, r = 4) {
+function approachPoint(g: Battle, s: Squad, p: Point, r = 4) {
   if (alive(s).filter((m) => dist(m, p) < 6).length >= 2) {
-    for (const m of alive(s)) m.route = [];
-    return true;
+    return center(s);
   }
   const options = [
     pt(p.x + r, p.z),
@@ -243,18 +242,25 @@ function approach(g: Battle, s: Squad, p: Point, r = 4) {
       free(q, g.blocks, 0.6) &&
       dist(path(center(s), q, g.blocks).at(-1) ?? center(s), q) < 1.2,
   );
+  return dest;
+}
+function approach(g: Battle, s: Squad, p: Point, r = 4) {
+  const dest = approachPoint(g, s, p, r);
   if (!dest) return false;
-  order(s, dest, g.blocks);
+  if (alive(s).filter((m) => dist(m, p) < 6).length >= 2)
+    for (const m of alive(s)) m.route = [];
+  else order(s, dest, g.blocks);
   return true;
 }
-export function startFieldWork(g: Battle, s: Squad, k: FieldKind, p: Point) {
+export function fieldWorkReason(g: Battle, s: Squad, k: FieldKind, p: Point) {
   const error = available(g, s);
   if (error) return error;
   if (!g.supply) return "Нужно снабжение";
   if (!fieldAllowed(s, k)) return "Другая специализация армии";
   if (
     g.blocks.filter((b) => b.fieldOwner === s.team).length +
-      state(g).devices.filter((d) => d.team === s.team).length +
+      (g.fieldEngineering?.devices ?? []).filter((d) => d.team === s.team)
+        .length +
       g.squads.filter(
         (u) =>
           u.team === s.team &&
@@ -270,8 +276,17 @@ export function startFieldWork(g: Battle, s: Squad, k: FieldKind, p: Point) {
     bank = g.supply.teams[s.team];
   const ammo = k === "atMine" && s.army === 0 ? 10 : c.ammo;
   if (bank.men < c.men || bank.ammo < ammo) return "Не хватает ресурсов";
-  if (!approach(g, s, p, Math.max(c.w, c.d) / 2 + 1.5))
+  if (!approachPoint(g, s, p, Math.max(c.w, c.d) / 2 + 1.5))
     return "Нет пути к площадке";
+  return "";
+}
+export function startFieldWork(g: Battle, s: Squad, k: FieldKind, p: Point) {
+  const reason = fieldWorkReason(g, s, k, p);
+  if (reason) return reason;
+  const c = fieldSpecs[k],
+    bank = g.supply!.teams[s.team];
+  const ammo = k === "atMine" && s.army === 0 ? 10 : c.ammo;
+  approach(g, s, p, Math.max(c.w, c.d) / 2 + 1.5);
   bank.men -= c.men;
   bank.ammo -= ammo;
   s.engineer!.work = {

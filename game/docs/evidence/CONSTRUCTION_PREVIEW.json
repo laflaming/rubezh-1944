@@ -1,0 +1,147 @@
+{
+  "version": "0.20.91",
+  "scope": "T3 construction footprints and touch placement",
+  "baseline": [
+    {
+      "width": 740,
+      "height": 360,
+      "preview": 0,
+      "errors": []
+    }
+  ],
+  "addressed": {
+    "tests": 11,
+    "pass": 11,
+    "fail": 0
+  },
+  "full": {
+    "tests": 1268,
+    "pass": 1268,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMs": 90053.123862
+  },
+  "build": {
+    "success": true,
+    "seconds": 5.64,
+    "warning": "JS chunk exceeds 500kB"
+  },
+  "browser": [
+    {
+      "army": 2,
+      "width": 740,
+      "height": 360,
+      "mode": "atMine",
+      "green": "Противотанковая мина · 0 резервов · 50 боеп. · Место подходит · Отпустите для приказа",
+      "red": "Противотанковая мина · 0 резервов · 50 боеп. · Не перекрывайте переправу · Отпустите для приказа",
+      "pan": true,
+      "stop": true,
+      "cancelAndMultitouch": true,
+      "paid": {
+        "men": 0,
+        "ammo": 50
+      },
+      "saveLoad": true,
+      "errors": []
+    },
+    {
+      "army": 1,
+      "width": 390,
+      "height": 844,
+      "mode": "wire",
+      "green": "Колючая проволока · 0 резервов · 0 боеп. · Место подходит · Отпустите для приказа",
+      "red": "Колючая проволока · 0 резервов · 0 боеп. · Не перекрывайте переправу · Отпустите для приказа",
+      "pan": true,
+      "stop": true,
+      "cancelAndMultitouch": false,
+      "paid": {
+        "men": 0,
+        "ammo": 0
+      },
+      "saveLoad": true,
+      "errors": []
+    },
+    {
+      "army": 0,
+      "width": 320,
+      "height": 568,
+      "mode": "sandbags",
+      "green": "Мешки · 20 резервов · Место подходит · Отпустите для приказа",
+      "red": "Мешки · 20 резервов · Подведите двух бойцов ближе: 6 м · Отпустите для приказа",
+      "pan": true,
+      "stop": true,
+      "cancelAndMultitouch": false,
+      "paid": {
+        "men": 20,
+        "ammo": 0
+      },
+      "saveLoad": true,
+      "errors": []
+    },
+    {
+      "army": 0,
+      "width": 568,
+      "height": 320,
+      "mode": "base",
+      "green": "Казармы · 100 резервов · 0 топлива · Место подходит · Отпустите для приказа",
+      "red": "Казармы · 100 резервов · 0 топлива · Стройте у своей базы: до 26 м · Отпустите для приказа",
+      "pan": true,
+      "stop": true,
+      "cancelAndMultitouch": false,
+      "paid": {
+        "men": 100,
+        "ammo": 0
+      },
+      "saveLoad": true,
+      "errors": []
+    }
+  ],
+  "browserSources": [
+    "construction-preview-browser-paid.log: USSR740 completed",
+    "construction-preview-browser-rest.log: Germany390 and USA320 completed",
+    "construction-preview-browser-base.log: USA568 completed after panning clear of command dock"
+  ],
+  "static": [
+    {
+      "width": 320,
+      "height": 568,
+      "green": true,
+      "paid": 50,
+      "saveLoad": true,
+      "errors": []
+    },
+    {
+      "width": 740,
+      "height": 360,
+      "green": true,
+      "paid": 50,
+      "saveLoad": true,
+      "errors": []
+    }
+  ],
+  "rootBuildFiles": 17,
+  "classicFilesPreserved": 7,
+  "screenshots": [
+    "CONSTRUCTION_PREVIEW_BEFORE_740.png",
+    "CONSTRUCTION_PREVIEW_320.png",
+    "CONSTRUCTION_PREVIEW_390.png",
+    "CONSTRUCTION_PREVIEW_568.png",
+    "CONSTRUCTION_PREVIEW_740.png"
+  ],
+  "limits": [
+    "Chromium/Linux touch emulation is not a physical phone test",
+    "No new natural battle/FPS/RAM acceptance claimed",
+    "T3/T4 remain open"
+  ],
+  "cancellation": [
+    {
+      "width": 740,
+      "height": 360,
+      "selectionCancelled": true,
+      "releaseDidNotMoveNewSelection": true,
+      "resourcesUnchanged": true,
+      "errors": []
+    }
+  ]
+}

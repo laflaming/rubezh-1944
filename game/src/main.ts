@@ -1,3 +1,5 @@
+import { constructionPlan, type ConstructionKind } from "./constructionPlan";
+import { constructionPreview } from "./constructionPreview";
 import {
   setupEngineerPanel,
   renderEngineerPanel,
@@ -1077,6 +1079,7 @@ function chooseEngineering(action: "sandbags" | "repair") {
   targeting = aiming = reverse = false;
   turning = antiTankUnit = -1;
   placing = undefined;
+  engineeringToken = {};
   engineerAction = action;
   engineerUnit = s.id;
   until = 0;
@@ -1255,7 +1258,7 @@ function beginBasePlacement(kind: FacilityKind) {
   adjust(0, 38 / zoom);
   settleCamera();
   notice =
-    "Выберите свободную площадку сбоку у своей базы, до 26 м. Стоп — отмена размещения.";
+    "Площадка сбоку у базы · до 26 м · Удерживайте для контура · Стоп — отмена.";
   until = g.time + 3600;
 }
 el("baseBuild").onclick = () => openFactory(g, "barracks");
@@ -1273,7 +1276,10 @@ setupEngineerPanel(
       engineerUnit = -1;
       turning = antiTankUnit = -1;
       targeting = aiming = reverse = group = false;
-      notice = "Укажите место или цель на карте. Стоп — отмена.";
+      notice =
+        action in fieldSpecs
+          ? "Удерживайте для выбора по контуру · Касание — приказ · Стоп — отмена."
+          : "Укажите цель на карте. Стоп — отмена.";
       until = g.time + 3600;
     }
     if (result != null) {
@@ -1608,9 +1614,86 @@ function tapTerrain(x: number, y: number) {
   }
   reverse = aiming = false;
 }
+let constructionPoint: Point | undefined,
+  constructionTracking = false;
+let constructionGesture: ReturnType<typeof constructionContext>;
+let engineeringToken = {};
+function constructionContext() {
+  if (paused || selected.length !== 1) return;
+  const s = g.squads[selected[0]];
+  if (!s?.engineer) return;
+  if (basePlacement?.game === g && basePlacement.unit === s.id)
+    return {
+      s,
+      token: basePlacement,
+      kind: { base: basePlacement.kind } as ConstructionKind,
+    };
+  if (
+    fieldAction?.game === g &&
+    fieldAction.unit === s.id &&
+    fieldAction.action in fieldSpecs
+  )
+    return {
+      s,
+      token: fieldAction,
+      kind: {
+        field: fieldAction.action as import("./fieldEngineering").FieldKind,
+      } as ConstructionKind,
+    };
+  if (engineerUnit === s.id && engineerAction === "sandbags")
+    return {
+      s,
+      token: engineeringToken,
+      kind: { sandbags: true } as ConstructionKind,
+    };
+}
+let constructionCache: ReturnType<typeof constructionPlan> | undefined;
+let constructionCheckedAt = -Infinity;
+let constructionCheckedToken: object | undefined;
+function showConstruction() {
+  const context = constructionContext();
+  if (!context || context.token !== constructionGesture?.token)
+    constructionPoint = undefined;
+  if (!constructionPoint || !context) constructionCache = undefined;
+  else if (
+    !constructionCache ||
+    constructionCheckedToken !== context.token ||
+    constructionCache.x !== constructionPoint.x ||
+    constructionCache.z !== constructionPoint.z ||
+    g.time - constructionCheckedAt >= 0.25 ||
+    g.time < constructionCheckedAt
+  ) {
+    constructionCache = constructionPlan(
+      g,
+      context.s,
+      context.kind,
+      constructionPoint,
+    );
+    constructionCheckedAt = g.time;
+    constructionCheckedToken = context.token;
+  }
+  return constructionPreview(constructionCache, screen);
+}
 controls(
-  tapTerrain,
   (x, y) => {
+    if (
+      constructionGesture &&
+      constructionContext()?.token !== constructionGesture.token
+    )
+      return;
+    tapTerrain(x, y);
+  },
+  (x, y) => {
+    const context = constructionContext();
+    if (constructionGesture && context?.token !== constructionGesture.token)
+      return false;
+    if (context) {
+      constructionGesture = context;
+      const p = ground(x, y);
+      constructionPoint = pt(p.x, p.z);
+      return constructionTracking;
+    }
+
     if (placing) {
       if (
         paused ||
@@ -1641,10 +1724,22 @@ controls(
     return true;
   },
   () => {
+    constructionPoint = undefined;
+    constructionTracking = false;
+    constructionGesture = undefined;
     aimPoint = undefined;
     placing = undefined;
   },
   (x, y) => {
+    const context = constructionContext();
+    if (constructionGesture && context?.token !== constructionGesture.token)
+      return false;
+    if (context) {
+      constructionTracking = true;
+      const p = ground(x, y);
+      constructionPoint = pt(p.x, p.z);
+      return true;
+    }
     const squads = selected.map((id) => g.squads[id]);
     if (
       paused ||
@@ -2296,6 +2391,7 @@ function frame(now: number) {
     g,
   );
   const formationHint = showPlacement();
+  const constructionHint = showConstruction();
   el("hint").classList.toggle(
     "direction",
     turning >= 0 ||
@@ -2310,8 +2406,8 @@ function frame(now: number) {
     el("hint").hidden = false;
     el("hint").textContent =
       engineerAction === "sandbags"
-        ? "Мешки: видимая точка до 6 м · 20 резервов · Стоп для отмены"
-        : "Коснитесь своей повреждённой машины · до 6 м · база или связанный сектор";
+        ? "Мешки · до 6 м · 20 резервов · Удерживайте для контура · Стоп — отмена"
+        : "Коснитесь своей повреждённой машины · до 6 м · 12 топлива";
   } else if (!paused && turning >= 0) {
     el("hint").hidden = false;
     el("hint").textContent = g.squads[turning].vehicle
@@ -2339,6 +2435,10 @@ function frame(now: number) {
             ).range +
             " м"
         : notice;
+  }
+  if (constructionHint) {
+    el("hint").hidden = false;
+    el("hint").textContent = constructionHint;
   }
   if (guide) el("hint").textContent = guide;
   if (formationHint) {

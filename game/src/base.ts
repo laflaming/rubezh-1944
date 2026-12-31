@@ -314,7 +314,7 @@ export function assignBuilder(g: Battle, s: Squad, id: number) {
   f.builder = s.id;
   return "";
 }
-export function startBuilding(
+export function buildingPlacementReason(
   g: Battle,
   s: Squad,
   kind: FacilityKind,
@@ -328,6 +328,17 @@ export function startBuilding(
   const b = shape(g, s.team, kind, p),
     obstacles = inheritWorld(g.blocks, [...g.blocks, b]);
   if (!workPoint(g, s, b, obstacles)) return "Нет пути к площадке";
+  return "";
+}
+export function startBuilding(
+  g: Battle,
+  s: Squad,
+  kind: FacilityKind,
+  p: Point,
+) {
+  const error = buildingPlacementReason(g, s, kind, p);
+  if (error) return error;
+  const b = shape(g, s.team, kind, p);
   const spec = facilitySpecs[kind],
     f: Facility = {
       id: g.base!.facilities.length,
