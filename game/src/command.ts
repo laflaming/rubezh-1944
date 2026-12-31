@@ -1,3 +1,10 @@
+import {
+  setupBasePanel,
+  renderBasePanel,
+  selectedFactory,
+  productionTab,
+} from "./basePanel";
+import { unitFacility, type FacilityKind } from "./base";
 import { markup } from "./markup";
 import { mortarNames, mortarRules } from "./mortar";
 import { atGunSpecs, atGunRules } from "./atGun";
@@ -111,7 +118,10 @@ function jump(p: Point) {
   adjust();
   el("hq").hidden = true;
 }
-export function setupCommand(targetBattery: () => void) {
+export function setupCommand(
+  targetBattery: () => void,
+  placeBuilding: (kind: FacilityKind) => void = () => {},
+) {
   el("hud").insertAdjacentHTML(
     "beforeend",
     `
@@ -121,10 +131,16 @@ export function setupCommand(targetBattery: () => void) {
 <div class="head"><strong>Штаб</strong><b id="limit"></b><button id="closeHQ">Закрыть</button></div>
 <p id="hqLesson" hidden></p>
 <div id="holdings"></div><div id="income"></div><div id="queue"></div>
+<section id="basePanel" hidden><nav id="factoryTabs"></nav><p id="factoryDescription"></p><div id="factoryActions"></div></section>
 <div id="orders"></div>
 <p id="why">Удерживайте склад и переправы. Серый сектор отрезан.</p>
 <nav id="jumps" aria-label="Переход к секторам"></nav>
 </section>`,
+  );
+  setupBasePanel(
+    () => game,
+    () => chosen,
+    placeBuilding,
   );
   el("openHQ").onclick = () => {
     el("hq").hidden = !el("hq").hidden;
@@ -308,6 +324,7 @@ export function command(
   });
   markup(el("sites"), tags);
   if (el("hq").hidden) return;
+  renderBasePanel(g);
   el("limit").textContent = "Армия " + population(g, t) + " / " + popCap;
   el("holdings").textContent =
     "Резервы " +
@@ -324,8 +341,12 @@ export function command(
     " боепр.　+" +
     Math.round(own.fuel * 60) +
     " топлива";
-  el("queue").textContent = q
-    ? names()[q.unit] + " · " + Math.max(0, Math.ceil(q.due - g.time)) + " с"
+  const displayedQueue = g.base ? selectedFactory(g)?.queue : q;
+  el("queue").textContent = displayedQueue
+    ? names()[displayedQueue.unit] +
+      " · " +
+      Math.max(0, Math.ceil(displayedQueue.due - g.time)) +
+      " с"
     : bank.trained
       ? "Подготовка завершена"
       : "Производство свободно";
@@ -337,6 +358,10 @@ export function command(
       selected.length === 1 ? g.squads[selected[0]] : undefined,
     );
     const button = el("buy-" + a);
+    button.hidden =
+      ((a === "heavy" || a === "destroyer") &&
+        !specialAllowed(g.armies[g.player], a)) ||
+      (!!g.base && !!unitFacility(a) && unitFacility(a) !== productionTab());
     button.classList.toggle("unavailable", !!err);
     button.title = err || names()[a];
   }

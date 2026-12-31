@@ -1,3 +1,4 @@
+import { baseAI } from "./base";
 import { recoverCoveredArmor } from "./coverRecovery";
 import { mortarAI, mortarRules } from "./mortar";
 import { atGunAI, atGunRules } from "./atGun";
@@ -92,6 +93,7 @@ function delivery(g: Battle, car: Squad, reserved: Point[]) {
   }
 }
 export function strategy(g: Battle, t: number) {
+  baseAI(g, t);
   const map = g.supply!,
     bank = map.teams[t],
     own = g.side(t),

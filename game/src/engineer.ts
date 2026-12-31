@@ -1,3 +1,4 @@
+import { facilitySpecs } from "./base";
 import type { Army } from "./armies";
 import { alive, center, order, recruit, type Squad } from "./units";
 import { visible, type Battle } from "./combat";
@@ -27,6 +28,7 @@ type Job = (
   | { kind: "repair"; target: number }
 ) & { cancelled?: true };
 export type EngineerState = {
+  building?: number;
   job?: Job;
   interruptedUntil?: number;
   nextWork?: number;
@@ -48,6 +50,7 @@ export function recruitEngineer(
 export function cancelEngineering(g: Battle, s: Squad, interrupted = false) {
   const state = s.engineer,
     job = state?.job;
+  if (state?.building != null) state.building = undefined;
   if (!state || !job) return;
   if (job.kind === "sandbags" && g.supply)
     g.supply.teams[s.team].men += job.paid;
@@ -153,6 +156,7 @@ export function buildStatus(g: Battle, s: Squad, p: Point) {
   return siteReason(g, s, sandbagShape(s, p));
 }
 function hold(s: Squad) {
+  if (s.engineer?.building != null) s.engineer.building = undefined;
   resetBounds(s);
   s.target = -1;
   s.marchContact = undefined;
@@ -289,6 +293,10 @@ export function engineering(g: Battle, dt: number) {
 }
 export function engineerLabel(g: Battle, s: Squad) {
   const state = s.engineer!;
+  const building =
+    state.building == null ? undefined : g.base?.facilities[state.building];
+  if (building && g.blocks[building.block]?.hp > 0)
+    return `Стройка ${Math.floor((building.progress / facilitySpecs[building.kind].time) * 100)}%`;
   if (state.job?.kind === "sandbags")
     return `Мешки ${Math.floor(Math.min(1, state.job.progress / engineerRules.seconds) * 100)}%`;
   if (state.job?.kind === "repair") return "Помощь в ремонте";
@@ -297,7 +305,7 @@ export function engineerLabel(g: Battle, s: Squad) {
 }
 export function engineerAI(g: Battle, s: Squad, contacts = g.contacts(s.team)) {
   const state = s.engineer!;
-  if (state.job) return true;
+  if (state.job || state.building != null) return true;
   if (ready(g, s) || contacts.some((u) => dist(center(u), center(s)) < 14)) {
     state.approach = undefined;
     return false;

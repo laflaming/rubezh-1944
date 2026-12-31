@@ -1,4 +1,11 @@
 import {
+  startBuilding,
+  findBuildingSite,
+  facilityAlive,
+  type FacilityKind,
+} from "./base";
+import { openFactory } from "./basePanel";
+import {
   antiTankAmmo,
   antiTankRange,
   antiTankShooter,
@@ -38,6 +45,8 @@ import { rank, resetBounds } from "./cohesion";
 import { nearestHouse, occupy, leave } from "./garrison";
 import { pickup, drop } from "./transport";
 import { pixelRatio } from "./quality";
+let basePlacement:
+  { kind: FacilityKind; unit: number; game: Battle } | undefined;
 let turning = -1,
   antiTankUnit = -1,
   engineerUnit = -1;
@@ -130,12 +139,12 @@ let g = new Battle(blocks, 0, 1, Math.random, true),
   started = false;
 document.body.insertAdjacentHTML(
   "beforeend",
-  '<div id="hud"><div id="slotsPreview"></div><div id="tags"></div><div id="score"></div><div id="fps"></div><button id="pause" aria-label="Пауза"></button><div id="hint"></div><div id="squadsBar"></div><div id="cards"></div><button id="lessonTarget" hidden></button><div id="actions" role="group" aria-label="Приказы выбранному отряду"><div id="maneuvers"><button id="turn" hidden></button><button id="bounds" hidden></button><button id="house" hidden></button><button id="stance" hidden></button><button id="bomb" hidden>По цели</button><button id="antiTank" hidden>ПТ</button><button id="bags" hidden>Мешки · 20 Р</button><button id="fieldRepair" hidden>Помочь ремонту</button></div><button id="reverse" hidden>Назад</button><button id="repair" hidden>Ремонт</button><button id="group">Группа</button><button id="stop">Стоп</button><button id="back">Отход</button></div><section id="menu"></section></div>',
+  '<div id="hud"><div id="slotsPreview"></div><div id="tags"></div><div id="score"></div><div id="fps"></div><button id="pause" aria-label="Пауза"></button><div id="hint"></div><div id="squadsBar"></div><div id="cards"></div><button id="lessonTarget" hidden></button><div id="actions" role="group" aria-label="Приказы выбранному отряду"><div id="maneuvers"><button id="turn" hidden></button><button id="bounds" hidden></button><button id="house" hidden></button><button id="stance" hidden></button><button id="bomb" hidden>По цели</button><button id="antiTank" hidden>ПТ</button><button id="baseBuild" hidden>База</button><button id="bags" hidden>Мешки · 20 Р</button><button id="fieldRepair" hidden>Помочь ремонту</button></div><button id="reverse" hidden>Назад</button><button id="repair" hidden>Ремонт</button><button id="group">Группа</button><button id="stop">Стоп</button><button id="back">Отход</button></div><section id="menu"></section></div>',
 );
 const el = (id: string) => document.getElementById(id)!;
 const menu = el("menu");
 attach();
-setupCommand(targetBattery);
+setupCommand(targetBattery, beginBasePlacement);
 setupCombatHud();
 const label = (s: Squad) =>
   s.vehicle
@@ -313,6 +322,9 @@ function show() {
           .replaceAll("мосту", "перекрёстку")
           .replaceAll("Мост", "Узел");
     }
+    if ([2, 5].includes(mode.selectedIndex))
+      el("brief").textContent +=
+        " Стройте базу инженерами: казармы → поддержка → танковый парк. У зданий отдельные очереди.";
   }
   el("side").onchange = el("level").onchange = brief;
   mode.onchange = lesson.onchange = mapSelect.onchange = brief;
@@ -343,6 +355,7 @@ function show() {
       (el("level") as HTMLSelectElement).selectedIndex,
       mode.selectedIndex,
       lesson.value as Lesson,
+      { baseBuilding: true },
     );
     nextSave = 15;
     el("cards").replaceChildren();
@@ -390,6 +403,7 @@ function previewMatch() {
     (el("level") as HTMLSelectElement).selectedIndex,
     (el("mode") as HTMLSelectElement).selectedIndex,
     (el("lesson") as HTMLSelectElement).value as Lesson,
+    { baseBuilding: true },
   );
   mapRevision = g.revision;
   refreshMatchMap();
@@ -656,6 +670,20 @@ function update() {
     antiTankUnit >= 0
   )
     engineerUnit = -1;
+  if (
+    basePlacement &&
+    (paused ||
+      basePlacement.game !== g ||
+      t?.id !== basePlacement.unit ||
+      group ||
+      aiming ||
+      targeting ||
+      turning >= 0 ||
+      antiTankUnit >= 0 ||
+      engineerUnit >= 0)
+  )
+    basePlacement = undefined;
+  el("baseBuild").hidden = !g.base || !t?.engineer;
   el("maneuvers").classList.toggle("engineer", !!t?.engineer);
   el("bags").hidden =
     !t?.engineer ||
@@ -1165,7 +1193,56 @@ function unitAt(x: number, y: number, enemyVehicleOnly = false) {
     )
   );
 }
+function beginBasePlacement(kind: FacilityKind) {
+  const current = selected.length === 1 ? g.squads[selected[0]] : undefined;
+  const worker =
+    current?.engineer &&
+    !current.engineer.job &&
+    current.engineer.building == null
+      ? current
+      : g
+          .side(g.player)
+          .find(
+            (s) => s.engineer && !s.engineer.job && s.engineer.building == null,
+          );
+  if (!worker) {
+    notice = "Нужны свободные инженеры. Их можно заказать в штабе.";
+    until = g.time + 4;
+    document.getElementById("why")!.textContent = notice;
+    return;
+  }
+  selected = [worker.id];
+  basePlacement = { kind, unit: worker.id, game: g };
+  engineerUnit = -1;
+  turning = -1;
+  antiTankUnit = -1;
+  targeting = aiming = reverse = group = false;
+  el("hq").hidden = true;
+  const c = findBuildingSite(g, g.player, kind) ?? center(worker);
+  focus.set(c.x, 0, c.z);
+  adjust(0, 38 / zoom);
+  settleCamera();
+  notice =
+    "Выберите свободную площадку сбоку у своей базы, до 26 м. Стоп — отмена размещения.";
+  until = g.time + 3600;
+}
+el("baseBuild").onclick = () => openFactory(g, "barracks");
 function tapTerrain(x: number, y: number) {
+  if (!paused && basePlacement) {
+    const p = ground(x, y);
+    const error = startBuilding(
+      g,
+      g.squads[basePlacement.unit],
+      basePlacement.kind,
+      p,
+    );
+    notice =
+      error ||
+      "Стройка началась. Стоп — приостановить; продолжение и отмена — в здании.";
+    if (!error) basePlacement = undefined;
+    until = g.time + (error ? 20 : 4);
+    return;
+  }
   if (placing) {
     const { squads, p } = placing;
     if (
@@ -1276,6 +1353,18 @@ function tapTerrain(x: number, y: number) {
   }
   let p = ground(x, y);
   if (Math.max(Math.abs(p.x), Math.abs(p.z)) > worldOf(blocks).bound) return;
+  if (!s && g.base && !group) {
+    const f = g.base.facilities.find(
+      (f) =>
+        f.team === g.player &&
+        facilityAlive(g, f) &&
+        inside(p, blocks[f.block], 1.2),
+    );
+    if (f) {
+      openFactory(g, f.kind);
+      return;
+    }
+  }
   if (!s && selected.length === 1) {
     const u = g.squads[selected[0]],
       h = blocks.find((b) => b.kind === "house" && b.hp > 0 && inside(p, b));
@@ -1395,6 +1484,7 @@ controls(
         !sameSelection(placing.squads) ||
         targeting ||
         engineerUnit >= 0 ||
+        !!basePlacement ||
         antiTankUnit >= 0 ||
         turning >= 0
       )
@@ -1427,6 +1517,7 @@ controls(
       g.tutorial >= 0 ||
       targeting ||
       engineerUnit >= 0 ||
+      !!basePlacement ||
       antiTankUnit >= 0 ||
       turning >= 0 ||
       !canPlace(squads) ||
@@ -1548,6 +1639,11 @@ el("group").onclick = () => {
   }
 };
 el("stop").onclick = () => {
+  if (basePlacement) {
+    basePlacement = undefined;
+    until = 0;
+    return;
+  }
   if (placing) {
     placing = undefined;
     return;
@@ -2065,6 +2161,7 @@ function frame(now: number) {
     turning >= 0 ||
       antiTankUnit >= 0 ||
       engineerUnit >= 0 ||
+      !!basePlacement ||
       aiming ||
       !!formationHint,
   );

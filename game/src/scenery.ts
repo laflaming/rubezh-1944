@@ -19,6 +19,9 @@ export function sceneryCache<T>(create: (b: Block) => T, reuseLimit = 0) {
           b.d,
           level,
           b.fieldwork,
+          b.facility,
+          b.owner,
+          b.unfinished,
         ]);
         entry = shared.get(key);
         if (entry) shared.delete(key);

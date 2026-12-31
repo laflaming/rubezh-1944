@@ -7,6 +7,7 @@ import { spec, automaticWeapon } from "./weapons";
 import type { Squad } from "./units";
 export function stage(o: Block) {
   if (o.hp <= 0) return 0;
+  if (o.kind === "factory") return o.unfinished ? 1 : 2;
   if ((o.kind === "house" && o.hp <= 130) || (o.kind === "wall" && o.hp <= 60))
     return 1;
   return 2;

@@ -120,6 +120,7 @@ export function order(
 ) {
   if (s.carrier != null) return;
   if (s.engineer) {
+    if (s.engineer.building != null) s.engineer.building = undefined;
     if (s.engineer.job) s.engineer.job.cancelled = true;
     s.engineer.approach = undefined;
   }

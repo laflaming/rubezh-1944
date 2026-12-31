@@ -16,6 +16,7 @@ TypeScript в строгом режиме, Three.js `^0.180.0`, Vite `^7.3.8`; �
 | ИИ и восстановление | strategy, armorCover, coverRecovery, resourceGuard | `tests/service.test.ts`, `tests/coverRecovery*`, `tests/repairSupply.test.ts` |
 | Миномётные расчёты | mortar, combat, armor/resolve, supply, main/sight, models | `tests/mortar.test.ts`, `tests/mortar.mjs`, `tests/mortarScene.ts` |
 | ПТ-пушки и перекатка | atGun, units/march, armor/resolve, strategy, supply, sector/support | `tests/atGun.test.ts`, `tests/atGun.mjs`, `tests/atGunScene.ts` |
+| Производственная база и очереди | base, basePanel, supply, terrain/scenery, main | `tests/base.test.ts`, `tests/base.mjs`, `tests/baseBattles.ts`, `tests/baseStatic.mjs` |
 | Инженеры, полевые работы и помощь ремонту | engineer, combat, supply, main, terrain/scenery, models | `tests/engineer.test.ts`, `tests/engineer.mjs`, `tests/engineerScene.ts` |
 | Армии, вооружение, режимы, карты | armies, weapons, modes, worlds, maps | `tests/armyData*`, `tests/worldModes*`, `tests/strategicMaps*` |
 | Экономика, захват, транспорт | supply, transport, command | `tests/supply*`, `tests/transport*`, `tests/repairFrontline.mjs` |
@@ -40,3 +41,5 @@ TypeScript в строгом режиме, Three.js `^0.180.0`, Vite `^7.3.8`; �
 
 
 Карты frontier/district (0.20.86): определения512/640м и optional maxZoom в worlds, генератор в maps и фон в terrain. Новые поля сохраняют девять секторов; strategy нормализует только расстояние при extent>144. Регрессия — tests/largeMaps.test.ts, браузер — largeMaps.mjs/Render.mjs/Static.mjs. Старые5 layout SHA сохранены в LARGE_MAPS.json.
+
+- Optional Battle.base хранит facilities с id=index, block=index, progress/builder/paid/queue. Squad.engineer.building ссылается на площадку отдельно от прежней job мешков/ремонта. construction выполняется до logistics; maintainBase возвращает оплаченные заказы уничтоженных зданий и очищает назначение. factory — непригодная для гарнизона коллизия; unfinished/progress переключают каркас/готовую модель. Удалять записи после начала игры нельзя. newMatch использует explicit options.baseBuilding, UI включает его для новых матчей. logistics поддерживает и прежний bank.queue, и новые очереди зданий; produce оставляет готовый заказ в очереди при занятых выходах. База не проигрывает только от потери последнего отряда, пока есть живое здание; tickets сохраняют условие исхода.

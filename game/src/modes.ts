@@ -1,3 +1,4 @@
+import { enableBase } from "./base";
 import { beginRecoveryCourse } from "./recoveryCourse";
 import { Battle } from "./combat";
 import type { Block } from "./map";
@@ -37,6 +38,7 @@ export function newMatch(
   level: number,
   mode: number,
   lesson: Lesson,
+  options: { baseBuilding?: boolean } = {},
 ) {
   const training = mode === 4;
   if (training && worldOf(blocks).id !== "crossing")
@@ -61,5 +63,6 @@ export function newMatch(
     if (lesson === "transport") beginTransportCourse(g);
     if (lesson === "recovery") beginRecoveryCourse(g);
   }
+  if (options.baseBuilding && !training) enableBase(g);
   return g;
 }

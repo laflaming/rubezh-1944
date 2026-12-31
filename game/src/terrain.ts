@@ -77,7 +77,18 @@ function part(
 const box = part.bind(null, cube);
 const props = new T.Group();
 scene.add(props);
-function buildBlock({ x, z, w, d, kind, hp, fieldwork }: Block) {
+function buildBlock({
+  x,
+  z,
+  w,
+  d,
+  kind,
+  hp,
+  fieldwork,
+  facility,
+  owner,
+  unfinished,
+}: Block) {
   const batches = current.parts,
     groups = current.groups,
     houses = groups.get(cube)!;
@@ -112,6 +123,82 @@ function buildBlock({ x, z, w, d, kind, hp, fieldwork }: Block) {
         rand(),
         rand(),
       );
+    return;
+  }
+  if (kind === "factory") {
+    const accent = owner === 0 ? 0x7bbbd0 : 0xbc725f;
+    y = floorHeight({ x, z, w, d, kind, hp }) - 0.1;
+    box(0x736c58, x, y - 0.25, z, w, 0.7, d);
+    if (unfinished) {
+      for (const a of [-1, 1])
+        for (const b of [-1, 1])
+          box(
+            0x9b8055,
+            x + a * (w / 2 - 0.2),
+            y + 1.25,
+            z + b * (d / 2 - 0.2),
+            0.2,
+            2.5,
+            0.2,
+          );
+      for (const b of [-1, 1])
+        box(0xb29b6c, x, y + 2.35, z + b * (d / 2 - 0.2), w, 0.16, 0.18);
+      box(accent, x, y + 0.5, z, w * 0.65, 0.16, 0.9);
+      for (let j = 0; j < 4; j++)
+        box(0x9c8b69, x - w / 2 + 0.5 + j * 0.7, y + 0.25, z, 0.55, 0.5, 1.2);
+      return;
+    }
+    const h = facility === "motor" ? 3.3 : facility === "hq" ? 3 : 2.4;
+    box(facility === "support" ? 0x65705b : 0xb0a38b, x, y + h / 2, z, w, h, d);
+    box(0x455448, x, y + h + 0.13, z, w + 0.3, 0.3, d + 0.3);
+    box(accent, x, y + h * 0.65, z - d / 2 - 0.05, w * 0.7, 0.25, 0.12);
+    box(
+      0x272d2b,
+      x,
+      y + 1,
+      z - d / 2 - 0.08,
+      facility === "motor" ? w * 0.65 : 1.15,
+      2,
+      0.15,
+    );
+    for (const a of [-1, 1])
+      box(
+        0x455e62,
+        x + a * w * 0.32,
+        y + 1.55,
+        z + d / 2 + 0.04,
+        0.95,
+        0.8,
+        0.12,
+      );
+    if (facility === "hq") {
+      box(0x555246, x + w * 0.35, y + h + 1.9, z, 0.1, 3.8, 0.1);
+      box(accent, x + w * 0.35 + 0.6, y + h + 2.9, z, 1.2, 0.7, 0.08);
+    } else if (facility === "motor") {
+      box(0x6a6255, x - w * 0.35, y + h + 1, z, 0.7, 2, 0.7);
+      for (const a of [-1, 1])
+        part(
+          pole,
+          0x383c38,
+          x + a * w * 0.3,
+          y + 0.45,
+          z + d / 2 + 1,
+          0.75,
+          0.9,
+          0.75,
+        );
+    } else if (facility === "support") {
+      for (let j = 0; j < 3; j++)
+        box(
+          0x796342,
+          x - w * 0.3 + j * 1.1,
+          y + 0.35,
+          z - d / 2 - 1,
+          0.8,
+          0.7,
+          0.7,
+        );
+    }
     return;
   }
   if (kind === "fence") {

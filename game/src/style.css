@@ -1042,3 +1042,16 @@ small {
 #repair[data-unavailable="true"] small {
   color: #ffbf9b;
 }
+
+#basePanel { margin: 8px 0; border-top: 1px solid #c8d6b63d; padding-top: 8px; }
+#basePanel[hidden] { display: none; }
+#factoryTabs { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 4px; }
+#factoryTabs button { min-width: 0; min-height: 44px; padding: 5px; font-size: 11px; }
+#factoryTabs small { display: block; font-size: 9px; letter-spacing: 0; margin-top: 3px; color: #b7c8b3; }
+#factoryTabs button.active { background: #355041; border-color: var(--gold); }
+#factoryDescription { font-size: 11px; color: #b7c8b3; line-height: 1.4; margin: 6px 0; }
+#factoryActions { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-bottom: 6px; }
+#factoryActions:empty { display: none; }
+#factoryActions button { flex: 1; min-height: 44px; padding: 5px; font-size: 11px; }
+#factoryActions span { flex-basis: 100%; font-size: 11px; color: var(--gold); }
+#factoryActions .unavailable { color: #9caaa2; }

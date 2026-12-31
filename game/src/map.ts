@@ -30,6 +30,9 @@ export type Block = Point & {
   kind: string;
   hp: number;
   fieldwork?: number;
+  facility?: import("./base").FacilityKind;
+  owner?: number;
+  unfinished?: boolean;
 };
 export function floorHeight(b: Block) {
   let top = height(b.x, b.z);

@@ -1,3 +1,4 @@
+import { construction } from "./base";
 import { marchContacts } from "./marchContact";
 import { mortarStep, mortarAI } from "./mortar";
 import { atGunStep, atGunAI } from "./atGun";
@@ -69,6 +70,7 @@ export class Battle {
   supplyCourse?: SupplyCourse;
   recoveryCourse?: RecoveryCourse;
   transportCourse?: TransportCourse;
+  declare base?: import("./base").BaseState;
   tutorial = -1;
   lesson = 0;
   trainee = -1;
@@ -387,6 +389,7 @@ export class Battle {
     }
     transport(this);
     engineering(this, dt);
+    construction(this, dt);
     transportCourseStep(this);
     courseStep(this);
     if (this.supply) return logistics(this, dt);

@@ -1,3 +1,11 @@
+import {
+  pendingProduction,
+  producer,
+  productionReason,
+  maintainBase,
+  facilityAlive,
+  type Facility,
+} from "./base";
 import { recoveryCourseStep } from "./recoveryCourse";
 import { recruitMortar } from "./mortar";
 import { recruitAtGun, atGunRules } from "./atGun";
@@ -178,7 +186,9 @@ export function population(g: Battle, t: number) {
                     ? charge.mg
                     : charge.infantry),
         0,
-      ) + (queue ? charge[queue.unit] : 0)
+      ) +
+    (queue ? charge[queue.unit] : 0) +
+    pendingProduction(g, t).reduce((sum, q) => sum + charge[q.unit], 0)
   );
 }
 export function check(g: Battle, t: number, a: Action, s?: Squad) {
@@ -200,7 +210,9 @@ export function check(g: Battle, t: number, a: Action, s?: Squad) {
   ) {
     if ((a === "heavy" || a === "destroyer") && !specialAllowed(g.armies[t], a))
       return "Другая армия";
-    if (state.queue) return "Штаб занят";
+    const buildingError = productionReason(g, t, a);
+    if (buildingError) return buildingError;
+    if (!g.base && state.queue) return "Штаб занят";
     if (population(g, t) + charge[a] > popCap) return "Лимит армии";
     if (
       a !== "mg" &&
@@ -208,7 +220,12 @@ export function check(g: Battle, t: number, a: Action, s?: Squad) {
       a !== "atGun" &&
       a !== "engineer" &&
       a !== "infantry" &&
-      g.side(t).filter((u) => u.vehicle).length >= 2
+      g.side(t).filter((u) => u.vehicle).length +
+        pendingProduction(g, t).filter(
+          (q) =>
+            !["infantry", "mg", "mortar", "atGun", "engineer"].includes(q.unit),
+        ).length >=
+        2
     )
       return "Максимум две машины";
   }
@@ -291,8 +308,18 @@ export function request(
     a === "armor" ||
     a === "light" ||
     a === "scout"
-  )
-    state.queue = { unit: a, due: g.time + price.time };
+  ) {
+    const factory = producer(g, t, a);
+    if (factory)
+      factory.queue = {
+        unit: a,
+        due: g.time + price.time,
+        men: price.men,
+        ammo: price.ammo,
+        fuel: price.fuel,
+      };
+    else state.queue = { unit: a, due: g.time + price.time };
+  }
   if (a === "drill") state.trained = true;
   if (a === "rally") {
     state.nextRally = g.time + 35;
@@ -330,14 +357,18 @@ export function request(
   }
   return "";
 }
-function produce(g: Battle, t: number) {
+function produce(g: Battle, t: number, factory?: Facility) {
   const state = g.supply!.teams[t],
-    q = state.queue;
+    q = factory ? factory.queue : state.queue;
   if (!q || g.time < q.due) return;
   const sign = t ? -1 : 1;
   const id = g.squads.length;
   for (const x of [0, -5, 4, -10, 12, -14, 16]) {
-    const p = pt(x * sign, basesOf(g.supply)[t].z);
+    const origin = factory ? g.blocks[factory.block] : basesOf(g.supply)[t];
+    const p = pt(
+      origin.x + x * sign,
+      origin.z - (factory ? sign * (g.blocks[factory.block].d / 2 + 2) : 0),
+    );
     const s =
       q.unit === "engineer"
         ? recruitEngineer(t, p.x, p.z, id, g.armies[t])
@@ -386,12 +417,14 @@ function produce(g: Battle, t: number) {
     )
       continue;
     g.squads.push(s);
-    state.queue = null;
+    if (factory) factory.queue = null;
+    else state.queue = null;
     state.produced++;
     return;
   }
 }
 export function logistics(g: Battle, dt: number) {
+  maintainBase(g);
   const supply = g.supply!;
   const positions = [0, 1].map((t) => g.side(t).flatMap(alive));
   for (const n of supply.nodes) {
@@ -424,6 +457,9 @@ export function logistics(g: Battle, dt: number) {
     state.ammo = Math.min(180, state.ammo + dt * rate.ammo);
     state.fuel = Math.min(150, state.fuel + dt * rate.fuel);
     produce(g, t);
+    for (const f of g.base?.facilities ?? [])
+      if (f.team === t && facilityAlive(g, f) && !g.blocks[f.block].unfinished)
+        produce(g, t, f);
     for (const u of g.side(t))
       if (u.vehicle?.repair && !supplied(supply, t, center(u)))
         u.vehicle.repair = false;
@@ -434,7 +470,12 @@ export function logistics(g: Battle, dt: number) {
   recoveryCourseStep(g);
   g.zone = supply.nodes[3].progress;
   const lost = [0, 1].map(
-    (t) => g.score[t] <= 0 || (!g.side(t).length && !supply.teams[t].queue),
+    (t) =>
+      g.score[t] <= 0 ||
+      (!g.side(t).length &&
+        (g.base
+          ? !g.base.facilities.some((f) => f.team === t && facilityAlive(g, f))
+          : !supply.teams[t].queue)),
   );
   if (lost[0] || lost[1]) g.winner = lost[0] && lost[1] ? 2 : lost[0] ? 1 : 0;
 }
