@@ -123,7 +123,7 @@ export function setupCommand(targetBattery: () => void) {
 <div id="holdings"></div><div id="income"></div><div id="queue"></div>
 <div id="orders"></div>
 <p id="why">Удерживайте склад и переправы. Серый сектор отрезан.</p>
-<nav id="jumps"></nav>
+<nav id="jumps" aria-label="Переход к секторам"></nav>
 </section>`,
   );
   el("openHQ").onclick = () => {

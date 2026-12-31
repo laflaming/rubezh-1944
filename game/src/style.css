@@ -925,8 +925,25 @@ small {
   min-width: 0;
   width: 100%;
 }
-#jumps { flex-wrap: wrap; }
-#jumps button { flex: 1 1 72px; min-height: 36px; }
+#jumps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px), 1fr));
+  align-items: stretch;
+  gap: 6px;
+}
+#jumps button {
+  min-width: 0;
+  min-height: 46px;
+  padding: 6px 8px;
+  font-size: 12px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 425px) {
+  #orders {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 
 /* Menu and controls share the colours used on the tactical map. */
 #hud:has(#menu:not([hidden]))::before {

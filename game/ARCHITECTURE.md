@@ -20,7 +20,7 @@ TypeScript в строгом режиме, Three.js `^0.180.0`, Vite `^7.3.8`; �
 | Армии, вооружение, режимы, карты | armies, weapons, modes, worlds, maps | `tests/armyData*`, `tests/worldModes*`, `tests/strategicMaps*` |
 | Экономика, захват, транспорт | supply, transport, command | `tests/supply*`, `tests/transport*`, `tests/repairFrontline.mjs` |
 | Геометрия, туман, эффекты | view, models, terrain, terrainTiles, scenery, fog, fx | `tests/worldRender.mjs`, `tests/worlds*`, `tests/fog*` |
-| Ввод, карточки, меню, обучение | input, main, cardRail, guide, *Course | `tests/browser.mjs`, `tests/repairControl.mjs`, `tests/vehicleDamage.mjs` |
+| Ввод, карточки, меню, обучение | input, main, cardRail, guide, *Course | `tests/browser.mjs`, `tests/repairControl.mjs`, `tests/vehicleDamage.mjs`, `tests/hqNavigation.mjs`, `tests/hqNavigationStatic.mjs` |
 | Состояние и автономная загрузка | save, checkpoint, preferences; scripts/offline, service-worker | `tests/save*`, `tests/preferences*`, `tests/offline*`, `tests/recovery.mjs` |
 
 Имена в таблице относятся к `src/*.ts`, если путь не указан явно. Перед открытием множества файлов уточняй совпадения через `rg --files src tests`.

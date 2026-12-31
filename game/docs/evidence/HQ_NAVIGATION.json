@@ -1,0 +1,1503 @@
+{
+  "version": "0.20.84",
+  "baselineCommit": "709f01a22c56818602aa13f533b553ec381d2e21",
+  "task": "T3: читаемые и доступные для касания переходы к секторам в штабе",
+  "cause": "Flex-basis72px и min-height36px позволяли слишком узкие и низкие кнопки; Центральная позиция переполняла кнопку. На320px три колонки производства не вмещали Бронеавтомобиль.",
+  "change": "Адаптивная сетка переходов от128px, минимальная высота46px, перенос подписи; два столбца производства при ширине<=425px; русская aria-label навигации.",
+  "browser": {
+    "engine": "Chromium/Linux",
+    "touchEmulation": true,
+    "quality": 0,
+    "muted": true,
+    "before": [
+      {
+        "world": "farmland",
+        "side": "2",
+        "width": 390,
+        "height": 844,
+        "layout": {
+          "panel": {
+            "left": 1.609375,
+            "right": 376,
+            "top": 60,
+            "bottom": 688.578125,
+            "width": 374.390625,
+            "height": 628.578125
+          },
+          "clientWidth": 374,
+          "scrollWidth": 374,
+          "scrollLeft": 0,
+          "nav": {
+            "left": 13.609375,
+            "right": 364,
+            "top": 539.578125,
+            "bottom": 676.578125,
+            "width": 350.390625,
+            "height": 137
+          },
+          "buttons": [
+            {
+              "id": "go-9",
+              "label": "База",
+              "left": 13.609375,
+              "right": 98.203125,
+              "top": 540.578125,
+              "bottom": 576.578125,
+              "width": 84.59375,
+              "height": 36,
+              "clientWidth": 83,
+              "scrollWidth": 83
+            },
+            {
+              "id": "go-0",
+              "label": "Южный штаб",
+              "left": 102.203125,
+              "right": 186.8125,
+              "top": 539.578125,
+              "bottom": 577.578125,
+              "width": 84.609375,
+              "height": 38,
+              "clientWidth": 83,
+              "scrollWidth": 83
+            },
+            {
+              "id": "go-1",
+              "label": "Северный штаб",
+              "left": 190.8125,
+              "right": 275.40625,
+              "top": 539.578125,
+              "bottom": 577.578125,
+              "width": 84.59375,
+              "height": 38,
+              "clientWidth": 83,
+              "scrollWidth": 83
+            },
+            {
+              "id": "go-2",
+              "label": "Западная позиция",
+              "left": 279.40625,
+              "right": 364,
+              "top": 539.578125,
+              "bottom": 577.578125,
+              "width": 84.59375,
+              "height": 38,
+              "clientWidth": 83,
+              "scrollWidth": 83
+            },
+            {
+              "id": "go-3",
+              "label": "Центральная позиция",
+              "left": 13.609375,
+              "right": 98.203125,
+              "top": 589.078125,
+              "bottom": 627.078125,
+              "width": 84.59375,
+              "height": 38,
+              "clientWidth": 83,
+              "scrollWidth": 88
+            },
+            {
+              "id": "go-4",
+              "label": "Восточная позиция",
+              "left": 102.203125,
+              "right": 186.8125,
+              "top": 589.078125,
+              "bottom": 627.078125,
+              "width": 84.609375,
+              "height": 38,
+              "clientWidth": 83,
+              "scrollWidth": 83
+            },
+            {
+              "id": "go-5",
+              "label": "Южный арсенал · боеприпасы",
+              "left": 190.8125,
+              "right": 275.40625,
+              "top": 581.578125,
+              "bottom": 634.578125,
+              "width": 84.59375,
+              "height": 53,
+              "clientWidth": 83,
+              "scrollWidth": 83
+            },
+            {
+              "id": "go-6",
+              "label": "Южная база · топливо",
+              "left": 279.40625,
+              "right": 364,
+              "top": 581.578125,
+              "bottom": 634.578125,
+              "width": 84.59375,
+              "height": 53,
+              "clientWidth": 83,
+              "scrollWidth": 83
+            },
+            {
+              "id": "go-7",
+              "label": "Северный арсенал · боеприпасы",
+              "left": 13.609375,
+              "right": 186.796875,
+              "top": 638.578125,
+              "bottom": 676.578125,
+              "width": 173.1875,
+              "height": 38,
+              "clientWidth": 171,
+              "scrollWidth": 171
+            },
+            {
+              "id": "go-8",
+              "label": "Северная база · топливо",
+              "left": 190.796875,
+              "right": 364,
+              "top": 639.578125,
+              "bottom": 675.578125,
+              "width": 173.203125,
+              "height": 36,
+              "clientWidth": 171,
+              "scrollWidth": 171
+            }
+          ]
+        },
+        "errors": []
+      },
+      {
+        "world": "railway",
+        "side": "1",
+        "width": 568,
+        "height": 320,
+        "layout": {
+          "panel": {
+            "left": 100,
+            "right": 554,
+            "top": 12,
+            "bottom": 308,
+            "width": 454,
+            "height": 296
+          },
+          "clientWidth": 454,
+          "scrollWidth": 454,
+          "scrollLeft": 0,
+          "nav": {
+            "left": 109,
+            "right": 545,
+            "top": 208.484375,
+            "bottom": 303.484375,
+            "width": 436,
+            "height": 95
+          },
+          "buttons": [
+            {
+              "id": "go-9",
+              "label": "База",
+              "left": 109,
+              "right": 193,
+              "top": 209.484375,
+              "bottom": 245.484375,
+              "width": 84,
+              "height": 36,
+              "clientWidth": 82,
+              "scrollWidth": 82
+            },
+            {
+              "id": "go-0",
+              "label": "Южный штаб",
+              "left": 197,
+              "right": 281,
+              "top": 208.484375,
+              "bottom": 246.484375,
+              "width": 84,
+              "height": 38,
+              "clientWidth": 82,
+              "scrollWidth": 82
+            },
+            {
+              "id": "go-1",
+              "label": "Северный штаб",
+              "left": 285,
+              "right": 369,
+              "top": 208.484375,
+              "bottom": 246.484375,
+              "width": 84,
+              "height": 38,
+              "clientWidth": 82,
+              "scrollWidth": 82
+            },
+            {
+              "id": "go-2",
+              "label": "Западная позиция",
+              "left": 373,
+              "right": 457,
+              "top": 208.484375,
+              "bottom": 246.484375,
+              "width": 84,
+              "height": 38,
+              "clientWidth": 82,
+              "scrollWidth": 82
+            },
+            {
+              "id": "go-3",
+              "label": "Центральная позиция",
+              "left": 461,
+              "right": 545,
+              "top": 208.484375,
+              "bottom": 246.484375,
+              "width": 84,
+              "height": 38,
+              "clientWidth": 82,
+              "scrollWidth": 88
+            },
+            {
+              "id": "go-4",
+              "label": "Восточная позиция",
+              "left": 109,
+              "right": 193,
+              "top": 257.984375,
+              "bottom": 295.984375,
+              "width": 84,
+              "height": 38,
+              "clientWidth": 82,
+              "scrollWidth": 82
+            },
+            {
+              "id": "go-5",
+              "label": "Южный арсенал · боеприпасы",
+              "left": 197,
+              "right": 281,
+              "top": 250.484375,
+              "bottom": 303.484375,
+              "width": 84,
+              "height": 53,
+              "clientWidth": 82,
+              "scrollWidth": 83
+            },
+            {
+              "id": "go-6",
+              "label": "Южная база · топливо",
+              "left": 285,
+              "right": 369,
+              "top": 250.484375,
+              "bottom": 303.484375,
+              "width": 84,
+              "height": 53,
+              "clientWidth": 82,
+              "scrollWidth": 82
+            },
+            {
+              "id": "go-7",
+              "label": "Северный арсенал · боеприпасы",
+              "left": 373,
+              "right": 457,
+              "top": 250.484375,
+              "bottom": 303.484375,
+              "width": 84,
+              "height": 53,
+              "clientWidth": 82,
+              "scrollWidth": 83
+            },
+            {
+              "id": "go-8",
+              "label": "Северная база · топливо",
+              "left": 461,
+              "right": 545,
+              "top": 250.484375,
+              "bottom": 303.484375,
+              "width": 84,
+              "height": 53,
+              "clientWidth": 82,
+              "scrollWidth": 82
+            }
+          ]
+        },
+        "errors": []
+      },
+      {
+        "world": "railway",
+        "side": "0",
+        "width": 740,
+        "height": 360,
+        "layout": {
+          "panel": {
+            "left": 186,
+            "right": 726,
+            "top": 12,
+            "bottom": 348,
+            "width": 540,
+            "height": 336
+          },
+          "clientWidth": 540,
+          "scrollWidth": 540,
+          "scrollLeft": 0,
+          "nav": {
+            "left": 195,
+            "right": 717,
+            "top": 247.578125,
+            "bottom": 342.578125,
+            "width": 522,
+            "height": 95
+          },
+          "buttons": [
+            {
+              "id": "go-9",
+              "label": "База",
+              "left": 195,
+              "right": 278.65625,
+              "top": 248.578125,
+              "bottom": 284.578125,
+              "width": 83.65625,
+              "height": 36,
+              "clientWidth": 82,
+              "scrollWidth": 82
+            },
+            {
+              "id": "go-0",
+              "label": "Южный штаб",
+              "left": 282.65625,
+              "right": 366.328125,
+              "top": 247.578125,
+              "bottom": 285.578125,
+              "width": 83.671875,
+              "height": 38,
+              "clientWidth": 82,
+              "scrollWidth": 82
+            },
+            {
+              "id": "go-1",
+              "label": "Северный штаб",
+              "left": 370.328125,
+              "right": 453.984375,
+              "top": 247.578125,
+              "bottom": 285.578125,
+              "width": 83.65625,
+              "height": 38,
+              "clientWidth": 82,
+              "scrollWidth": 82
+            },
+            {
+              "id": "go-2",
+              "label": "Западная позиция",
+              "left": 457.984375,
+              "right": 541.65625,
+              "top": 247.578125,
+              "bottom": 285.578125,
+              "width": 83.671875,
+              "height": 38,
+              "clientWidth": 82,
+              "scrollWidth": 82
+            },
+            {
+              "id": "go-3",
+              "label": "Центральная позиция",
+              "left": 545.65625,
+              "right": 629.328125,
+              "top": 247.578125,
+              "bottom": 285.578125,
+              "width": 83.671875,
+              "height": 38,
+              "clientWidth": 82,
+              "scrollWidth": 88
+            },
+            {
+              "id": "go-4",
+              "label": "Восточная позиция",
+              "left": 633.328125,
+              "right": 717,
+              "top": 247.578125,
+              "bottom": 285.578125,
+              "width": 83.671875,
+              "height": 38,
+              "clientWidth": 82,
+              "scrollWidth": 82
+            },
+            {
+              "id": "go-5",
+              "label": "Южный арсенал · боеприпасы",
+              "left": 195,
+              "right": 322.5,
+              "top": 297.078125,
+              "bottom": 335.078125,
+              "width": 127.5,
+              "height": 38,
+              "clientWidth": 126,
+              "scrollWidth": 126
+            },
+            {
+              "id": "go-6",
+              "label": "Южная база · топливо",
+              "left": 326.5,
+              "right": 454,
+              "top": 297.078125,
+              "bottom": 335.078125,
+              "width": 127.5,
+              "height": 38,
+              "clientWidth": 126,
+              "scrollWidth": 126
+            },
+            {
+              "id": "go-7",
+              "label": "Северный арсенал · боеприпасы",
+              "left": 458,
+              "right": 585.5,
+              "top": 289.578125,
+              "bottom": 342.578125,
+              "width": 127.5,
+              "height": 53,
+              "clientWidth": 126,
+              "scrollWidth": 126
+            },
+            {
+              "id": "go-8",
+              "label": "Северная база · топливо",
+              "left": 589.5,
+              "right": 717,
+              "top": 297.078125,
+              "bottom": 335.078125,
+              "width": 127.5,
+              "height": 38,
+              "clientWidth": 126,
+              "scrollWidth": 126
+            }
+          ]
+        },
+        "errors": []
+      },
+      {
+        "world": "crossing",
+        "side": "0",
+        "width": 960,
+        "height": 540,
+        "layout": {
+          "panel": {
+            "left": 492,
+            "right": 946,
+            "top": 60,
+            "bottom": 524,
+            "width": 454,
+            "height": 464
+          },
+          "clientWidth": 454,
+          "scrollWidth": 454,
+          "scrollLeft": 0,
+          "nav": {
+            "left": 504,
+            "right": 934,
+            "top": 436.390625,
+            "bottom": 512.390625,
+            "width": 430,
+            "height": 76
+          },
+          "buttons": [
+            {
+              "id": "go-5",
+              "label": "База",
+              "left": 504,
+              "right": 586.796875,
+              "top": 436.390625,
+              "bottom": 472.390625,
+              "width": 82.796875,
+              "height": 36,
+              "clientWidth": 81,
+              "scrollWidth": 81
+            },
+            {
+              "id": "go-0",
+              "label": "Юг",
+              "left": 590.796875,
+              "right": 673.609375,
+              "top": 436.390625,
+              "bottom": 472.390625,
+              "width": 82.8125,
+              "height": 36,
+              "clientWidth": 81,
+              "scrollWidth": 81
+            },
+            {
+              "id": "go-1",
+              "label": "Сев.",
+              "left": 677.609375,
+              "right": 760.40625,
+              "top": 436.390625,
+              "bottom": 472.390625,
+              "width": 82.796875,
+              "height": 36,
+              "clientWidth": 81,
+              "scrollWidth": 81
+            },
+            {
+              "id": "go-2",
+              "label": "З",
+              "left": 764.40625,
+              "right": 847.203125,
+              "top": 436.390625,
+              "bottom": 472.390625,
+              "width": 82.796875,
+              "height": 36,
+              "clientWidth": 81,
+              "scrollWidth": 81
+            },
+            {
+              "id": "go-3",
+              "label": "Мост",
+              "left": 851.203125,
+              "right": 934,
+              "top": 436.390625,
+              "bottom": 472.390625,
+              "width": 82.796875,
+              "height": 36,
+              "clientWidth": 81,
+              "scrollWidth": 81
+            },
+            {
+              "id": "go-4",
+              "label": "В",
+              "left": 504,
+              "right": 934,
+              "top": 476.390625,
+              "bottom": 512.390625,
+              "width": 430,
+              "height": 36,
+              "clientWidth": 428,
+              "scrollWidth": 428
+            }
+          ]
+        },
+        "errors": []
+      }
+    ],
+    "after": [
+      {
+        "world": "farmland",
+        "side": "2",
+        "width": 390,
+        "height": 844,
+        "layout": {
+          "panel": {
+            "left": 1.609375,
+            "right": 376,
+            "top": 60,
+            "bottom": 828,
+            "width": 374.390625,
+            "height": 768
+          },
+          "clientWidth": 374,
+          "scrollWidth": 374,
+          "scrollLeft": 0,
+          "nav": {
+            "left": 13.609375,
+            "right": 364,
+            "top": 562.390625,
+            "bottom": 816.390625,
+            "width": 350.390625,
+            "height": 254
+          },
+          "buttons": [
+            {
+              "id": "go-9",
+              "label": "База",
+              "left": 13.609375,
+              "right": 185.796875,
+              "top": 562.390625,
+              "bottom": 608.390625,
+              "width": 172.1875,
+              "height": 46,
+              "clientWidth": 170,
+              "scrollWidth": 170
+            },
+            {
+              "id": "go-0",
+              "label": "Южный штаб",
+              "left": 191.796875,
+              "right": 364,
+              "top": 562.390625,
+              "bottom": 608.390625,
+              "width": 172.203125,
+              "height": 46,
+              "clientWidth": 170,
+              "scrollWidth": 170
+            },
+            {
+              "id": "go-1",
+              "label": "Северный штаб",
+              "left": 13.609375,
+              "right": 185.796875,
+              "top": 614.390625,
+              "bottom": 660.390625,
+              "width": 172.1875,
+              "height": 46,
+              "clientWidth": 170,
+              "scrollWidth": 170
+            },
+            {
+              "id": "go-2",
+              "label": "Западная позиция",
+              "left": 191.796875,
+              "right": 364,
+              "top": 614.390625,
+              "bottom": 660.390625,
+              "width": 172.203125,
+              "height": 46,
+              "clientWidth": 170,
+              "scrollWidth": 170
+            },
+            {
+              "id": "go-3",
+              "label": "Центральная позиция",
+              "left": 13.609375,
+              "right": 185.796875,
+              "top": 666.390625,
+              "bottom": 712.390625,
+              "width": 172.1875,
+              "height": 46,
+              "clientWidth": 170,
+              "scrollWidth": 170
+            },
+            {
+              "id": "go-4",
+              "label": "Восточная позиция",
+              "left": 191.796875,
+              "right": 364,
+              "top": 666.390625,
+              "bottom": 712.390625,
+              "width": 172.203125,
+              "height": 46,
+              "clientWidth": 170,
+              "scrollWidth": 170
+            },
+            {
+              "id": "go-5",
+              "label": "Южный арсенал · боеприпасы",
+              "left": 13.609375,
+              "right": 185.796875,
+              "top": 718.390625,
+              "bottom": 764.390625,
+              "width": 172.1875,
+              "height": 46,
+              "clientWidth": 170,
+              "scrollWidth": 170
+            },
+            {
+              "id": "go-6",
+              "label": "Южная база · топливо",
+              "left": 191.796875,
+              "right": 364,
+              "top": 718.390625,
+              "bottom": 764.390625,
+              "width": 172.203125,
+              "height": 46,
+              "clientWidth": 170,
+              "scrollWidth": 170
+            },
+            {
+              "id": "go-7",
+              "label": "Северный арсенал · боеприпасы",
+              "left": 13.609375,
+              "right": 185.796875,
+              "top": 770.390625,
+              "bottom": 816.390625,
+              "width": 172.1875,
+              "height": 46,
+              "clientWidth": 170,
+              "scrollWidth": 170
+            },
+            {
+              "id": "go-8",
+              "label": "Северная база · топливо",
+              "left": 191.796875,
+              "right": 364,
+              "top": 770.390625,
+              "bottom": 816.390625,
+              "width": 172.203125,
+              "height": 46,
+              "clientWidth": 170,
+              "scrollWidth": 170
+            }
+          ]
+        },
+        "productionOverflows": [],
+        "errors": []
+      },
+      {
+        "world": "railway",
+        "side": "1",
+        "width": 568,
+        "height": 320,
+        "layout": {
+          "panel": {
+            "left": 100,
+            "right": 554,
+            "top": 12,
+            "bottom": 308,
+            "width": 454,
+            "height": 296
+          },
+          "clientWidth": 454,
+          "scrollWidth": 454,
+          "scrollLeft": 0,
+          "nav": {
+            "left": 109,
+            "right": 545,
+            "top": 101.484375,
+            "bottom": 303.484375,
+            "width": 436,
+            "height": 202
+          },
+          "buttons": [
+            {
+              "id": "go-9",
+              "label": "База",
+              "left": 109,
+              "right": 250.328125,
+              "top": 101.484375,
+              "bottom": 147.484375,
+              "width": 141.328125,
+              "height": 46,
+              "clientWidth": 139,
+              "scrollWidth": 139
+            },
+            {
+              "id": "go-0",
+              "label": "Южный штаб",
+              "left": 256.328125,
+              "right": 397.65625,
+              "top": 101.484375,
+              "bottom": 147.484375,
+              "width": 141.328125,
+              "height": 46,
+              "clientWidth": 139,
+              "scrollWidth": 139
+            },
+            {
+              "id": "go-1",
+              "label": "Северный штаб",
+              "left": 403.65625,
+              "right": 544.984375,
+              "top": 101.484375,
+              "bottom": 147.484375,
+              "width": 141.328125,
+              "height": 46,
+              "clientWidth": 139,
+              "scrollWidth": 139
+            },
+            {
+              "id": "go-2",
+              "label": "Западная позиция",
+              "left": 109,
+              "right": 250.328125,
+              "top": 153.484375,
+              "bottom": 199.484375,
+              "width": 141.328125,
+              "height": 46,
+              "clientWidth": 139,
+              "scrollWidth": 139
+            },
+            {
+              "id": "go-3",
+              "label": "Центральная позиция",
+              "left": 256.328125,
+              "right": 397.65625,
+              "top": 153.484375,
+              "bottom": 199.484375,
+              "width": 141.328125,
+              "height": 46,
+              "clientWidth": 139,
+              "scrollWidth": 139
+            },
+            {
+              "id": "go-4",
+              "label": "Восточная позиция",
+              "left": 403.65625,
+              "right": 544.984375,
+              "top": 153.484375,
+              "bottom": 199.484375,
+              "width": 141.328125,
+              "height": 46,
+              "clientWidth": 139,
+              "scrollWidth": 139
+            },
+            {
+              "id": "go-5",
+              "label": "Южный арсенал · боеприпасы",
+              "left": 109,
+              "right": 250.328125,
+              "top": 205.484375,
+              "bottom": 251.484375,
+              "width": 141.328125,
+              "height": 46,
+              "clientWidth": 139,
+              "scrollWidth": 139
+            },
+            {
+              "id": "go-6",
+              "label": "Южная база · топливо",
+              "left": 256.328125,
+              "right": 397.65625,
+              "top": 205.484375,
+              "bottom": 251.484375,
+              "width": 141.328125,
+              "height": 46,
+              "clientWidth": 139,
+              "scrollWidth": 139
+            },
+            {
+              "id": "go-7",
+              "label": "Северный арсенал · боеприпасы",
+              "left": 403.65625,
+              "right": 544.984375,
+              "top": 205.484375,
+              "bottom": 251.484375,
+              "width": 141.328125,
+              "height": 46,
+              "clientWidth": 139,
+              "scrollWidth": 139
+            },
+            {
+              "id": "go-8",
+              "label": "Северная база · топливо",
+              "left": 109,
+              "right": 250.328125,
+              "top": 257.484375,
+              "bottom": 303.484375,
+              "width": 141.328125,
+              "height": 46,
+              "clientWidth": 139,
+              "scrollWidth": 139
+            }
+          ]
+        },
+        "productionOverflows": [],
+        "errors": []
+      },
+      {
+        "world": "railway",
+        "side": "0",
+        "width": 740,
+        "height": 360,
+        "layout": {
+          "panel": {
+            "left": 186,
+            "right": 726,
+            "top": 12,
+            "bottom": 348,
+            "width": 540,
+            "height": 336
+          },
+          "clientWidth": 540,
+          "scrollWidth": 540,
+          "scrollLeft": 0,
+          "nav": {
+            "left": 195,
+            "right": 717,
+            "top": 140.578125,
+            "bottom": 342.578125,
+            "width": 522,
+            "height": 202
+          },
+          "buttons": [
+            {
+              "id": "go-9",
+              "label": "База",
+              "left": 195,
+              "right": 365,
+              "top": 140.578125,
+              "bottom": 186.578125,
+              "width": 170,
+              "height": 46,
+              "clientWidth": 168,
+              "scrollWidth": 168
+            },
+            {
+              "id": "go-0",
+              "label": "Южный штаб",
+              "left": 371,
+              "right": 541,
+              "top": 140.578125,
+              "bottom": 186.578125,
+              "width": 170,
+              "height": 46,
+              "clientWidth": 168,
+              "scrollWidth": 168
+            },
+            {
+              "id": "go-1",
+              "label": "Северный штаб",
+              "left": 547,
+              "right": 717,
+              "top": 140.578125,
+              "bottom": 186.578125,
+              "width": 170,
+              "height": 46,
+              "clientWidth": 168,
+              "scrollWidth": 168
+            },
+            {
+              "id": "go-2",
+              "label": "Западная позиция",
+              "left": 195,
+              "right": 365,
+              "top": 192.578125,
+              "bottom": 238.578125,
+              "width": 170,
+              "height": 46,
+              "clientWidth": 168,
+              "scrollWidth": 168
+            },
+            {
+              "id": "go-3",
+              "label": "Центральная позиция",
+              "left": 371,
+              "right": 541,
+              "top": 192.578125,
+              "bottom": 238.578125,
+              "width": 170,
+              "height": 46,
+              "clientWidth": 168,
+              "scrollWidth": 168
+            },
+            {
+              "id": "go-4",
+              "label": "Восточная позиция",
+              "left": 547,
+              "right": 717,
+              "top": 192.578125,
+              "bottom": 238.578125,
+              "width": 170,
+              "height": 46,
+              "clientWidth": 168,
+              "scrollWidth": 168
+            },
+            {
+              "id": "go-5",
+              "label": "Южный арсенал · боеприпасы",
+              "left": 195,
+              "right": 365,
+              "top": 244.578125,
+              "bottom": 290.578125,
+              "width": 170,
+              "height": 46,
+              "clientWidth": 168,
+              "scrollWidth": 168
+            },
+            {
+              "id": "go-6",
+              "label": "Южная база · топливо",
+              "left": 371,
+              "right": 541,
+              "top": 244.578125,
+              "bottom": 290.578125,
+              "width": 170,
+              "height": 46,
+              "clientWidth": 168,
+              "scrollWidth": 168
+            },
+            {
+              "id": "go-7",
+              "label": "Северный арсенал · боеприпасы",
+              "left": 547,
+              "right": 717,
+              "top": 244.578125,
+              "bottom": 290.578125,
+              "width": 170,
+              "height": 46,
+              "clientWidth": 168,
+              "scrollWidth": 168
+            },
+            {
+              "id": "go-8",
+              "label": "Северная база · топливо",
+              "left": 195,
+              "right": 365,
+              "top": 296.578125,
+              "bottom": 342.578125,
+              "width": 170,
+              "height": 46,
+              "clientWidth": 168,
+              "scrollWidth": 168
+            }
+          ]
+        },
+        "productionOverflows": [],
+        "errors": []
+      },
+      {
+        "world": "crossing",
+        "side": "0",
+        "width": 960,
+        "height": 540,
+        "layout": {
+          "panel": {
+            "left": 492,
+            "right": 946,
+            "top": 60,
+            "bottom": 524,
+            "width": 454,
+            "height": 464
+          },
+          "clientWidth": 454,
+          "scrollWidth": 454,
+          "scrollLeft": 0,
+          "nav": {
+            "left": 504,
+            "right": 934,
+            "top": 414.390625,
+            "bottom": 512.390625,
+            "width": 430,
+            "height": 98
+          },
+          "buttons": [
+            {
+              "id": "go-5",
+              "label": "База",
+              "left": 504,
+              "right": 643.328125,
+              "top": 414.390625,
+              "bottom": 460.390625,
+              "width": 139.328125,
+              "height": 46,
+              "clientWidth": 137,
+              "scrollWidth": 137
+            },
+            {
+              "id": "go-0",
+              "label": "Юг",
+              "left": 649.328125,
+              "right": 788.65625,
+              "top": 414.390625,
+              "bottom": 460.390625,
+              "width": 139.328125,
+              "height": 46,
+              "clientWidth": 137,
+              "scrollWidth": 137
+            },
+            {
+              "id": "go-1",
+              "label": "Сев.",
+              "left": 794.65625,
+              "right": 933.984375,
+              "top": 414.390625,
+              "bottom": 460.390625,
+              "width": 139.328125,
+              "height": 46,
+              "clientWidth": 137,
+              "scrollWidth": 137
+            },
+            {
+              "id": "go-2",
+              "label": "З",
+              "left": 504,
+              "right": 643.328125,
+              "top": 466.390625,
+              "bottom": 512.390625,
+              "width": 139.328125,
+              "height": 46,
+              "clientWidth": 137,
+              "scrollWidth": 137
+            },
+            {
+              "id": "go-3",
+              "label": "Мост",
+              "left": 649.328125,
+              "right": 788.65625,
+              "top": 466.390625,
+              "bottom": 512.390625,
+              "width": 139.328125,
+              "height": 46,
+              "clientWidth": 137,
+              "scrollWidth": 137
+            },
+            {
+              "id": "go-4",
+              "label": "В",
+              "left": 794.65625,
+              "right": 933.984375,
+              "top": 466.390625,
+              "bottom": 512.390625,
+              "width": 139.328125,
+              "height": 46,
+              "clientWidth": 137,
+              "scrollWidth": 137
+            }
+          ]
+        },
+        "productionOverflows": [],
+        "errors": []
+      },
+      {
+        "world": "forest",
+        "side": "2",
+        "width": 320,
+        "height": 568,
+        "layout": {
+          "panel": {
+            "left": -1.1875,
+            "right": 306,
+            "top": 60,
+            "bottom": 552,
+            "width": 307.1875,
+            "height": 492
+          },
+          "clientWidth": 307,
+          "scrollWidth": 307,
+          "scrollLeft": 0,
+          "nav": {
+            "left": 10.8125,
+            "right": 294,
+            "top": 390.078125,
+            "bottom": 540.078125,
+            "width": 283.1875,
+            "height": 150
+          },
+          "buttons": [
+            {
+              "id": "go-5",
+              "label": "База",
+              "left": 10.8125,
+              "right": 149.40625,
+              "top": 390.078125,
+              "bottom": 436.078125,
+              "width": 138.59375,
+              "height": 46,
+              "clientWidth": 137,
+              "scrollWidth": 137
+            },
+            {
+              "id": "go-0",
+              "label": "Юг",
+              "left": 155.40625,
+              "right": 294,
+              "top": 390.078125,
+              "bottom": 436.078125,
+              "width": 138.59375,
+              "height": 46,
+              "clientWidth": 137,
+              "scrollWidth": 137
+            },
+            {
+              "id": "go-1",
+              "label": "Сев.",
+              "left": 10.8125,
+              "right": 149.40625,
+              "top": 442.078125,
+              "bottom": 488.078125,
+              "width": 138.59375,
+              "height": 46,
+              "clientWidth": 137,
+              "scrollWidth": 137
+            },
+            {
+              "id": "go-2",
+              "label": "З",
+              "left": 155.40625,
+              "right": 294,
+              "top": 442.078125,
+              "bottom": 488.078125,
+              "width": 138.59375,
+              "height": 46,
+              "clientWidth": 137,
+              "scrollWidth": 137
+            },
+            {
+              "id": "go-3",
+              "label": "Мост",
+              "left": 10.8125,
+              "right": 149.40625,
+              "top": 494.078125,
+              "bottom": 540.078125,
+              "width": 138.59375,
+              "height": 46,
+              "clientWidth": 137,
+              "scrollWidth": 137
+            },
+            {
+              "id": "go-4",
+              "label": "В",
+              "left": 155.40625,
+              "right": 294,
+              "top": 494.078125,
+              "bottom": 540.078125,
+              "width": 138.59375,
+              "height": 46,
+              "clientWidth": 137,
+              "scrollWidth": 137
+            }
+          ]
+        },
+        "productionOverflows": [],
+        "errors": []
+      },
+      {
+        "world": "valley",
+        "side": "1",
+        "width": 844,
+        "height": 390,
+        "layout": {
+          "panel": {
+            "left": 290,
+            "right": 830,
+            "top": 12,
+            "bottom": 378,
+            "width": 540,
+            "height": 366
+          },
+          "clientWidth": 540,
+          "scrollWidth": 540,
+          "scrollLeft": 0,
+          "nav": {
+            "left": 299,
+            "right": 821,
+            "top": 275.484375,
+            "bottom": 373.484375,
+            "width": 522,
+            "height": 98
+          },
+          "buttons": [
+            {
+              "id": "go-5",
+              "label": "База",
+              "left": 299,
+              "right": 469,
+              "top": 275.484375,
+              "bottom": 321.484375,
+              "width": 170,
+              "height": 46,
+              "clientWidth": 168,
+              "scrollWidth": 168
+            },
+            {
+              "id": "go-0",
+              "label": "Юг",
+              "left": 475,
+              "right": 645,
+              "top": 275.484375,
+              "bottom": 321.484375,
+              "width": 170,
+              "height": 46,
+              "clientWidth": 168,
+              "scrollWidth": 168
+            },
+            {
+              "id": "go-1",
+              "label": "Сев.",
+              "left": 651,
+              "right": 821,
+              "top": 275.484375,
+              "bottom": 321.484375,
+              "width": 170,
+              "height": 46,
+              "clientWidth": 168,
+              "scrollWidth": 168
+            },
+            {
+              "id": "go-2",
+              "label": "З",
+              "left": 299,
+              "right": 469,
+              "top": 327.484375,
+              "bottom": 373.484375,
+              "width": 170,
+              "height": 46,
+              "clientWidth": 168,
+              "scrollWidth": 168
+            },
+            {
+              "id": "go-3",
+              "label": "Мост",
+              "left": 475,
+              "right": 645,
+              "top": 327.484375,
+              "bottom": 373.484375,
+              "width": 170,
+              "height": 46,
+              "clientWidth": 168,
+              "scrollWidth": 168
+            },
+            {
+              "id": "go-4",
+              "label": "В",
+              "left": 651,
+              "right": 821,
+              "top": 327.484375,
+              "bottom": 373.484375,
+              "width": 170,
+              "height": 46,
+              "clientWidth": 168,
+              "scrollWidth": 168
+            }
+          ]
+        },
+        "productionOverflows": [],
+        "errors": []
+      }
+    ],
+    "checkedSectorJumps": 48,
+    "verified": "Для каждого перехода проверены реальные касание, закрытие штаба и точные координаты focus камеры; все шесть видов экрана повернуты и возвращены, переполнения нет.",
+    "static": [
+      {
+        "width": 320,
+        "height": 568,
+        "world": "railway",
+        "layout": {
+          "width": 307,
+          "scroll": 307,
+          "buttons": [
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            }
+          ]
+        },
+        "savedAndLoaded": true,
+        "errors": []
+      },
+      {
+        "width": 740,
+        "height": 360,
+        "world": "farmland",
+        "layout": {
+          "width": 540,
+          "scroll": 540,
+          "buttons": [
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            },
+            {
+              "height": 46,
+              "overflow": false
+            }
+          ]
+        },
+        "savedAndLoaded": true,
+        "errors": []
+      }
+    ],
+    "staticRoute": "/rubezh-1944/",
+    "webkitAvailable": false
+  },
+  "unitTests": {
+    "command": "npm test",
+    "tests": 1159,
+    "pass": 1159,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMs": 69715.040303,
+    "scope": "Один новый полный прогон после основной правки. После него добавлена только CSS-раскладка производства для<=425px; игровая логика и command.ts не менялись. Финальная CSS отдельно прошла browser/build."
+  },
+  "build": {
+    "command": "npm run build",
+    "success": true,
+    "finalDurationSeconds": 3.33,
+    "warning": "Vite: JS chunk >500kB"
+  },
+  "rootBuildFiles": [
+    "app.webmanifest",
+    "badge-192.png",
+    "badge-512.png",
+    "breeze.wav",
+    "cannon.wav",
+    "crash.wav",
+    "distant.wav",
+    "emblem.svg",
+    "impact.wav",
+    "index.html",
+    "motor.wav",
+    "reload.wav",
+    "rifle.wav",
+    "stride.wav",
+    "sw.js",
+    "assets/index-ZAo8m7j0.css",
+    "assets/index-DgEWU9e6.js"
+  ],
+  "classicSha256": {
+    "classic/index.html": "0581bd4aa77a7b0a9c16df598ee4d5613d17c715b17ecfb4e7330c2a0b4be1a9",
+    "classic/textures/material0.jpg": "406ceca3e80f5c71a51eff334f8ca22c817858c23d396341a67cf4108a7c7b34",
+    "classic/textures/material1.jpg": "59f0ddfe458c547603692d5d35292589facc84b3de08abff7c59b61538146add",
+    "classic/textures/material2.jpg": "3392eed5271caa4b6ee61f943eefd6f50e1c9ffa8ccb392ee99f1fe65a5d6796",
+    "classic/textures/material3.jpg": "90b64020b03113dc634ffd277e85c093fb6182fe008b8ea403b69cf69cbfe80c",
+    "classic/vendor/LICENSE": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454",
+    "classic/vendor/three.module.js": "ce1fa418de16a19495a9f72495580e3015d7745c296d3ce0485897f902ddedfb"
+  },
+  "limits": [
+    "Это проверка конкретной области штаба, не полная приёмка графики/интерфейса.",
+    "На320px визуально замечено перекрытие верхнего счёта кнопкой штаба; следующий опыт T3 — измерить прямоугольники перед исправлением.",
+    "Физические Android/iOS, Safari/WebKit и производительность не проверены.",
+    "Длинная панель намеренно прокручивается по вертикали. Производство, экономика и сохранения не менялись."
+  ],
+  "artifactsSha256": {
+    "docs/evidence/HQ_NAVIGATION_before_390.png": "19721d7414deaae48af0b459385e590953b4330096d589801e6427fd626e797f",
+    "docs/evidence/HQ_NAVIGATION_before_568.png": "ab666514786716ad24ace1128b5aefe45d580f5e5b0bec943225c34b9ec79bc3",
+    "docs/evidence/HQ_NAVIGATION_after_390.png": "24c6bc64928918ab8158ebd83129c0ca04885974e02990c185376e4d47af95e4",
+    "docs/evidence/HQ_NAVIGATION_after_568.png": "5700366ff72cdd9a8421ac29745ea660e98b8d66ddbe6718a37ef4e06cf20de2",
+    "src/style.css": "e78278cac6e91c0633df21f176b2c769f950fa706876cec9c97fed9cc6639df1",
+    "src/command.ts": "b0a6cf34b7ec76dc48d1e0a66102a3a86670b8696d81f9b090cc6d1bb0f07cb9",
+    "tests/hqNavigation.mjs": "ee26cb69bfe2bf66da84e5fc3a262885074d9c8379e0289aeea131068a02d4a5",
+    "tests/hqNavigationStatic.mjs": "207bec5a2fad14fcafc7628f00cffd7baa4a4b9bcaaa294c4f7bdf9fabf290d8"
+  }
+}
