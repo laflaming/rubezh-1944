@@ -1343,3 +1343,19 @@ small {
 #constructionPreview path { fill:currentColor; fill-opacity:.2; stroke:currentColor; stroke-width:2; stroke-linejoin:round; }
 #constructionPreview circle { fill:#142924; stroke:currentColor; stroke-width:2; }
 #constructionPreview .symbol { fill:none; fill-opacity:1; stroke-width:2; stroke-linecap:round; }
+
+#queue .queueHeading { display:block; font-size:11px; color:#d5dfd1; margin:4px 0; }
+#queue .queueGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; }
+#queue .queueCard { min-width:0; min-height:48px; padding:5px 7px; text-align:left; border:1px solid #718b7859; border-radius:6px; background:#24342de8; color:#e4ecdf; overflow:hidden; }
+#queue .queueCard.active { border-color:var(--gold); background:#344333; }
+#queue .queueUnit, #queue .queueDetail { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#queue .queueUnit { font-size:11px; line-height:14px; }
+#queue .queueDetail { font-size:9px; line-height:13px; font-weight:normal; color:#b9cbb4; }
+#queue progress { display:block; width:100%; height:3px; margin-top:4px; border:0; border-radius:2px; overflow:hidden; accent-color:#b8d599; background:#101a16; }
+#queue progress::-webkit-progress-bar { background:#101a16; }
+#queue progress::-webkit-progress-value { background:#b8d599; }
+#queue progress::-moz-progress-bar { background:#b8d599; }
+
+#queue .queueDetail { display:flex; gap:4px; }
+#queue .queueFacility { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+#queue .queueTime { flex-shrink:0; color:#e4ecdf; margin-left:auto; }

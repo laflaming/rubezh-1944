@@ -1,16 +1,11 @@
-import {
-  setupBasePanel,
-  renderBasePanel,
-  selectedFactory,
-  productionTab,
-} from "./basePanel";
+import { actionLabels } from "./actionLabels";
+import { renderProductionQueues } from "./productionQueuePanel";
+import { setupBasePanel, renderBasePanel, productionTab } from "./basePanel";
 import { unitFacility, type FacilityKind } from "./base";
 import { markup } from "./markup";
-import { mortarNames, mortarRules } from "./mortar";
-import { atGunSpecs, atGunRules } from "./atGun";
-import { engineerNames } from "./engineer";
+import { mortarRules } from "./mortar";
+import { atGunRules } from "./atGun";
 import { specialAllowed } from "./armies";
-import { spec } from "./weapons";
 
 import { siteMarker, warningBadges } from "./markers";
 import * as T from "three";
@@ -31,27 +26,10 @@ import {
 import { adjust, focus, scene } from "./view";
 import { ring } from "./fx";
 const el = (id: string) => document.getElementById(id)!;
-function names(): Record<Action, string> {
-  const army = game?.armies[game.player] ?? 0;
-  return {
-    heavy: "Тяжёлый " + spec(army, "heavy").name,
-    destroyer: "ПТ-САУ " + spec(army, "destroyer").name,
-    carrier: "БТР",
-    scout: "Бронеавтомобиль",
-    light: "Лёгкий танк",
-    barrage: "Артобстрел",
-    mg: "Пулемёт · 3",
-    mortar: "Миномёт · " + mortarNames[army],
-    atGun: "ПТ-пушка · " + atGunSpecs[army].name,
-    engineer: engineerNames[army] + " · 4",
-    infantry: "Стрелки",
-    armor: "Средний танк",
-    drill: "Меткость +12%",
-    replace: "Пополнение +1",
-    repair: "Назначить инженеров",
-    rally: "Снять подавление",
-  };
+function names() {
+  return actionLabels(game?.armies[game.player] ?? 0);
 }
+
 const actions: Action[] = [
   "infantry",
   "mg",
@@ -349,15 +327,7 @@ export function command(
     " боепр.　+" +
     Math.round(own.fuel * 60) +
     " топлива";
-  const displayedQueue = g.base ? selectedFactory(g)?.queue : q;
-  el("queue").textContent = displayedQueue
-    ? names()[displayedQueue.unit] +
-      " · " +
-      Math.max(0, Math.ceil(displayedQueue.due - g.time)) +
-      " с"
-    : bank.trained
-      ? "Подготовка завершена"
-      : "Производство свободно";
+  renderProductionQueues(g);
   for (const a of actions) {
     const err = check(
       g,

@@ -329,3 +329,22 @@ node tests/baseFramingStatic.mjs
 Прежний constructionPreview --base прошёл без начального обходного pan: зелёный/красный контур, обычный свайп, Стоп, короткий tap и цена/загрузка. Статический root /rubezh-1944/568/320px прошёл в static-final, без импортов src: координаты из функциональной калибровки, CANVAS/overlap=[], цена100 и сохранение/загрузка. Первый static count3 падал при4 из-за ИИ: в диагностике сохранены HQ/казармы обеих сторон; финальная проверка считает свою сторону. Первый baseline fixture имел неверную длину fog и был отклонён валидатором; corrected baseline использует worlds.fog. Приложение для этих ошибок измерения не менялось.17 root/dist, classic7 и source index сверены. Физические телефоны/FPS/RAM/естественные бои/вся графика T3/T4 не засчитываются.
 
 Публикация0.20.92: атомарный release1df68c5 в main/gh-pages,695 файлов remote tree совпали; Pages run53045834225 build/deploy/report-build-status success — [PUBLICATION_0.20.92.json](docs/evidence/PUBLICATION_0.20.92.json). Финальная память отправляется отдельно только в main.
+
+## Обзор всех очередей производства ·0.20.93
+
+[Отчёт](PRODUCTION_OVERVIEW_QA.md), [данные/снимки](docs/evidence/PRODUCTION_OVERVIEW.json). Новый baseline320px:4 фактических заказа, только штабная строка.8 адресных/один полный1283/1283, fail/cancel/skip0,134.197с. Tsc/build6.50с с прежним chunk warning.
+
+```
+node tests/productionOverview.mjs --before
+npx tsx --test tests/productionQueues.test.ts
+npm test > reports/production-overview-full-test.log 2>&1
+npm run build > reports/production-overview-build.log 2>&1
+node tests/productionOverview.mjs
+node tests/productionOverview.mjs --legacy
+npx tsx tests/productionOverviewStaticFixture.ts
+node tests/productionOverviewStatic.mjs
+```
+
+Фактические4 завершённых функциональных вида: functional.log СССР320×568/Германия390×844, functional-wide.log США568×320/СССР740×360.4 карточки, цели48px, таймеры без обрезания/горизонтального переполнения, навигация/настоящая отмена/повторный scout85 резервов20 топлива, нормальный8с прогресс16–32%, стабильный фокус1.1с/Enter/выбор вкладки, save/load. Первоначальный layout-first не засчитывается вместо функционального. В fixture начальные4 оплаченных заказа имеют due+60с для устойчивости; новая очередь scout использует обычный срок. Waiting/половина подготовки/read-only/чужие очереди/legacy/save покрыты8 адресными, нового браузерного блокирования выхода нет.
+
+Первый legacy unit fixture не включал supply, поправлен конструктор, итог8/8. Legacy UI320px прошёл:1 карточка без кнопки перехода, progress/save/load. При общем имени здания таймер обрезался — выделен в несжимаемый элемент до конечных прогонов. Первый горизонтальный functional и static740px упали на pause, перекрытой открытым штабом; сценарий закрывает HQ перед pause. Прошедшие320/390 не повторялись. Статический root /rubezh-1944/320px из static.log и740px из static-wide.log без src-импортов прошёл:4 карточки/полосы, переход/отмена моторного заказа,3 остальные очереди/save/load/errors=[].17 root/dist, classic7 и source index сверены. Физические телефоны/FPS/RAM/естественные бои/вся графика T3/T4 не засчитываются.

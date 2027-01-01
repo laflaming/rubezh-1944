@@ -1,0 +1,284 @@
+{
+  "version": "0.20.93",
+  "scope": "T3 overview of all own production queues",
+  "baseline": [
+    {
+      "army": 2,
+      "width": 320,
+      "height": 568,
+      "actualQueues": 4,
+      "queueText": "Сапёры · 4 · 72 с",
+      "cards": 0,
+      "errors": []
+    }
+  ],
+  "addressed": {
+    "tests": 8,
+    "pass": 8,
+    "fail": 0
+  },
+  "full": {
+    "tests": 1283,
+    "pass": 1283,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMs": 134197.43169
+  },
+  "build": {
+    "success": true,
+    "seconds": 6.5,
+    "warning": "JS chunk exceeds 500kB"
+  },
+  "browser": [
+    {
+      "army": 2,
+      "width": 320,
+      "height": 568,
+      "actualQueues": 4,
+      "queueText": "Производство · 4 заказаСапёры · 4Полевой штаб72 сСтрелкиСтрелковые казармы70 сМиномёт · 82-мм миномётБатальон поддержки74 сБронеавтомобильТанковый завод68 с",
+      "cards": 4,
+      "functional": {
+        "layout": {
+          "width": 283,
+          "scrollWidth": 283,
+          "minTouch": 48,
+          "times": [
+            {
+              "text": "72 с",
+              "width": 23,
+              "scroll": 23
+            },
+            {
+              "text": "70 с",
+              "width": 23,
+              "scroll": 23
+            },
+            {
+              "text": "74 с",
+              "width": 23,
+              "scroll": 23
+            },
+            {
+              "text": "68 с",
+              "width": 23,
+              "scroll": 23
+            }
+          ]
+        },
+        "navigated": true,
+        "cancelled": true,
+        "reordered": true,
+        "stableFocus": true,
+        "keyboard": true,
+        "actualProgress": 16.249999999999076,
+        "price": {
+          "men": 85,
+          "fuel": 20
+        },
+        "saveLoad": true
+      },
+      "errors": []
+    },
+    {
+      "army": 1,
+      "width": 390,
+      "height": 844,
+      "actualQueues": 4,
+      "queueText": "Производство · 4 заказаПионеры · 4Комендатура71 сСтрелкиПехотные казармы69 сМиномёт · 81-мм GrW 34Оружейная рота73 сБронеавтомобильБронетанковый цех67 с",
+      "cards": 4,
+      "functional": {
+        "layout": {
+          "width": 350,
+          "scrollWidth": 350,
+          "minTouch": 48,
+          "times": [
+            {
+              "text": "71 с",
+              "width": 23,
+              "scroll": 23
+            },
+            {
+              "text": "69 с",
+              "width": 23,
+              "scroll": 23
+            },
+            {
+              "text": "73 с",
+              "width": 23,
+              "scroll": 23
+            },
+            {
+              "text": "67 с",
+              "width": 23,
+              "scroll": 23
+            }
+          ]
+        },
+        "navigated": true,
+        "cancelled": true,
+        "reordered": true,
+        "stableFocus": true,
+        "keyboard": true,
+        "actualProgress": 31.874999999998188,
+        "price": {
+          "men": 85,
+          "fuel": 20
+        },
+        "saveLoad": true
+      },
+      "errors": []
+    },
+    {
+      "army": 0,
+      "width": 568,
+      "height": 320,
+      "actualQueues": 4,
+      "queueText": "Производство · 4 заказаТыловой эшелон · 4Командный пункт71 сСтрелкиКазармы69 сМиномёт · 81-мм M1Центр поддержки73 сБронеавтомобильТанковый парк67 с",
+      "cards": 4,
+      "functional": {
+        "layout": {
+          "width": 436,
+          "scrollWidth": 436,
+          "minTouch": 48,
+          "times": [
+            {
+              "text": "70 с",
+              "width": 23,
+              "scroll": 23
+            },
+            {
+              "text": "68 с",
+              "width": 23,
+              "scroll": 23
+            },
+            {
+              "text": "72 с",
+              "width": 23,
+              "scroll": 23
+            },
+            {
+              "text": "66 с",
+              "width": 23,
+              "scroll": 23
+            }
+          ]
+        },
+        "navigated": true,
+        "cancelled": true,
+        "reordered": true,
+        "stableFocus": true,
+        "keyboard": true,
+        "actualProgress": 24.99999999999858,
+        "price": {
+          "men": 85,
+          "fuel": 20
+        },
+        "saveLoad": true
+      },
+      "errors": []
+    },
+    {
+      "army": 2,
+      "width": 740,
+      "height": 360,
+      "actualQueues": 4,
+      "queueText": "Производство · 4 заказаСапёры · 4Полевой штаб72 сСтрелкиСтрелковые казармы70 сМиномёт · 82-мм миномётБатальон поддержки74 сБронеавтомобильТанковый завод68 с",
+      "cards": 4,
+      "functional": {
+        "layout": {
+          "width": 522,
+          "scrollWidth": 522,
+          "minTouch": 48,
+          "times": [
+            {
+              "text": "71 с",
+              "width": 23,
+              "scroll": 23
+            },
+            {
+              "text": "69 с",
+              "width": 23,
+              "scroll": 23
+            },
+            {
+              "text": "73 с",
+              "width": 23,
+              "scroll": 23
+            },
+            {
+              "text": "67 с",
+              "width": 23,
+              "scroll": 23
+            }
+          ]
+        },
+        "navigated": true,
+        "cancelled": true,
+        "reordered": true,
+        "stableFocus": true,
+        "keyboard": true,
+        "actualProgress": 19.999999999998863,
+        "price": {
+          "men": 85,
+          "fuel": 20
+        },
+        "saveLoad": true
+      },
+      "errors": []
+    }
+  ],
+  "legacy": [
+    {
+      "army": 2,
+      "width": 320,
+      "height": 568,
+      "actualQueues": 1,
+      "queueText": "Производство · 1 заказСапёры · 4Штаб71 с",
+      "cards": 1,
+      "functional": {
+        "legacy": true,
+        "saveLoad": true
+      },
+      "errors": []
+    }
+  ],
+  "static": [
+    {
+      "width": 320,
+      "height": 568,
+      "army": 2,
+      "cards": 4,
+      "cancelledMotor": true,
+      "remaining": 3,
+      "saveLoad": true,
+      "sourceImports": false,
+      "errors": []
+    },
+    {
+      "width": 740,
+      "height": 360,
+      "army": 0,
+      "cards": 4,
+      "cancelledMotor": true,
+      "remaining": 3,
+      "saveLoad": true,
+      "sourceImports": false,
+      "errors": []
+    }
+  ],
+  "fixture": "Initial four genuine paid orders have due+60s for stable layout QA; reordered scout has normal8s and its real progress is tested.",
+  "rootBuildFiles": 17,
+  "classicFilesPreserved": 7,
+  "screenshots": [
+    "PRODUCTION_OVERVIEW_BEFORE_320.png",
+    "PRODUCTION_OVERVIEW_AFTER_320.png",
+    "PRODUCTION_OVERVIEW_AFTER_568.png"
+  ],
+  "limits": [
+    "Chromium/Linux touch emulation is not a physical phone test",
+    "No new natural battle/FPS/RAM acceptance claimed",
+    "Waiting for exit verified in addressed model; no new blocked-exit browser scenario",
+    "T3/T4 remain open"
+  ]
+}
