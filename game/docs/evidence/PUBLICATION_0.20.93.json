@@ -1,0 +1,45 @@
+{
+  "version": "0.20.93",
+  "releaseCommit": "4f48fe5dab465f993c3864bf3ee6001d4567a682",
+  "push": {
+    "mode": "atomic non-force",
+    "branches": [
+      "main",
+      "gh-pages"
+    ],
+    "success": true
+  },
+  "remoteTree": {
+    "files": 711,
+    "remoteFiles": 711,
+    "mismatch": []
+  },
+  "rootBuildFiles": 17,
+  "classicFilesPreserved": 7,
+  "pages": {
+    "run": 53112139113,
+    "commit": "4f48fe5dab465f993c3864bf3ee6001d4567a682",
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "build",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "deploy",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "report-build-status",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "url": "https://github.com/laflaming/rubezh-1944/actions/runs/53112139113"
+  },
+  "checks": "8 addressed;1283/1283 full; build;4 functional touch cases, legacy HQ save/load and2 static root cases. Exact root/dist17 and classic7/source index preservation. Strict staged check excludes generated shader JS whitespace; generated JS checked with blank-at-eol disabled.",
+  "http": "Remote publication verified through GitHub API; static root tested locally under /rubezh-1944/. Physical phone acceptance remains open."
+}
