@@ -1,0 +1,336 @@
+{
+  "version": "0.20.94",
+  "scope": "T3 visible refusal reasons for HQ commands and construction",
+  "baseline": [
+    {
+      "army": 2,
+      "width": 320,
+      "height": 568,
+      "expected": {
+        "unit": "Нужно здание: Батальон поддержки",
+        "building": "Сначала: Стрелковые казармы",
+        "population": 4
+      },
+      "unit": "Миномёт · 82-мм миномёт140 рез. · 14 с",
+      "title": "Нужно здание: Батальон поддержки",
+      "visibleReason": false,
+      "errors": []
+    }
+  ],
+  "addressed": {
+    "method": "Playwright functional UI regression",
+    "profiles": 4,
+    "scenesPerProfile": 4,
+    "newUnitTests": 0
+  },
+  "full": {
+    "tests": 1283,
+    "pass": 1283,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMs": 171843.169563
+  },
+  "build": {
+    "success": true,
+    "seconds": 7.29,
+    "warning": "JS chunk exceeds 500kB"
+  },
+  "browser": [
+    {
+      "army": 2,
+      "width": 320,
+      "height": 568,
+      "expected": {
+        "unit": "Нужно здание: Батальон поддержки",
+        "building": "Сначала: Стрелковые казармы",
+        "population": 4,
+        "team": 0,
+        "men": 480
+      },
+      "unit": "Миномёт · 82-мм миномёт140 рез. · 14 сНужно здание: Батальон поддержки",
+      "title": "Нужно здание: Батальон поддержки",
+      "visibleReason": true,
+      "functional": {
+        "layout": {
+          "width": 283,
+          "scrollWidth": 283,
+          "minTouch": 62,
+          "reason": {
+            "x": 18.8125,
+            "y": 317.953125,
+            "width": 123.59375,
+            "height": 26,
+            "top": 317.953125,
+            "right": 142.40625,
+            "bottom": 343.953125,
+            "left": 18.8125
+          },
+          "header": {
+            "x": 10.8125,
+            "y": 74,
+            "width": 283.1875,
+            "height": 46,
+            "top": 74,
+            "right": 294,
+            "bottom": 120,
+            "left": 10.8125
+          },
+          "notice": {
+            "x": 10.8125,
+            "y": 498.40625,
+            "width": 283.1875,
+            "height": 41.59375,
+            "top": 498.40625,
+            "right": 294,
+            "bottom": 540,
+            "left": 10.8125
+          }
+        },
+        "missingBuilding": true,
+        "missingTier": true,
+        "noResources": true,
+        "population": true,
+        "ready": true,
+        "stableFocus": true,
+        "busy": true,
+        "rejectedNoPayment": true,
+        "paid": 115,
+        "singleQueue": true,
+        "saveLoad": true
+      },
+      "errors": []
+    },
+    {
+      "army": 1,
+      "width": 390,
+      "height": 844,
+      "expected": {
+        "unit": "Нужно здание: Оружейная рота",
+        "building": "Сначала: Пехотные казармы",
+        "population": 4,
+        "team": 1,
+        "men": 480
+      },
+      "unit": "Миномёт · 81-мм GrW 34140 рез. · 14 сНужно здание: Оружейная рота",
+      "title": "Нужно здание: Оружейная рота",
+      "visibleReason": true,
+      "functional": {
+        "layout": {
+          "width": 350,
+          "scrollWidth": 350,
+          "minTouch": 62,
+          "reason": {
+            "x": 21.609375,
+            "y": 434.765625,
+            "width": 157.1875,
+            "height": 13,
+            "top": 434.765625,
+            "right": 178.796875,
+            "bottom": 447.765625,
+            "left": 21.609375
+          },
+          "header": {
+            "x": 13.609375,
+            "y": 74,
+            "width": 350.390625,
+            "height": 46,
+            "top": 74,
+            "right": 364,
+            "bottom": 120,
+            "left": 13.609375
+          },
+          "notice": {
+            "x": 13.609375,
+            "y": 662.546875,
+            "width": 350.390625,
+            "height": 24.796875,
+            "top": 662.546875,
+            "right": 364,
+            "bottom": 687.34375,
+            "left": 13.609375
+          }
+        },
+        "missingBuilding": true,
+        "missingTier": true,
+        "noResources": true,
+        "population": true,
+        "ready": true,
+        "stableFocus": true,
+        "busy": true,
+        "rejectedNoPayment": true,
+        "paid": 115,
+        "singleQueue": true,
+        "saveLoad": true
+      },
+      "errors": []
+    },
+    {
+      "army": 0,
+      "width": 568,
+      "height": 320,
+      "expected": {
+        "unit": "Нужно здание: Центр поддержки",
+        "building": "Сначала: Казармы",
+        "population": 4,
+        "team": 0,
+        "men": 480
+      },
+      "unit": "Миномёт · 81-мм M1140 рез. · 14 сНужно здание: Центр поддержки",
+      "title": "Нужно здание: Центр поддержки",
+      "visibleReason": true,
+      "functional": {
+        "layout": {
+          "width": 436,
+          "scrollWidth": 436,
+          "minTouch": 62,
+          "reason": {
+            "x": 117,
+            "y": 164.765625,
+            "width": 126.65625,
+            "height": 26,
+            "top": 164.765625,
+            "right": 243.65625,
+            "bottom": 190.765625,
+            "left": 117
+          },
+          "header": {
+            "x": 109,
+            "y": 19,
+            "width": 436,
+            "height": 43,
+            "top": 19,
+            "right": 545,
+            "bottom": 62,
+            "left": 109
+          },
+          "notice": {
+            "x": 109,
+            "y": 278.203125,
+            "width": 436,
+            "height": 24.796875,
+            "top": 278.203125,
+            "right": 545,
+            "bottom": 303,
+            "left": 109
+          }
+        },
+        "missingBuilding": true,
+        "missingTier": true,
+        "noResources": true,
+        "population": true,
+        "ready": true,
+        "stableFocus": true,
+        "busy": true,
+        "rejectedNoPayment": true,
+        "paid": 115,
+        "singleQueue": true,
+        "saveLoad": true
+      },
+      "errors": []
+    },
+    {
+      "army": 2,
+      "width": 740,
+      "height": 360,
+      "expected": {
+        "unit": "Нужно здание: Батальон поддержки",
+        "building": "Сначала: Стрелковые казармы",
+        "population": 4,
+        "team": 0,
+        "men": 480
+      },
+      "unit": "Миномёт · 82-мм миномёт140 рез. · 14 сНужно здание: Батальон поддержки",
+      "title": "Нужно здание: Батальон поддержки",
+      "visibleReason": true,
+      "functional": {
+        "layout": {
+          "width": 522,
+          "scrollWidth": 522,
+          "minTouch": 77.78125,
+          "reason": {
+            "x": 203,
+            "y": 192.15625,
+            "width": 111.5,
+            "height": 26,
+            "top": 192.15625,
+            "right": 314.5,
+            "bottom": 218.15625,
+            "left": 203
+          },
+          "header": {
+            "x": 195,
+            "y": 19,
+            "width": 522,
+            "height": 43,
+            "top": 19,
+            "right": 717,
+            "bottom": 62,
+            "left": 195
+          },
+          "notice": {
+            "x": 195,
+            "y": 310.9375,
+            "width": 522,
+            "height": 24.796875,
+            "top": 310.9375,
+            "right": 717,
+            "bottom": 335.734375,
+            "left": 195
+          }
+        },
+        "missingBuilding": true,
+        "missingTier": true,
+        "noResources": true,
+        "population": true,
+        "ready": true,
+        "stableFocus": true,
+        "busy": true,
+        "rejectedNoPayment": true,
+        "paid": 115,
+        "singleQueue": true,
+        "saveLoad": true
+      },
+      "errors": []
+    }
+  ],
+  "static": [
+    {
+      "width": 320,
+      "height": 568,
+      "army": 2,
+      "unitReason": "Нужно здание: Батальон поддержки",
+      "buildingReason": "Сначала: Стрелковые казармы",
+      "noPayment": true,
+      "noQueue": true,
+      "saveLoad": true,
+      "sourceImports": false,
+      "errors": []
+    },
+    {
+      "width": 740,
+      "height": 360,
+      "army": 0,
+      "unitReason": "Нужно здание: Центр поддержки",
+      "buildingReason": "Сначала: Казармы",
+      "noPayment": true,
+      "noQueue": true,
+      "saveLoad": true,
+      "sourceImports": false,
+      "errors": []
+    }
+  ],
+  "rootBuildFiles": 17,
+  "classicFilesPreserved": 7,
+  "screenshots": [
+    "ORDER_REASONS_BEFORE_320.png",
+    "ORDER_REASONS_AFTER_320.png",
+    "ORDER_REASONS_AFTER_568.png"
+  ],
+  "limits": [
+    "Chromium/Linux touch emulation is not a physical phone test",
+    "No new natural battle/FPS/RAM acceptance claimed",
+    "New visual states tested: missing building/tier, reserves, population, ready and busy; no new legacy browser matrix",
+    "T3/T4 remain open"
+  ]
+}

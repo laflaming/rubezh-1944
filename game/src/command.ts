@@ -51,8 +51,10 @@ const actions: Action[] = [
 function orderLabel(a: Action) {
   const c = costs[a];
   return (
+    '<b class="orderName">' +
     names()[a] +
-    "<span>" +
+    "</b>" +
+    '<span class="orderPrice">' +
     [
       c.men ? c.men + " рез." : "",
       c.ammo ? c.ammo + " боеп." : "",
@@ -61,7 +63,7 @@ function orderLabel(a: Action) {
     ]
       .filter(Boolean)
       .join(" · ") +
-    "</span>"
+    '</span><small class="orderReason" hidden></small>'
   );
 }
 const colors = [0x79d2ff, 0xfb8065, 0xf7d18a, 0x999988];
@@ -341,6 +343,10 @@ export function command(
         !specialAllowed(g.armies[g.player], a)) ||
       (!!g.base && !!unitFacility(a) && unitFacility(a) !== productionTab());
     button.classList.toggle("unavailable", !!err);
+    button.dataset.unavailable = String(!!err);
+    const reason = button.querySelector<HTMLElement>(".orderReason")!;
+    reason.hidden = !err;
+    reason.textContent = err;
     button.title = err || names()[a];
   }
 }

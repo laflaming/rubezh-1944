@@ -122,7 +122,7 @@ export function renderBasePanel(g: Battle) {
     error = buildingReason(g, g.player, kind);
   let actions = "";
   if (!f)
-    actions = `<button id="build-${kind}" data-action="build" class="${error ? "unavailable" : ""}" title="${error}">Строить · ${spec.men} Р${spec.fuel ? ` · ${spec.fuel} Т` : ""} · ${spec.time} с</button>`;
+    actions = `<button id="build-${kind}" data-action="build" class="${error ? "unavailable" : ""}" title="${error}" data-unavailable="${!!error}"${error ? ' aria-describedby="buildingReason"' : ""}>Строить · ${spec.men} Р${spec.fuel ? ` · ${spec.fuel} Т` : ""} · ${spec.time} с</button>${error ? `<span id="buildingReason">${error}</span>` : ""}`;
   else if (!facilityReady(g, f))
     actions = `<span id="constructionProgress"></span><button id="resume-building" data-action="${f.builder == null ? "resume" : "pause"}">${f.builder == null ? "Продолжить" : "Остановить"}</button><button id="cancel-building" data-action="cancel">Отменить площадку</button>`;
   else if (f.queue)

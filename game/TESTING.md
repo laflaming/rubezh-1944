@@ -350,3 +350,20 @@ node tests/productionOverviewStatic.mjs
 Первый legacy unit fixture не включал supply, поправлен конструктор, итог8/8. Legacy UI320px прошёл:1 карточка без кнопки перехода, progress/save/load. При общем имени здания таймер обрезался — выделен в несжимаемый элемент до конечных прогонов. Первый горизонтальный functional и static740px упали на pause, перекрытой открытым штабом; сценарий закрывает HQ перед pause. Прошедшие320/390 не повторялись. Статический root /rubezh-1944/320px из static.log и740px из static-wide.log без src-импортов прошёл:4 карточки/полосы, переход/отмена моторного заказа,3 остальные очереди/save/load/errors=[].17 root/dist, classic7 и source index сверены. Физические телефоны/FPS/RAM/естественные бои/вся графика T3/T4 не засчитываются.
 
 Публикация0.20.93: атомарный release4f48fe5 в main/gh-pages,711 файлов remote tree совпали; Pages run53112139113 build/deploy/report-build-status success — [PUBLICATION_0.20.93.json](docs/evidence/PUBLICATION_0.20.93.json). Финальная память отправляется отдельно только в main.
+
+## Видимые причины отказа ·0.20.94
+
+[Отчёт](ORDER_REASONS_QA.md), [данные/снимки](docs/evidence/ORDER_REASONS.json). Baseline320px: отказ миномёту был только в title, visibleReason=false. Адресная UI-регрессия —4 профиля×4 сцены. Новых unit-тестов простой разметки нет. Один новый полный1283/1283, fail/cancel/skip0,171.843с; tsc/build7.29с, прежний chunk warning.
+
+```
+node tests/orderReasons.mjs --before
+node tests/orderReasons.mjs > reports/order-reasons-functional-final.log 2>&1
+npm test > reports/order-reasons-full-test.log 2>&1
+npm run build > reports/order-reasons-build.log 2>&1
+npx tsx tests/orderReasonsStaticFixture.ts
+node tests/orderReasonsStatic.mjs > reports/order-reasons-static.log 2>&1
+```
+
+СССР320×568, Германия390×844, США568×320, СССР740×360: в каждом4 сцены проверили отсутствие здания/ступени, резервы, лимит армии, доступный заказ/занятую очередь. Полная причина между sticky head/why после обычной прокрутки к кнопке, исходная цена140/14 миномёта, минимальная высота целей по профилям62–78px, отсутствие горизонтального переполнения. Отказы не создают очередь и не списывают цену; настоящие стрелки115, повторное нажатие не дублирует заказ, фокус500мс/save/load сохранены. Данные functional-final, промежуточный layout-first не подменяет функциональные проверки.
+
+Первый aria-disabled-прототип остановил Playwright на enabled: заменён data-unavailable, чтобы сохранить прежнее объясняющее действие. Начальное фото у нижнего края перекрывал sticky why; конечная проверка измеряет текст в центре видимой панели, DOM-текст сам по себе не считается видимостью. Статический root /rubezh-1944/320/740px без src-импортов прошёл: две видимые причины, настоящие отказавшие касания, отсутствие очередей/списания, save/load/errors=[].17 root/dist, classic7 и source index сверены. Новая legacy UI-матрица/естественный бой/FPS/RAM/физические телефоны/вся графика T3/T4 не засчитываются.
